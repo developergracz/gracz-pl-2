@@ -10,6 +10,6 @@
   window.setTimeout(restore, 8000);
   window.addEventListener('pageshow', function (event) { if (event.persisted) restore(); });
   try {
-    window.location.replace('https://gracz-next-mobile-panel.onrender.com/panel-gracza/');
+    window.location.replace('https://gracz-next-mobile-panel.onrender.com/portal/mobile-home-original-bots.html');
   } catch (error) { restore(); }
 }());
