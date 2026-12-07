@@ -141,7 +141,8 @@ for (const viewport of [
     const context = await browser.newContext({ viewport });
     try {
       const page = await context.newPage();
-      await page.goto('/');
+      // Mobile root redirects; retain legacy footer coverage on its explicit HTML route.
+      await page.goto(viewport.width <= 680 ? '/index.html' : '/');
 
       const form = page.locator('.site-footer form[data-newsletter]');
       await expect(form).toHaveClass(/footer-newsletter-live/);
@@ -177,3 +178,49 @@ for (const viewport of [
     }
   });
 }
+
+
+// Exercise the real homepage redirect without requiring the external Render service in CI.
+const PLAYER_PANEL_URL = 'https://gracz-next-mobile-panel.onrender.com/panel-gracza/';
+
+for (const width of [320, 390, 680, 681]) {
+  test('Mobile homepage redirect boundary at ' + width + 'px', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height: 844 } });
+    try {
+      const page = await context.newPage();
+      let navigations = 0;
+      await page.route(PLAYER_PANEL_URL, async route => {
+        if (route.request().isNavigationRequest()) navigations += 1;
+        await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Panel route test</title>' });
+      });
+      const root = new URL('/', 'http://127.0.0.1:4173').href;
+      await page.goto('/', { waitUntil: 'commit' });
+      if (width <= 680) {
+        await expect(page).toHaveURL(PLAYER_PANEL_URL, { timeout: 10000 });
+        await expect(page).toHaveTitle('Panel route test');
+        expect(navigations).toBe(1);
+      } else {
+        await page.waitForLoadState('domcontentloaded');
+        await expect(page.locator('#hero-title')).toBeVisible();
+        await expect(page).toHaveURL(root);
+        expect(navigations).toBe(0);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('Mobile explicit legacy homepage does not redirect and still offers consent choices', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await page.route(PLAYER_PANEL_URL, route => route.abort());
+    await page.goto('/index.html');
+    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Akceptuj analitykę' })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});

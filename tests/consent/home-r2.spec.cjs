@@ -1,6 +1,11 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {test,expect}=require('@playwright/test');
+// Mobile root now redirects to Player Panel. Keep existing legacy UI coverage on the explicit HTML route.
+function legacyHomePath(page) {
+ return (page.viewportSize()?.width ?? 1280) <= 680 ? '/index.html' : '/';
+}
+
 
 // Approved owner image, not an experimental redesign: exact section hierarchy,
 // featured photographs, five game tiles and working real routes.
@@ -9,7 +14,7 @@ for(const width of [360,390,768,1366,1920]){
   const context=await browser.newContext({viewport:{width,height:850},deviceScaleFactor:1});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    await expect(page.locator('#gracz-cookie-consent')).toBeHidden();
    await expect(page.locator('h1')).toHaveCount(1);
@@ -85,7 +90,7 @@ for(const width of [360,390,768,1366,1920]){
  });
 }
 test('Header loupe opens the actual search page behind the guest gate',async({page})=>{
- await page.goto('/');
+ await page.goto(legacyHomePath(page));
  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
  await page.waitForLoadState('networkidle');
  await expect(page.locator('link[data-gracz-search-style]')).toHaveCount(0);
@@ -145,7 +150,7 @@ test('R4 desktop header search fits and a whole game card navigates', async ({br
     const context=await browser.newContext({viewport:{width,height:850}});
     try {
       const page=await context.newPage();
-      await page.goto('/');
+      await page.goto(legacyHomePath(page));
       await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
       const geometry=await page.evaluate(()=>{
         const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom};};
@@ -177,7 +182,7 @@ test('R4 desktop header search fits and a whole game card navigates', async ({br
 });
 
 test('R4 Newsletter opens its existing Premium dialog, without enabling held signup',async({page})=>{
-  await page.goto('/');
+  await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   await page.locator('.site-header [data-newsletter-open]').click();
   await expect(page.locator('#newsletter-signup-modal')).toBeVisible({timeout:15000});
@@ -187,7 +192,7 @@ test('R4 Newsletter opens its existing Premium dialog, without enabling held sig
 // The approved artwork must decode cleanly at its explicit 2x SVG render size,
 // not just be present as a CSS string or a 200 response.
 test('R4 sharpened hero is valid, local, and decoded by Chrome',async({page})=>{
- await page.goto('/');
+ await page.goto(legacyHomePath(page));
  const result=await page.evaluate(async()=>{
   const im=new Image();im.src='/assets/r4-reference-hero-crisp.svg';await im.decode();
   return {width:im.naturalWidth,height:im.naturalHeight};
@@ -206,7 +211,7 @@ test('Owner Premium: approved console, visible HTML copy and accessible CTAs',as
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const hero=page.locator('.owner-accepted-hero');
    await expect(hero).toBeVisible();
@@ -232,7 +237,7 @@ test('Owner-approved mobile hero links to working games',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844}});
  try{
   const page=await context.newPage();
-  await page.goto('/');
+  await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   await expect(page.locator('.comic-mobile')).toBeHidden();
   const hero=page.locator('.owner-accepted-hero');
@@ -256,7 +261,7 @@ test('Owner R5 compact desktop hierarchy and full community banner', async({brow
  for(const width of [1366,1600]){
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const m=await page.evaluate(()=>{
     const rect=(s)=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
@@ -287,7 +292,7 @@ test('Owner R5 compact desktop hierarchy and full community banner', async({brow
 test('Owner R5 mobile keeps 2-column Academy and never overflows viewport',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844}});
  try{
-  const page=await context.newPage();await page.goto('/');
+  const page=await context.newPage();await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const v=await page.evaluate(()=>({
    scroll:document.documentElement.scrollWidth,
@@ -305,7 +310,7 @@ test("R16 desktop footer keeps logo aligned and approved full artwork within con
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const section=page.locator('#newsletter-home.footer-news--fullmax-r1');
    const image=section.locator('.footer-news-fullmax-scene img');
@@ -337,7 +342,7 @@ test("R16 desktop footer keeps logo aligned and approved full artwork within con
 test('R5 mobile footer retains original brand without duplicate link or overflow',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844}});
  try{
-  const page=await context.newPage();await page.goto('/');
+  const page=await context.newPage();await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const state=await page.evaluate(()=>({
    scroll:document.documentElement.scrollWidth,
@@ -358,7 +363,7 @@ test('Full Max Premium community artwork decodes, stays responsive and opens for
   const context=await browser.newContext({viewport:{width,height:880}});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const section=page.locator('#spolecznosc');
    const image=section.locator('img.r4-community-art');
@@ -391,7 +396,7 @@ test('Owner R6 blog entries, preview alignment and newsletter behavior match app
  for(const width of [390,1366,1600]){
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const cards=page.locator('#aktualnosci .r4-update');
    await expect(cards).toHaveCount(3);
@@ -436,7 +441,7 @@ test("R16 displays exact accepted full newsletter artwork with a genuine aligned
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const section=page.locator('#newsletter-home.footer-news--fullmax-r1');
    const image=section.locator('.footer-news-fullmax-scene img');
@@ -470,7 +475,7 @@ test("R29 newsletter artwork fits complete desktop viewport without cropping —
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const section=page.locator('#newsletter-home.footer-news--fullmax-r1');
    const image=section.locator('.footer-news-fullmax-scene img');
@@ -504,7 +509,7 @@ test("R21 actual newsletter is full-width on phones and loads real images — Fu
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const section=page.locator('#newsletter-home.footer-news--fullmax-r1');
    const image=section.locator('.footer-news-fullmax-scene img');
@@ -538,7 +543,7 @@ test("R29 approved newsletter image stays fully visible and centered — Full Ma
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const section=page.locator('#newsletter-home.footer-news--fullmax-r1');
    const image=section.locator('.footer-news-fullmax-scene img');
@@ -579,7 +584,7 @@ test('Approved six-card images are unique and all local assets resolve',async({b
  for(const width of [390,768,1366]){
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const backgrounds=[];
    for(const [selector,filename] of cards){
@@ -602,7 +607,7 @@ test('Approved gallery photo framing, legibility and viewport stability',async({
  for(const width of [390,1366,1920]){
   const ctx=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await ctx.newPage();await page.goto('/');
+   const page=await ctx.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const positions=[
     ['.r4-approved-guide-chess','0%'],['.r4-approved-guide-checkers','0%'],
@@ -637,7 +642,7 @@ test('Academy premium graphics stay static, readable and only in Poradniki i Aca
  for(const width of [390,1366]){
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const users=await page.evaluate(()=>[...document.querySelectorAll('body *')]
     .filter(el=>/academy-(chess|checkers|poker)-premium-r1\.webp/.test(getComputedStyle(el).backgroundImage))
@@ -663,7 +668,7 @@ test('Owner Full Max Premium gallery uses large responsive cards and circular li
  for(const width of [390,768,1366,1600]){
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    await expect(page.locator('#poradniki-academy .r4-guide')).toHaveCount(3);
    await expect(page.locator('#aktualnosci .r4-update')).toHaveCount(3);
@@ -690,7 +695,7 @@ test('Owner-approved sharp Blog photos and Full Max Premium arrows render correc
  for(const width of [390,1366]){
   const context=await browser.newContext({viewport:{width,height:850}});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const cards=page.locator('#aktualnosci .r4-update');
    await expect(cards).toHaveCount(3);
@@ -719,7 +724,7 @@ test('Approved Tysiac illustration loads without duplicated text',async({browser
  for(const width of [390,1366]){
   const ctx=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await ctx.newPage();await page.goto('/');
+   const page=await ctx.newPage();await page.goto(legacyHomePath(page));
    const card=page.locator('#aktualnosci .r4-update').nth(2);
    const photo=card.locator('img.r4-approved-blog-thousand');
    await expect(photo).toHaveAttribute('src','/assets/gracz-news-thousand-premium-r1.webp');
@@ -742,7 +747,7 @@ test('Two illustrated Academy news scenes load as native images without duplicat
  for(const width of [390,1366]){
   const ctx=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await ctx.newPage();await page.goto('/');
+   const page=await ctx.newPage();await page.goto(legacyHomePath(page));
    for(const [selector,filename] of [
     ['.r4-approved-blog-analysis','gracz-news-analysis-premium-r1.webp'],
     ['.r4-approved-blog-thousand','gracz-news-thousand-premium-r1.webp']
@@ -767,7 +772,7 @@ test('Premium Academy and Blog circular CTA arrows remain centered at mobile and
  for(const width of [390,768,1366]){
   const ctx=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await ctx.newPage();await page.goto('/');
+   const page=await ctx.newPage();await page.goto(legacyHomePath(page));
    const arrows=page.locator('#poradniki-academy .r4-premium-card-arrow, #aktualnosci .r4-premium-card-arrow');
    await expect(arrows).toHaveCount(6);
    for(const arrow of await arrows.all()){
@@ -794,7 +799,7 @@ test('Gracz.pl board thumbnails load and display in all three premium game cards
  for(const width of [390,1366]){
   const ctx=await browser.newContext({viewport:{width,height:850}});
   try{
-   const page=await ctx.newPage();await page.goto('/');
+   const page=await ctx.newPage();await page.goto(legacyHomePath(page));
    for(const [klass,file] of [['r4-img-chess','home-board-chess.svg'],['r4-img-checkers','home-board-checkers.svg'],['r4-img-gomoku','home-board-gomoku.svg']]){
     const photo=page.locator('#nasze-gry .r4-game-image.'+klass);
     await expect(photo).toHaveCount(1);
@@ -823,7 +828,7 @@ test('Approved hero animates game moves and rotates four scenes, then resets',as
   try{
    const page=await context.newPage();
    await page.clock.install();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const hero=page.locator('.owner-accepted-hero');
    for(const selector of ['#hero-title','.r4-hero-motto','.r4-hero-claim','.r4-hero-description'])
@@ -960,7 +965,7 @@ test('Hero preview pause blocks both movements and board changes',async({browser
  try{
   const page=await context.newPage();
   await page.clock.install();
-  await page.goto('/');
+  await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const hero=page.locator('.owner-accepted-hero');
   const board=hero.locator('.owner-slide[data-owner-slide="warcaby"]');
@@ -987,7 +992,7 @@ test('Five premium game cards: linked live games and disabled upcoming games rem
  for(const width of [390,768,1366,1600]){
   const context=await browser.newContext({viewport:{width,height:900}});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    if(width<=680){
      await expect(page.locator('.owner-console-board')).toBeVisible();
      for(const [game,href] of [
@@ -1056,7 +1061,7 @@ test('Chess console hover preview shows the Owner image enlarged, in view and wi
  for(const [width,height,dpr] of [[1366,768,1],[1920,1080,2],[1024,768,1]]){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    const card=page.locator('#nasze-gry .r4-game-chess');
    const thumb=card.locator('.r4-img-chess');
@@ -1141,7 +1146,7 @@ test('Chess console hover preview stays off on touch devices without overflow',a
  for(const [width,height] of [[390,844],[1024,768]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true});
   try{
-   const page=await context.newPage();await page.goto('/');
+   const page=await context.newPage();await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    if(width<=680){
      await expect(page.locator('.owner-console-board')).toBeVisible();
@@ -1166,7 +1171,7 @@ test('Moving chess pieces and checkers stay on top of the board',async({browser}
  try{
   const page=await context.newPage();
   await page.clock.install();
-  await page.goto('/');
+  await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const hero=page.locator('.owner-accepted-hero');
   await page.clock.runFor(980);
@@ -1190,7 +1195,7 @@ test('Coming-soon newsletter uses existing consent-gated signup modal',async({pa
  // This test advances an animated carousel; do not depend on the CI host's
  // ambient prefers-reduced-motion setting (the site intentionally respects it).
  await page.emulateMedia({reducedMotion:'no-preference'});
- await page.goto('/');
+ await page.goto(legacyHomePath(page));
  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
  // The carousel pauses while game CTAs are hovered; after dismissing cookies,
  // move the pointer away so screen size cannot accidentally pause this test.
@@ -1216,7 +1221,7 @@ test('Four homepage console scenes have a visual capture on desktop and phone',a
   try{
    const page=await context.newPage();
    await page.clock.install();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    await page.evaluate(()=>document.fonts.ready);
    const hero=page.locator('.owner-accepted-hero');
@@ -1245,7 +1250,7 @@ test('R917 compact laptop viewport fits the entire home console without clipping
  try{
   const page=await context.newPage();
   await page.clock.install();
-  await page.goto('/');
+  await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   await page.evaluate(()=>document.fonts.ready);
   const hero=page.locator('.owner-accepted-hero');
@@ -1272,7 +1277,7 @@ test('R917 fourth scene search opens existing SEARCH R3 with the typed question'
  try{
   const page=await context.newPage();
   await page.clock.install();
-  await page.goto('/');
+  await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   await page.clock.runFor(36050);
   const hero=page.locator('.owner-accepted-hero');
@@ -1296,7 +1301,7 @@ test('PR918 native Gomoku 2px intersections and enlarged responsive console',asy
   try{
    const page=await context.newPage();
    await page.clock.install();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    await page.mouse.move(0,0);
    const hero=page.locator('.owner-accepted-hero');
@@ -1343,7 +1348,7 @@ test('PR919 shortcuts start below the first desktop viewport without disappearin
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'no-preference'});
   try{
    const page=await context.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0);});
    const dims=await page.evaluate(()=>{
@@ -1368,7 +1373,7 @@ test('PR920 first-fold console alignment and Nasze gry in-page link',async({brow
   const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'no-preference'});
   try{
    const page=await ctx.newPage();
-   await page.goto('/');
+   await page.goto(legacyHomePath(page));
    await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
    await page.evaluate(()=>document.fonts.ready);
    const rects=await page.evaluate(()=>{
@@ -1403,7 +1408,7 @@ test('PR920 Kaja portrait opens an existing Warcaby T1 bot deep link',async({bro
  try{
   const page=await ctx.newPage();
   await page.clock.install();
-  await page.goto('/');
+  await page.goto(legacyHomePath(page));
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   await page.mouse.move(0,0);
   const hero=page.locator('.owner-accepted-hero');
