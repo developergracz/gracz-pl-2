@@ -62,6 +62,7 @@ const regulation = read("regulamin/index.html");
 const privacy = read("polityka-prywatnosci/index.html");
 const robots = read("robots.txt");
 const sitemap = read("sitemap.xml");
+const about = read("o-gracz-pl/index.html");
 
 const sharedHeaderPages = [
   "index.html",
@@ -88,7 +89,7 @@ for (const page of sharedHeaderPages) {
   const html = read(page);
   const expectedHeaderVersion = page === "index.html" ? "r6" : "r3";
   requireCheck(
-    html.includes(`href="/assets/global-header-r1.css?v=${expectedHeaderVersion}"`),
+    (page === "index.html" ? html.includes('href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"') : html.includes(`href="/assets/global-header-r1.css?v=${expectedHeaderVersion}"`)),
     `${page}: canonical global header stylesheet missing`
   );
   requireCheck(
@@ -96,15 +97,24 @@ for (const page of sharedHeaderPages) {
     `${page}: canonical site-header missing`
   );
   requireCheck(
-    /data-modal="login"[^>]*>Zaloguj się</.test(html),
+    (page === "index.html" || page === "szukaj/index.html" || page === "newsletter/index.html")
+      ? /href="https:\/\/gracz-contact-api\.onrender\.com\/konto\/\?widok=login"[^>]*>Zaloguj się<\/a>/.test(html)
+      : /data-modal="login"[^>]*>Zaloguj się</.test(html),
     `${page}: canonical login action missing`
   );
   requireCheck(
-    /data-modal="register"[^>]*>Załóż konto</.test(html),
+    (page === "index.html" || page === "szukaj/index.html" || page === "newsletter/index.html")
+      ? /href="https:\/\/gracz-contact-api\.onrender\.com\/konto\/"[^>]*>Załóż konto<\/a>/.test(html)
+      : /data-modal="register"[^>]*>Załóż konto</.test(html),
     `${page}: canonical gold register action missing`
   );
   requireCheck(
-    /class="[^"]*newsletter-trigger[^"]*"[^>]*data-newsletter-open[^>]*>Newsletter</.test(html),
+    (page === "szukaj/index.html"
+      ? /class="[^"]*newsletter-trigger[^"]*"[^>]*href="\/#f-news"[^>]*>Newsletter<\/a>/.test(html)
+      : page === "newsletter/index.html"
+        // The newsletter page is the destination itself: current-page link, no duplicate signup popup.
+        ? /class="[^"]*newsletter-trigger[^"]*"[^>]*href="\/newsletter\/"[^>]*aria-current="page"[^>]*>Newsletter<\/a>/.test(html) && !html.includes("data-newsletter-open")
+        : /class="[^"]*newsletter-trigger[^"]*"[^>]*data-newsletter-open[^>]*>Newsletter</.test(html)),
     `${page}: canonical Newsletter action missing`
   );
 }
@@ -193,13 +203,43 @@ requireCheck(
   "global header: special-page runtime binding missing"
 );
 
+// The root is the primary Google landing page for the GRACZ.PL brand.
+// About stays accessible through site navigation but does not compete in Google.
+requireCheck(
+  /<meta name="googlebot" content="index,follow[^"]*">/.test(home),
+  "homepage: Googlebot indexing must remain enabled"
+);
+requireCheck(
+  /<meta name="robots" content="noindex,follow[^"]*">/.test(about),
+  "about: general robots noindex must prevent the About page from competing with the homepage"
+);
+requireCheck(
+  /<meta name="googlebot" content="noindex,follow">/.test(about),
+  "about: Googlebot noindex must prevent competing branded SERP result"
+);
+requireCheck(
+  !sitemap.includes("<loc>https://gracz.pl/o-gracz-pl/</loc>"),
+  "sitemap: Google-excluded About page must not be listed"
+);
+
 const homeMeta = validateBasePage({
   html: home,
   label: "homepage",
   canonical: "https://gracz.pl/",
   requireTitleTerms: ["gracz.pl", "gry online"]
 });
-requireCheck(/href="\/assets\/img\/hero-bg\.webp"[^>]*fetchpriority="high"/i.test(home), "homepage: hero image preload/fetchpriority missing");
+// The Premium hero uses text and a transparent background: prioritize its Polish font,
+ // not the obsolete photographic hero from the earlier layout.
+requireCheck(
+  /rel="preload" href="\/assets\/fonts\/montserrat-latin-ext\.woff2" as="font" type="font\/woff2" crossorigin/.test(home) &&
+  fs.existsSync(path.join(root, "assets/fonts/montserrat-latin-ext.woff2")),
+  "homepage: primary Polish Montserrat font preload missing"
+);
+requireCheck(
+  !/rel="preload" href="\/assets\/img\/hero-bg\.webp"/.test(home) &&
+  /\.homepage-premium-max \.hero\{\s*background:transparent!important;/.test(read("assets/home-premium-max.css")),
+  "homepage: obsolete hero preload must not compete with visible LCP text"
+);
 
 for (const href of [
   "/gry/",
@@ -294,11 +334,13 @@ for (const file of allHtmlPages) {
   requireCheck(shortcut === 1, `${rel}: expected exactly one shortcut favicon link, got ${shortcut}`);
   requireCheck(apple === 1, `${rel}: expected exactly one apple-touch-icon link, got ${apple}`);
   if (/data-modal="terms"/i.test(html) || /data-modal="contact"/i.test(html)) {
-    requireCheck((/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021)/.test(html)), `${rel}: approved legal/contact script version missing`);
+    requireCheck((/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/.test(html)), `${rel}: approved legal/contact script version missing`);
   }
   if (/data-modal="contact"/i.test(html)) {
-    requireCheck(html.includes('/assets/contact-modal.css?v=r8'), `${rel}: contact modal CSS R8 must be preloaded to prevent flash`);
-    requireCheck(/data-contact-modal-style/i.test(html), `${rel}: contact modal preload marker missing`);
+    requireCheck(!html.includes('href="/assets/contact-modal.css?v=r8"'),
+      `${rel}: hidden contact modal CSS must not block initial rendering`);
+    requireCheck(html.includes('/assets/legal-links.js?v='),
+      `${rel}: contact modal must retain on-demand stylesheet loader`);
   }
   if (/\/zasady\/index\.html$/i.test(rel)) {
     requireCheck(html.includes('href="/"'), `${rel}: top navigation Start action missing`);
@@ -311,6 +353,22 @@ for (const file of allHtmlPages) {
   }
 }
 
+for (const [page, hero] of [
+  ["gry-karciane/index.html", "gry-karciane-hero-reference.webp"],
+  ["o-gracz-pl/index.html", "o-gracz-pl-hero-approved.webp"]
+]) {
+  const html = fs.readFileSync(path.join(root, page), "utf8");
+  requireCheck(html.includes(`href="/assets/${hero}" as="image" type="image/webp" fetchpriority="high"`),
+    `${page}: primary hero image requires early high-priority preload`);
+  requireCheck(html.includes(`src="/assets/${hero}"`) && html.includes(`fetchpriority="high"`),
+    `${page}: primary hero image must remain in the DOM`);
+  requireCheck(fs.existsSync(path.join(root, "assets", hero)), `${page}: hero asset missing`);
+}
+requireCheck(
+  home.includes('href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high"') &&
+  home.includes('href="/assets/fonts/montserrat-latin-ext.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high"'),
+  "homepage: primary heading fonts must receive high preload priority"
+);
 requireCheck(fs.existsSync(path.resolve(root, "assets/contact-modal.css")), "contact modal stylesheet missing");
 requireCheck(fs.existsSync(path.resolve(root, "assets/legal-links.js")), "legal-links.js missing");
 requireCheck(fs.existsSync(path.resolve(root, "assets/footer-newsletter.css")), "footer-newsletter.css missing");
@@ -320,16 +378,22 @@ const accountAccessCss = fs.readFileSync(path.resolve(root, "assets/account-acce
 const legalJs = fs.readFileSync(path.resolve(root, "assets/legal.js"), "utf8");
 const contactCss = fs.readFileSync(path.resolve(root, "assets/contact-modal.css"), "utf8");
 const legalLinksJs = fs.readFileSync(path.resolve(root, "assets/legal-links.js"), "utf8");
-requireCheck(legalLinksJs.includes("account-access-premium.css?v=r2"), "account modal R2 stylesheet loader missing");
+requireCheck(legalLinksJs.includes("account-access-premium.css?v=r3"), "account modal R3 stylesheet loader missing");
+requireCheck(
+  legalLinksJs.includes("await ensureStyles();") &&
+  legalLinksJs.includes("link.href='/assets/contact-modal.css?v=r8'") &&
+  legalLinksJs.includes("link.addEventListener('load',resolve,{once:true});"),
+  "homepage: contact modal must load R8 CSS before showing the dialog"
+);
 requireCheck(accountAccessCss.includes("max-height:calc(100dvh - 28px)"), "account modal: desktop viewport height guard missing");
 requireCheck(accountAccessCss.includes("@media (max-height:850px) and (min-width:641px)"), "account modal: compact-height desktop mode missing");
 requireCheck(legalJs.includes('owner-email-premium-modal'), "owner email premium modal missing");
 requireCheck(legalJs.includes('a[href="mailto:czsocha@wp.pl"]'), "owner email links are not intercepted");
-requireCheck(legalJs.includes('/assets/account-access-premium.css?v=r2'), "owner email modal must reuse account premium sizing");
+requireCheck(legalJs.includes('/assets/account-access-premium.css?v=r3'), "owner email modal must reuse account premium sizing");
 requireCheck(legalJs.includes('Napisz e-mail do gracz.pl'), "owner email premium CTA missing");
 requireCheck(regulation.includes('href="mailto:czsocha@wp.pl"'), "regulation: owner email mailto missing");
 requireCheck(privacy.includes('href="mailto:czsocha@wp.pl"'), "privacy: owner email mailto missing");
-requireCheck(legalLinksJs.includes("footer-newsletter.css?v=r4-premium-submit-r1"), "live footer newsletter R4 Premium stylesheet loader missing");
+requireCheck(legalLinksJs.includes("footer-newsletter.css?v=r29-premium-email-field-20261101"), "live footer newsletter R5 Premium input stylesheet loader missing");
 requireCheck(legalLinksJs.includes("/newsletter/subscribe"), "live footer newsletter API handler missing");
 requireCheck(legalLinksJs.includes("data-footer-newsletter-consent"), "live footer newsletter consent UI missing");
 requireCheck(legalLinksJs.includes("newsletter-success-modal"), "premium newsletter success modal missing");
@@ -355,6 +419,28 @@ requireCheck(searchCss.includes('font:700 12.5px/1.28'), "search nav: enlarged d
 
 requireCheck(searchCss.includes('overflow:visible!important'), "search nav: desktop overflow escape missing");
 
+
+
+// Premium search link: canonical header loupe on all public pages navigates to
+// the dedicated /szukaj/ page; no legacy modal triggers in the top bar.
+for (const page of sharedHeaderPages) {
+  const html = read(page);
+  const headerMarkup = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] ?? "";
+  const links = [...headerMarkup.matchAll(
+    /<a\b(?=[^>]*\bclass="[^"]*(?:head-search|search-btn)[^"]*")(?=[^>]*\bhref="\/szukaj\/")[^>]*>[\s\S]*?<\/a>/gi
+  )];
+  // The search destination itself must not show a redundant magnifier;
+  // every other page keeps its existing desktop/mobile search entry.
+  const expectedTopBarSearchLinks = page === "szukaj/index.html" ? 0 : (page === "index.html" ? 1 : 2);
+  requireCheck(
+    links.length === expectedTopBarSearchLinks,
+    page + ": top-bar search links must match the expected page-specific count"
+  );
+  requireCheck(
+    !/<button\b[^>]*\bdata-modal="search"/i.test(headerMarkup),
+    page + ": legacy search-modal trigger remains in top bar"
+  );
+}
 
 if (failures.length) {
   console.error("SEO GATE: FAIL");

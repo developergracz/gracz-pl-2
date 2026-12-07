@@ -1,5 +1,16 @@
+import { createGomokuRealtime } from './auth/gomoku-realtime.mjs';
 import { installShutdown } from "./lifecycle.mjs";
+import { createPublicIdentityRouter } from "./auth/public-identity.mjs";
+import { serveIdentityPage } from "./auth/page.mjs";
+import { servePlayerPanel } from "./auth/panel.mjs";
+import { createAugustPortal } from "./auth/august-portal.mjs";
+import { serveGomokuConsole } from "./auth/gomoku-console.mjs";
+import { serveCheckersConsole } from "./auth/checkers-console.mjs";
+import { CHECKERS_HAND_FILES } from "./auth/checkers-hand-cursor.mjs";
+import { serveChessConsole } from "./auth/chess-console.mjs";
+import { createGomokuAiChatRoute } from "./routes/gomoku-ai-chat-route.mjs";
 import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
 import { randomUUID, createHash } from "node:crypto";
 import { resolveMx } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -8,6 +19,7 @@ import { createPremiumReplyManager } from "./premium-reply.mjs";
 import { createHeldNewsletterManager } from "./security/newsletter-recovery-hold.mjs";
 import { createNewOnlyNewsletter } from "./new-only-newsletter.mjs";
 import { createOwnerRouter } from "./admin-r1/owner-router.mjs";
+import { createNewsletterLimitControl } from "./admin-r1/newsletter-limit-control.mjs";
 import { createCampaignDraftStore } from "./campaigns/draft-store.mjs";
 import { createCampaignAudienceProofCount } from "./campaigns/audience-proof-count.mjs";
 import { createWithdrawalSendFence } from "./persistence/recovery/withdrawal-send-fence.mjs";
@@ -27,6 +39,7 @@ import { createPremiumReplyRoute } from "./routes/premium-reply-route.mjs";
 import { createContactDataCrypto } from "./security/contact-data-crypto.mjs";
 
 const PORT = Number(process.env.PORT || 10000);
+const CHECKERS_HAND_ROUTES = new Set(CHECKERS_HAND_FILES.map((file) => "/checkers-hand/" + file));
 const HOST = process.env.HOST || "0.0.0.0";
 const RESEND_API_KEY = String(process.env.RESEND_API_KEY || "").trim();
 const RESEND_ENDPOINT = String(
@@ -51,6 +64,20 @@ if (EMAIL_FROM_ADDRESS === CONTACT_TO_ADDRESS) {
 }
 
 const database = createDatabase();
+let gomokuRealtime;
+const publicIdentity = createPublicIdentityRouter({
+  onMatchChange: id => gomokuRealtime?.notify(id),
+  database,
+  emailFrom: EMAIL_FROM,
+  resendKey: RESEND_API_KEY,
+});
+void publicIdentity.probe().then(
+  () => console.info('PUBLIC_IDENTITY_READY'),
+  error => console.error('PUBLIC_IDENTITY_NOT_READY', {
+    code: typeof error?.code === 'string' ? error.code : 'SCHEMA_SETUP_ERROR',
+  }),
+);
+const augustPortal = createAugustPortal({database,publicIdentity});
 const persistence = database.enabled
   ? createPersistenceRepositories(database)
   : null;
@@ -109,8 +136,14 @@ const checkDeliveryAllowed = email => providerSuppression
 const newOnlyNewsletter = createNewOnlyNewsletter({database,apiKey:RESEND_API_KEY,emailFrom:EMAIL_FROM,checkDeliveryAllowed});
 const ownerRecoveryMailer=createOwnerRecoveryMailer({apiKey:RESEND_API_KEY,emailFrom:EMAIL_FROM});
 const campaignEgressFence=createWithdrawalSendFence(database);
+// Closure adapters read existing buckets only after API startup.
+const ownerLimits=createNewsletterLimitControl({
+  getBucket:email=>newsletterEmailBuckets.get(hashValue('status:'+email)),
+  clearBucket:email=>newsletterEmailBuckets.delete(hashValue('status:'+email))
+});
 const ownerAdmin=createOwnerRouter({
   database,
+  limits:ownerLimits,
   enabled:process.env.NEWSLETTER_OWNER_ADMIN_ENABLED==='1',
   passwordSpec:process.env.NEWSLETTER_OWNER_PASSWORD_VERIFIER,
   totpBase32:process.env.NEWSLETTER_OWNER_TOTP_SECRET,
@@ -284,6 +317,7 @@ const handleNewsletterRequest = createNewsletterRoute({
   newsletter: newOnlyNewsletter,
   newsletterIpBuckets,
   newsletterEmailBuckets,
+  onStatusLimitAttempt:email=>ownerLimits.observe(email),
   rateLimit,
   hashValue,
   clientIp,
@@ -326,6 +360,8 @@ const handlePremiumReplyRequest = createPremiumReplyRoute({
   recordProviderSuccess,
 });
 
+const handleGomokuAiChat = createGomokuAiChatRoute();
+
 const server = createServer(async (req, res) => {
   const requestId = randomUUID();
   let reservedIdempotency = null;
@@ -333,6 +369,35 @@ const server = createServer(async (req, res) => {
 
   try {
     const url = new URL(req.url, "http://localhost");
+
+    // Public, immutable bot portraits. Restrict filenames to the 20 approved IDs.
+    if (req.method === "GET" && /^\/checkers-bots\/[NTEA][1-5]\.webp$/.test(url.pathname)) {
+      const id = url.pathname.slice("/checkers-bots/".length);
+      try {
+        const portrait = await readFile(new URL("./public/checkers-bots/" + id, import.meta.url));
+        res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" });
+        return res.end(portrait);
+      } catch (error) {
+        if (error?.code !== "ENOENT") throw error;
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        return res.end("Avatar not found");
+      }
+    }
+
+    // Serve only the approved checkers cursor assets (raster glove sizes, 32px fallback, legacy SVG).
+    if (req.method === "GET" && (CHECKERS_HAND_ROUTES.has(url.pathname) || ["/checkers-hand/open-large.svg", "/checkers-hand/grip-large.svg"].includes(url.pathname))) {
+      const filename = url.pathname.slice("/checkers-hand/".length);
+      try {
+        const asset = await readFile(new URL("./public/checkers-hand/" + filename, import.meta.url));
+        const isSvg = filename.endsWith(".svg");
+        res.writeHead(200, { "Content-Type": isSvg ? "image/svg+xml; charset=utf-8" : "image/png", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" });
+        return res.end(asset);
+      } catch (error) {
+        if (error?.code !== "ENOENT") throw error;
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        return res.end("Cursor asset not found");
+      }
+    }
 
     if (req.method === "GET" && url.pathname === "/health") {
       return json(res, lifecycle.stopping ? 503 : 200, {
@@ -360,6 +425,25 @@ const server = createServer(async (req, res) => {
       const readiness = await newOnlyNewsletter.readiness();
       return json(res, readiness.ready && !lifecycle.stopping ? 200 : 503, readiness);
     }
+
+    // Account screen and its API share one origin; Secure HttpOnly session cookies work reliably.
+    if (serveIdentityPage(req, res, url)) return;
+    // Owner-controlled rollout: the August portal is isolated until its
+    // authentication, messaging, tournament and game paths are verified.
+    if (process.env.GRACZ_AUGUST_PORTAL_ACTIVE === '1' &&
+        req.method === 'GET' && ['/konto/panel/', '/konto/panel'].includes(url.pathname)) {
+      res.writeHead(302, {Location:'/konto/sierpien/settings.html','Cache-Control':'no-store'});
+      res.end();
+      return;
+    }
+    if (servePlayerPanel(req, res, url)) return;
+    if (await augustPortal.handle(req, res, url)) return;
+    if (serveGomokuConsole(req, res, url)) return;
+    if (serveCheckersConsole(req, res, url)) return;
+    if (serveChessConsole(req, res, url)) return;
+    if (await handleGomokuAiChat(req, res, url)) return;
+    gomokuRealtime.observe(req, res, url);
+    if (await publicIdentity.handle(req, res, url)) return;
 
     if (url.pathname.startsWith("/owner/newsletter")) {
       return await ownerAdmin.handle(req,res,url);
@@ -759,7 +843,8 @@ const server = createServer(async (req, res) => {
     });
   }
 });
-const lifecycle = installShutdown({server,newsletter,database,timeoutMs:process.env.API_SHUTDOWN_TIMEOUT_MS});
+gomokuRealtime = createGomokuRealtime({server,router:publicIdentity,redisUrl:process.env.GAME_REDIS_URL});
+const lifecycle = installShutdown({server,newsletter,database,realtime:gomokuRealtime,timeoutMs:process.env.API_SHUTDOWN_TIMEOUT_MS});
 server.listen(PORT, HOST, () => {
   console.log("gracz.pl contact API listening", {
     port: PORT,

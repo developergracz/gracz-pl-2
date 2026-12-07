@@ -120,6 +120,57 @@ test('HTTP 200 without schema confirmation still blocks newsletter signup', asyn
 });
 
 
+test('account links navigate directly; Newsletter opens in-place with safe disabled defaults',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+  const login=page.locator('.site-header a.btn--outline.btn--head');
+  const register=page.locator('.site-header a.btn--gold.btn--head');
+  await expect(login).toHaveAttribute('href','https://gracz-contact-api.onrender.com/konto/?widok=login');
+  await expect(register).toHaveAttribute('href','https://gracz-contact-api.onrender.com/konto/');
+  const newsletter=page.locator('.site-header [data-newsletter-open]');
+  if(!(await newsletter.isVisible()))await page.locator('.site-header .burger').click();
+  await newsletter.click();
+  const popup=page.locator('#newsletter-signup-modal');
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('input[name="email"]')).toBeDisabled();
+  await expect(popup.locator('input[name="consent"]')).toBeDisabled();
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+});
+
+test('header Newsletter signup uses actual flow with consent and DOI, no navigation',async({page})=>{
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/ready',route=>
+    route.fulfill({status:200,contentType:'application/json',
+      headers:{'access-control-allow-origin':'*'},
+      body:JSON.stringify({ready:true,configured:true,intakePaused:false,schemaReady:true,newOnly:true})}));
+  const posts=[];
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/subscribe',route=>{
+    posts.push(route.request().postDataJSON());
+    return route.fulfill({status:200,contentType:'application/json',
+      headers:{'access-control-allow-origin':'*'},
+      body:JSON.stringify({ok:true,state:'request_received'})});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+  const entry=page.locator('.site-header [data-newsletter-open]');
+  if(!(await entry.isVisible()))await page.locator('.site-header .burger').click();
+  await entry.click();
+  const popup=page.locator('#newsletter-signup-modal');
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('input[name="email"]')).toBeEnabled();
+  await popup.locator('input[name="email"]').fill('signup-from-register@example.pl');
+  await popup.locator('button[type="submit"]').click();
+  await expect(popup.locator('[data-footer-newsletter-error="consent"]')).toContainText('Zaznacz zgodę');
+  expect(posts).toHaveLength(0);
+  await popup.locator('input[name="consent"]').check();
+  await popup.locator('button[type="submit"]').click();
+  await expect(page.locator('#newsletter-success-modal')).toBeVisible();
+  expect(posts).toHaveLength(1);
+  expect(posts[0]).toMatchObject({email:'signup-from-register@example.pl',consent:true});
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
 test('top Newsletter button opens accessible signup and stays safely disabled until API ready', async ({page}) => {
   await page.goto('/');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
@@ -135,6 +186,11 @@ test('top Newsletter button opens accessible signup and stays safely disabled un
   await expect(premiumButton).toBeDisabled();
   await expect(premiumButton).toHaveCSS('border-top-left-radius','14px');
   await expect(premiumButton).toHaveCSS('background-image',/linear-gradient/);
+  const premiumEmail=dialog.locator('.newsletter-signup__email-field');
+  await expect(premiumEmail).toBeVisible();
+  await expect(premiumEmail.locator('.newsletter-signup__email-icon')).toHaveText('✉');
+  await expect(premiumEmail).toHaveCSS('background-image',/linear-gradient/);
+  await expect(premiumEmail.locator('input[name="email"]')).toHaveAttribute('autocomplete','email');
   await expect(dialog.locator('[data-footer-newsletter-status]')).toContainText('tymczasowo niedostępne');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -160,6 +216,9 @@ test('top Newsletter uses existing verified subscribe and Premium result flow', 
   const dialog=page.locator('#newsletter-signup-modal');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('input[name="email"]')).toBeEnabled();
+  const premiumEmail=dialog.locator('.newsletter-signup__email-field');
+  await dialog.locator('input[name="email"]').focus();
+  await expect(premiumEmail).toHaveCSS('box-shadow',/rgb/);
   await dialog.locator('input[name="email"]').fill('newsletter-e2e@example.pl');
   await dialog.locator('input[name="consent"]').check();
   await dialog.locator('button[type="submit"]').click();
@@ -184,9 +243,8 @@ test('verified status read recovers from transient server error without losing m
   });
   await page.goto('/newsletter/#status=ns2.synthetic-local-proof');
   const action=page.locator('#nl-action-button');
-  await expect(action).toBeEnabled();
-  await action.click();
   await expect(page.locator('#nl-action-title')).toHaveText('Nie udało się odczytać statusu');
+  await expect(action).toBeEnabled();
   await expect(action).toHaveText('Ponów sprawdzenie statusu');
   await expect(action).toBeEnabled();
   await action.click();
@@ -205,8 +263,6 @@ test('expired status proof explains how to request a fresh link without changing
       headers:{'access-control-allow-origin':'*'},body:'{"error":{"code":"NEWSLETTER_STATUS_REJECTED"}}'}));
   await page.goto('/newsletter/#status=ns2.synthetic-invalid-proof');
   const action=page.locator('#nl-action-button');
-  await expect(action).toBeEnabled();
-  await action.click();
   await expect(page.locator('#nl-action-title')).toHaveText('Link do sprawdzenia statusu jest nieaktualny');
   await expect(page.locator('#nl-action-copy')).toContainText('poproś o nowy link');
   await expect(action).toBeHidden();
@@ -214,7 +270,7 @@ test('expired status proof explains how to request a fresh link without changing
 
 test('every shared script reference invalidates the pre-maintenance cache', async () => {
   for(const file of pages){
-    expect(readFileSync(path.join(root,file),'utf8'),file).toMatch(/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021)/);
+    expect(readFileSync(path.join(root,file),'utf8'),file).toMatch(/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/);
   }
 });
 

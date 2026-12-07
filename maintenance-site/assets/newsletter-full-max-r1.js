@@ -9,6 +9,7 @@
   var actionPanel=byId('nl-action-panel'), actionStatus=byId('nl-action-status');
   var actionButton=byId('nl-action-button'), actionTitle=byId('nl-action-title');
   var actionCopy=byId('nl-action-copy'), actionKicker=byId('nl-action-kicker');
+  var actionClose=byId('nl-action-close'),actionBusy=false;
   var followup=byId('nl-status-followup'),followupLink=byId('nl-status-followup-link');
   var followupNote=byId('nl-status-followup-note');
   var actionMode='', actionToken='', generation=0, controllers=new Set();
@@ -110,7 +111,7 @@
           ?'Zlecono wysłanie linku do bezpiecznego sprawdzenia statusu. Sprawdź skrzynkę e-mail. Ten komunikat nie ujawnia statusu subskrypcji ani dostarczenia wiadomości.'
           :reply.state==='already_subscribed'
             ?'Ten adres już jest w naszym newsletterze.'
-            :'Zgłoszenie przyjęte do obsługi. Sprawdź skrzynkę e-mail. Ta odpowiedź nie potwierdza statusu subskrypcji ani dostarczenia wiadomości. Jeśli link nie dotrze, skontaktuj się z obsługą przez stronę Kontakt. Ponowny zapis po wypisaniu może wymagać indywidualnej weryfikacji.');
+            :'Zgłoszenie przyjęte do obsługi. Sprawdź skrzynkę e-mail. Ta odpowiedź nie potwierdza statusu subskrypcji ani dostarczenia wiadomości. Jeśli link nie dotrze, skontaktuj się z obsługą przez stronę Kontakt. Po wypisaniu możesz zapisać się ponownie, potwierdzając nową zgodę. Jeśli poprzedni link wygasł, złóż nowe zgłoszenie. Przy problemach z doręczeniem skorzystaj z Kontakt.');
         form.reset();openedAt=Date.now();
         if(path==='/newsletter/subscribe'){
           if(reply.state==='already_subscribed'){
@@ -159,8 +160,26 @@
     followupLink.setAttribute('href',choice.href);
     followup.hidden=false;
   }
+  // Render mailbox proofs as a viewport dialog. The token is never submitted
+  // until the original, guarded confirmation button is explicitly clicked.
+  function showActionDialog(){
+    actionPanel.hidden=false;
+    if(!actionPanel.open)actionPanel.showModal();
+    (actionButton.hidden||actionButton.disabled?actionClose:actionButton).focus();
+  }
+  function dismissActionDialog(){
+    if(actionBusy)return; // Never hide an in-flight consent result.
+    clearNavigation();
+  }
+  actionClose.addEventListener('click',dismissActionDialog);
+  actionPanel.addEventListener('cancel',function(event){
+    event.preventDefault();dismissActionDialog();
+  });
   function clearNavigation(){
     generation++;actionMode='';actionToken='';controllers.forEach(function(controller){controller.abort();});
+    actionPanel.classList.remove('nl-action-dialog--active');
+    if(actionPanel.open)actionPanel.close();
+    actionClose.disabled=false;actionClose.textContent='Anuluj';
     followup.hidden=true;
     followupLink.removeAttribute('href');
     document.querySelectorAll('.nl-status').forEach(function(node){setStatus(node,'');});
@@ -187,6 +206,7 @@
       actionKicker.textContent='NIEAKTUALNY LINK';actionTitle.textContent='Link został unieważniony';
       actionCopy.textContent='W celu wycofania zgody skorzystaj z kontaktu na tej stronie. Zgłoszenie wymaga weryfikacji i obsługi.';
       setStatus(actionStatus,'Ten link został unieważniony. Nie potwierdzono zmiany subskrypcji.',true);
+      showActionDialog();
       actionStatus.setAttribute('tabindex','-1');actionStatus.focus();
       token='';return;
     }
@@ -198,7 +218,18 @@
       status:['BEZPIECZNE SPRAWDZENIE','Sprawdź swoją subskrypcję','Kliknij przycisk, aby jednorazowo sprawdzić status. Ta operacja nie zapisuje do newslettera ani nie zmienia zgody.','Sprawdź status']
     }[mode];
     actionKicker.textContent=copy[0];actionTitle.textContent=copy[1];actionCopy.textContent=copy[2];actionButton.textContent=copy[3];
-    if(!NEWSLETTER_PUBLIC_INTAKE_ENABLED){setStatus(actionStatus,'Operacje newslettera są chwilowo niedostępne. Historyczne linki zostały unieważnione. Nie potwierdzono zmiany subskrypcji.',false);}
+    if(mode==='status'){
+      // Mailbox-verified status is read-only: fetch once on link open, without an
+      // intermediate confirmation. Consent changes still require a button click.
+      actionButton.hidden=true;
+      actionTitle.textContent='Sprawdzanie statusu newslettera';
+      actionCopy.textContent='Bezpiecznie sprawdzamy aktualny status Twojej subskrypcji.';
+      setStatus(actionStatus,'Sprawdzanie…');
+    }else if(!NEWSLETTER_PUBLIC_INTAKE_ENABLED){
+      setStatus(actionStatus,'Operacje newslettera są chwilowo niedostępne. Historyczne linki zostały unieważnione. Nie potwierdzono zmiany subskrypcji.',false);
+    }
+    showActionDialog();
+    if(mode==='status')void processAction();
   }
   // popstate may precede hashchange for the same traversal; coalesce that duplicate.
   var lastNavigationURL='';
@@ -253,10 +284,11 @@
     }catch(_){/* Fail closed. A failed probe never sends a subscription. */}
   }
   enableIntakeOnlyWhenReady();
-  actionButton.addEventListener('click',async function(){
+  async function processAction(){
     if(!actionMode||!actionToken||actionButton.disabled)return;
     var mode=actionMode,token=actionToken,current=generation;
     actionToken='';actionButton.disabled=true;
+    actionBusy=true;actionClose.disabled=true;
     setStatus(actionStatus,'Przetwarzanie…');
     try{
       var result=await post('/newsletter/'+(mode==='status'?'status-check':mode),{token:token});
@@ -276,16 +308,17 @@
         actionTitle.textContent='Subskrypcja wyłączona';actionCopy.textContent='Zgoda na newsletter gracz.pl została wycofana.';
       }
       actionButton.hidden=true;
-      setStatus(actionStatus,actionTitle.textContent+'. '+actionCopy.textContent);
+      if(actionTitle.textContent==='Newsletter aktywny'){
+        // Present the verified result once, inside the Full Max Premium card.
+        actionPanel.classList.add('nl-action-dialog--active');
+        var headline=document.createElement('strong'),message=document.createElement('span');
+        headline.textContent=actionTitle.textContent;
+        message.textContent=actionCopy.textContent;
+        actionStatus.replaceChildren(headline,message);
+        actionStatus.classList.remove('is-error');
+      }else setStatus(actionStatus,actionTitle.textContent+'. '+actionCopy.textContent);
       actionStatus.setAttribute('tabindex','-1');actionStatus.focus();
-      if(mode==='status'&&result.state==='active'){
-        openResultDialog('Ten adres już jest w naszym newsletterze',
-          'Potwierdzono dostęp do skrzynki e-mail i sprawdzono aktualny stan bazy. Ten adres ma aktywną subskrypcję newslettera gracz.pl. Nie musisz zapisywać się ponownie ani potwierdzać kolejnego linku.',
-          true,actionButton);
-        resultCheck.textContent='Wypisz się z newslettera';
-        resultCheck.setAttribute('href','#nl-withdrawal-panel');
-      }
-    }catch(error){if(current===generation){
+     }catch(error){if(current===generation){
       // No consent is changed by status-check. Unlike DOI/unsubscribe, a
       // transient READ failure can be retried with the same unexpired proof.
       if(mode==='status' && error.retryable){
@@ -305,6 +338,30 @@
         :'Nie potwierdzono zmiany subskrypcji ani jej statusu. Nie ponawiaj teraz operacji. Zgłoszenie wycofania zgody wymaga weryfikacji i obsługi przez kontakt na tej stronie.';
       setStatus(actionStatus,error.message,true);
       actionStatus.setAttribute('tabindex','-1');actionStatus.focus();
-    }}
-  });
+    }}finally{
+      actionBusy=false;
+      actionClose.disabled=false;
+      actionClose.textContent=actionToken&&!actionButton.hidden?'Anuluj':'Zrozumiałem';
+    }
+  }
+  actionButton.addEventListener('click',processAction);
+})();
+
+// Full Max Premium layout (Owner-approved, 2026-11-05): only the hero e-mail field
+// is visible by default. Withdrawal and status self-service stay in disclosures and
+// open when a link targets them (dialog follow-ups, footer modal, direct URL).
+// Presentation only: no request is sent and no consent is changed here.
+(function(){
+  'use strict';
+  var panels=['nl-status-panel','nl-withdrawal-panel'];
+  function reveal(){
+    var id=window.location.hash.slice(1);
+    if(panels.indexOf(id)<0)return;
+    var panel=document.getElementById(id);
+    if(!panel||panel.hidden||panel.tagName!=='DETAILS')return;
+    panel.open=true;
+    panel.scrollIntoView({block:'start'});
+  }
+  reveal();
+  window.addEventListener('hashchange',reveal);
 })();

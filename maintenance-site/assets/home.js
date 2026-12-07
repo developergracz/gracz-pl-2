@@ -5,6 +5,30 @@
 (function () {
   'use strict';
 
+  // Non-blocking Premium styling for the existing Quick Play menu.
+  if (document.querySelector('.quick-play-menu')) {
+    var quickPlayStyle = document.createElement('link');
+    quickPlayStyle.rel = 'stylesheet';
+    quickPlayStyle.href = '/assets/quick-play-premium-r1.css?v=quick-play-text-premium-r1';
+    document.head.appendChild(quickPlayStyle);
+  }
+
+  // Load owner-approved games-only CSS without adding a render-blocking stylesheet.
+  if (document.getElementById('nasze-gry')) {
+    var gamesStyle = document.createElement('link');
+    gamesStyle.rel = 'stylesheet';
+    gamesStyle.href = '/assets/home-games-owner-premium-r1.css?v=20261105-owner';
+    document.head.appendChild(gamesStyle);
+  }
+
+  // Owner-approved, scoped community section colours; keep the original photograph.
+  if (document.getElementById('spolecznosc')) {
+    var communityStyle = document.createElement('link');
+    communityStyle.rel = 'stylesheet';
+    communityStyle.href = '/assets/home-community-owner-r1.css?v=20261105-home-backdrop-teal-r1';
+    document.head.appendChild(communityStyle);
+  }
+
   var MESSAGES = {
     community: {
       title: 'Funkcje społecznościowe są w przygotowaniu',
@@ -267,7 +291,13 @@
     var trigger = event.target.closest('[data-modal]');
     if (!trigger) return;
     event.preventDefault();
-    openModal(trigger.getAttribute('data-modal'), trigger);
+    var action = trigger.getAttribute('data-modal');
+    if (action === 'login' || action === 'register') {
+      window.location.assign('https://gracz-contact-api.onrender.com/konto/' +
+        (action === 'login' ? '?widok=login' : ''));
+      return;
+    }
+    openModal(action, trigger);
   });
 
   /* Newsletter: no backend yet — never send or store the address. */
@@ -369,6 +399,7 @@
       }
     }
   }
+
 
   renderHomeAcademyProgress();
 

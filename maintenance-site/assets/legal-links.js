@@ -315,7 +315,7 @@
     return new Promise(function(resolve){
       var link=document.createElement('link');
       link.rel='stylesheet';
-      link.href='/assets/account-access-premium.css?v=r2';
+      link.href='/assets/account-access-premium.css?v=r3';
       link.setAttribute('data-account-access-style','');
       link.addEventListener('load',resolve,{once:true});
       link.addEventListener('error',resolve,{once:true});
@@ -346,7 +346,7 @@
             '<li><span aria-hidden="true">✓</span>zapowiedzi nowych gier, Academy i funkcji</li>'+
             '<li><span aria-hidden="true">✓</span>najważniejsze aktualizacje gracz.pl w jednym miejscu</li>'+
           '</ul>'+
-          '<a class="account-access__newsletter-cta" href="/newsletter/"><span>Zapisz się do naszego newslettera</span><b aria-hidden="true">→</b></a>'+
+          '<button class="account-access__newsletter-cta" type="button" data-account-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal"><span>Zapisz się do naszego newslettera</span><b aria-hidden="true">→</b></button>'+
           '<p class="account-access__consent">Zapis jest dobrowolny, wymaga potwierdzenia e-mail (double opt-in) i można go wycofać w każdej chwili.</p>'+
         '</div>'+
       '</section>'+
@@ -368,6 +368,16 @@
     document.body.appendChild(accountDialog);
 
     accountDialog.addEventListener('click',function(event){
+      var signup=event.target.closest('[data-account-newsletter-open]');
+      if(signup){
+        event.preventDefault();
+        // Switch the modals in place: return focus to the original login/register
+        // button once the newsletter flow is closed.
+        var origin=accountLastTrigger||signup;
+        closeAccountAccess();
+        void openNewsletterSignup(origin);
+        return;
+      }
       if(event.target===accountDialog||event.target.closest('[data-account-close]'))closeAccountAccess();
     });
 
@@ -377,9 +387,12 @@
     });
 
     accountDialog.addEventListener('close',function(){
-      document.body.classList.remove('account-access-open');
-      if(accountLastTrigger&&document.contains(accountLastTrigger)){
-        try{accountLastTrigger.focus();}catch(_){}
+      // Don't steal focus or clear the modal state when transitioning to signup.
+      if(!newsletterSignupDialog||!newsletterSignupDialog.open){
+        document.body.classList.remove('account-access-open');
+        if(accountLastTrigger&&document.contains(accountLastTrigger)){
+          try{accountLastTrigger.focus();}catch(_){}
+        }
       }
       accountLastTrigger=null;
     });
@@ -558,10 +571,13 @@
       '</div>'+
       '<section class="account-access__newsletter newsletter-signup__card">'+
         '<div class="account-access__newsletter-copy">'+
-          '<p class="account-access__newsletter-kicker">Zostań z nami na bieżąco</p>'+
+          '<p class="account-access__newsletter-kicker newsletter-signup__section-title"><span class="newsletter-signup__section-icon" aria-hidden="true">✉</span><span>Zostań z nami na bieżąco</span></p>'+
           '<form data-newsletter class="newsletter-signup__form" novalidate>'+
             '<label class="newsletter-signup__label" for="newsletter-signup-email">Twój adres e-mail</label>'+
-            '<input id="newsletter-signup-email" name="email" type="email" placeholder="adres@domena.pl" autocomplete="email" required>'+
+            '<span class="newsletter-signup__email-field">'+
+               '<span class="newsletter-signup__email-icon" aria-hidden="true">✉</span>'+
+               '<input id="newsletter-signup-email" name="email" type="email" placeholder="adres@domena.pl" autocomplete="email" required>'+ 
+             '</span>'+
             '<button type="submit">Zapisz się</button>'+
           '</form>'+
         '</div>'+
@@ -650,7 +666,7 @@
     if(document.querySelector('link[data-footer-newsletter-style]'))return;
     var link=document.createElement('link');
     link.rel='stylesheet';
-    link.href='/assets/footer-newsletter.css?v=r4-premium-submit-r1';
+    link.href='/assets/footer-newsletter.css?v=r29-premium-email-field-20261101';
     link.setAttribute('data-footer-newsletter-style','');
     document.head.appendChild(link);
   }
@@ -846,7 +862,9 @@
   }
 
   initHeaderNewsletterTriggers();
-  loadPortalSearch();
+  // The homepage search is loaded on first activation by the existing click handler.
+  // Other pages retain eager initialization until their own search flows are audited.
+  if(!document.body.classList.contains('homepage-premium-max'))loadPortalSearch();
   initFooterNewsletters();
   // F-03: activate only when the live API itself proves readiness. No stale
   // /health, local storage, or client-only toggle may authorize a POST.

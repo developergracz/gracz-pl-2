@@ -357,6 +357,40 @@ dialog::backdrop {
 .owner-login form label{margin:8px 0 0;}
 .owner-login button{margin-top:10px;}
 #login-status{min-height:24px;color:var(--muted);}
+/* Full Max Premium — compact, content-sized validation bubbles for both fields. */
+.owner-login #login-nick-validation,
+.owner-login #login-password-validation{
+  display:inline-flex;align-items:center;gap:11px;position:relative;z-index:2;
+  justify-self:center;width:max-content;max-width:100%;
+  padding:12px 15px;margin:0 0 4px;
+  border:1px solid #d7a854;border-radius:13px;
+  background:linear-gradient(110deg,rgba(26,32,39,.98),rgba(11,39,49,.98));
+  box-shadow:0 14px 36px rgba(0,0,0,.47),0 0 0 1px rgba(71,226,208,.24);
+  color:#f8fcff;font-size:14px;line-height:1.4;font-weight:700;
+  overflow-wrap:anywhere;
+}
+.owner-login #login-nick-validation[hidden],
+.owner-login #login-password-validation[hidden]{display:none;}
+.owner-login #login-nick-validation::before,
+.owner-login #login-password-validation::before{
+  content:"";position:absolute;top:-6px;left:calc(50% - 5px);width:10px;height:10px;
+  transform:rotate(45deg);background:#20272e;
+  border-left:1px solid #d7a854;border-top:1px solid #d7a854;
+}
+.owner-login .login-nick-validation__icon,
+.owner-login .login-premium-validation__icon{
+  display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;
+  border-radius:7px;background:linear-gradient(135deg,#f0a438,#c87b19);
+  color:#fff;font-size:20px;font-weight:900;box-shadow:0 0 14px rgba(228,149,38,.24);
+}
+.owner-login #username[aria-invalid="true"],
+.owner-login #password[aria-invalid="true"]{
+  border-color:#e7bc65;box-shadow:0 0 0 2px rgba(87,233,213,.34);
+}
+@media(max-width:520px){
+  .owner-login #login-nick-validation,
+  .owner-login #login-password-validation{font-size:13px;padding:11px 12px;gap:10px;}
+}
 
 /* Keep OWNER login and recovery action visible on typical laptop viewports. */
 .owner-login{margin:clamp(12px,3vh,32px) auto;padding:clamp(14px,2vh,22px) 28px;}
@@ -368,6 +402,40 @@ dialog::backdrop {
 .owner-login #login-button{margin-top:8px;}
 .owner-login #login-status{min-height:18px;margin:6px 0;}
 .owner-login #forgot-open{margin-top:0;}
+/* The two primary OWNER login actions share one Premium row. */
+.owner-login #login-form .owner-login-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+  margin-top:12px;align-items:stretch;
+}
+.owner-login #login-form .owner-login-actions:has(> :only-child){
+  grid-template-columns:minmax(0,1fr);
+}
+.owner-login #login-form .owner-login-actions button{
+  margin:0;min-height:54px;width:100%;border-radius:12px;
+  font-size:16px;font-weight:800;line-height:1.3;
+  transition:background .16s ease,border-color .16s ease;
+}
+.owner-login #login-form #login-button{
+  color:#06252d;background:linear-gradient(135deg,#66ead8,#59e0cf);
+  border:1px solid #79eedd;box-shadow:0 10px 24px rgba(58,214,194,.14);
+}
+.owner-login #login-form #forgot-open{
+  color:#f4fbff;background:#0d1d2c;
+  border:1px solid #59e5d6;box-shadow:0 8px 20px rgba(0,0,0,.18);
+}
+.owner-login #login-form .owner-login-actions button:focus-visible{
+  outline:3px solid #f5cf73;outline-offset:3px;
+}
+@media(max-width:520px){
+  .owner-login #login-form .owner-login-actions{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .owner-login #login-form .owner-login-actions button{transition:none;}
+}
+@media(max-width:520px){.owner-login{padding:16px 18px;}}
+
 @media(max-width:520px){.owner-login{padding:16px 18px;}}
 
 /* M4: bounded, accessible trend table; no external chart assets. */
@@ -396,6 +464,11 @@ dialog::backdrop {
 #forgot-dialog h2{margin:0 0 14px}
 #forgot-dialog form{display:grid;gap:8px;margin:18px 0}
 #forgot-dialog form label{font-size:14px}
+#forgot-dialog .forgot-mailbox-note{
+  margin:0;padding:14px 15px;color:#b9efec;background:#12313c;
+  border:1px solid #4a888b;border-radius:11px;
+  font-size:13px;line-height:1.55;font-weight:650;
+}
 #forgot-dialog form button{margin:8px 0 0}
 #forgot-dialog p[role="status"],#owner-recovery-status{min-height:24px;overflow-wrap:anywhere}
 #forgot-open{font:inherit;cursor:pointer}
@@ -854,8 +927,6 @@ footer .footer-brand span{color:#ff6573}
     "subject subject"
     "body-label preview"
     "body preview"
-    "approval-label approval-label"
-    "approval approval"
     "actions actions";
 }
 #targeted-dialog label[for="targeted-subject"]{grid-area:subject-label;}
@@ -868,21 +939,30 @@ footer .footer-brand span{color:#ff6573}
   overflow:auto;overscroll-behavior:contain;
   padding:16px;background:#0a1928;border:1px solid #36586b;border-radius:12px;}
 #targeted-dialog .targeted-preview p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;}
-#targeted-dialog label[for="targeted-approval"]{grid-area:approval-label;}
-#targeted-dialog #targeted-approval{grid-area:approval;}
 #targeted-dialog .targeted-compose-actions{grid-area:actions;
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 #targeted-dialog .targeted-compose-actions button{width:100%;min-height:48px;}
 #targeted-dialog #targeted-compose-close{
   background:transparent;border-color:#618595;color:#f3faff;}
-#targeted-dialog #targeted-final{display:grid;gap:9px;}
-#targeted-dialog form[hidden],#targeted-dialog #targeted-final[hidden]{display:none;}
 #targeted-dialog label{font-size:13px;font-weight:650;}
 #targeted-dialog input,#targeted-dialog textarea{width:100%;box-sizing:border-box;min-height:41px;}
 #targeted-dialog #targeted-status{min-height:20px;color:#66ebd1;}
-#targeted-dialog #targeted-send,#targeted-dialog #targeted-approve{
+/* Full Max Premium: clear editor surfaces, calm gold/turquoise accents. */
+#targeted-dialog{background:linear-gradient(140deg,#132f3d 0%,#0b202f 100%);
+  border:1px solid rgba(102,235,209,.64);}
+#targeted-dialog #targeted-subject,
+#targeted-dialog #targeted-body{background:#091d2a;color:#f4fffc;
+  border:1px solid #598c94;border-radius:12px;padding:12px 15px;font:inherit;}
+#targeted-dialog #targeted-subject:focus,
+#targeted-dialog #targeted-body:focus{border-color:#ffd97c;
+  box-shadow:0 0 0 3px rgba(87,225,206,.22);}
+#targeted-dialog #targeted-status{font-weight:650;}
+#targeted-dialog #targeted-send{background:linear-gradient(110deg,#4ee3cf,#86f1de);
+  color:#092b32;box-shadow:0 8px 22px rgba(25,188,164,.16);}
+#targeted-dialog #targeted-send:disabled{opacity:.62;cursor:wait;box-shadow:none;}
+
+#targeted-dialog #targeted-send{
   background:#55e5cc;color:#06272e;border-color:#55e5cc;font-weight:850;}
-#targeted-dialog #targeted-close{background:transparent;border-color:#618595;}
 #targeted-dialog button:focus-visible,#targeted-dialog input:focus-visible,
 #targeted-dialog textarea:focus-visible{outline:3px solid #ffe18d;outline-offset:2px;}
 @media(max-height:760px){
@@ -898,7 +978,7 @@ footer .footer-brand span{color:#ff6573}
   #targeted-dialog{max-height:calc(100dvh - 10px);}
   #targeted-dialog #targeted-compose{grid-template-columns:minmax(0,1fr);
     grid-template-areas:"subject-label" "subject" "body-label" "body"
-                        "preview" "approval-label" "approval" "actions";}
+                        "preview" "actions";}
   #targeted-dialog #targeted-body{height:185px;min-height:160px;max-height:240px;}
   #targeted-dialog .targeted-preview{height:195px;max-height:195px;}
 }
@@ -941,4 +1021,780 @@ footer .footer-brand span{color:#ff6573}
 }
 #targeted-success-dialog button:focus-visible{
   outline:3px solid #ffe18d;outline-offset:3px;
+}
+
+/* Full Max Premium composer: compact actions, scoped Markdown editor, mobile-safe. */
+#targeted-dialog{background:radial-gradient(circle at 92% 0%,rgba(65,203,192,.16),transparent 45%),linear-gradient(150deg,#153747,#0a1d2b 78%);border-color:rgba(83,219,202,.55);box-shadow:0 30px 94px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.07);}
+#targeted-dialog #targeted-compose{
+  grid-template-areas:"subject-label subject-label" "subject subject" "body-label preview" "body preview" "actions actions";
+}
+#targeted-dialog .targeted-editor{grid-area:body;min-width:0;background:#091d2a;border:1px solid #426f7a;border-radius:14px;overflow:hidden;transition:border-color .18s,box-shadow .18s;}
+#targeted-dialog .targeted-editor:focus-within{border-color:#e8c777;box-shadow:0 0 0 2px rgba(232,199,119,.15);}
+#targeted-dialog .targeted-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:9px 10px;background:linear-gradient(95deg,#173945,#11303b);border-bottom:1px solid #3b6370;}
+#targeted-dialog .targeted-toolbar button{width:38px;min-width:38px;height:34px;min-height:34px;padding:0;display:grid;place-items:center;border:1px solid #4b7a83;border-radius:9px;background:#122c38;color:#f2fcff;font-size:15px;font-weight:750;box-shadow:none;transition:background .15s,border-color .15s;}
+#targeted-dialog .targeted-toolbar button:hover:not(:disabled){background:#28515a;border-color:#65e7d4;}
+#targeted-dialog .targeted-toolbar-divider{width:1px;height:22px;background:#4b6e79;margin:0 4px;}
+#targeted-dialog .targeted-editor #targeted-body{width:100%;min-height:160px;height:184px;max-height:260px;resize:vertical;border:0;border-radius:0;background:#091d2a;color:#f4fffc;padding:14px 15px;font:inherit;line-height:1.6;box-shadow:none;}
+#targeted-dialog .targeted-editor #targeted-body:focus{border:0;box-shadow:none;outline:none;}
+#targeted-dialog .targeted-editor-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:9px 12px;border-top:1px solid #345665;color:#a8cbd2;font-size:11px;}
+#targeted-dialog #targeted-body-count{font-variant-numeric:tabular-nums;white-space:nowrap;color:#e8cf94;}
+#targeted-dialog .targeted-preview{background:linear-gradient(170deg,#0b2130,#081826);border:1px solid #416a78;max-height:304px;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+#targeted-dialog .targeted-preview-label{display:block;color:#6ce3d2;font-size:10px;font-weight:800;letter-spacing:1.3px;margin-bottom:10px;}
+#targeted-dialog #targeted-preview-subject{display:block;font-size:17px;color:#fff;margin-bottom:10px;overflow-wrap:anywhere;}
+#targeted-dialog #targeted-preview-body{font-size:14px;line-height:1.65;color:#dcebf0;overflow-wrap:anywhere;}
+#targeted-dialog #targeted-preview-body :is(p,h1,h2,h3,ul,ol,blockquote){margin:0 0 8px;}
+#targeted-dialog #targeted-preview-body p{white-space:pre-wrap;}
+#targeted-dialog #targeted-preview-body :is(ul,ol){padding-left:21px;}
+#targeted-dialog #targeted-preview-body a{color:#74e9d9;text-decoration:underline;overflow-wrap:anywhere;}
+#targeted-dialog #targeted-preview-body blockquote{border-left:3px solid #65e7d4;padding-left:10px;}
+#targeted-dialog .targeted-preview-note{font-size:11px;color:#96b6c1;border-top:1px solid #294f60;padding-top:9px;margin-top:12px!important;}
+#targeted-dialog .targeted-compose-actions{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;padding-top:9px;}
+#targeted-dialog .targeted-compose-actions button{flex:0 0 auto!important;width:auto!important;min-width:142px;min-height:42px;padding:10px 20px;border-radius:13px;font-size:13px;font-weight:800;letter-spacing:.01em;transition:transform .18s,filter .18s,box-shadow .18s;}
+#targeted-dialog .targeted-compose-actions button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06);}
+#targeted-dialog #targeted-send{min-width:185px;background:linear-gradient(125deg,#8df7e6,#4bd9c6);border:1px solid #85fff0;color:#07303a;box-shadow:0 7px 20px rgba(60,215,192,.18);}
+#targeted-dialog #targeted-send span{font-size:14px;margin-right:5px;}
+#targeted-dialog #targeted-compose-close{background:#102635;color:#f1faff;border:1px solid #64838f;box-shadow:none;}
+#targeted-dialog .targeted-compose-actions button:disabled{cursor:wait;opacity:.58;box-shadow:none;}
+@media(max-height:760px){#targeted-dialog .targeted-editor #targeted-body{height:145px;min-height:130px;}#targeted-dialog .targeted-preview{max-height:220px;}}
+@media(max-width:650px){
+  #targeted-dialog #targeted-compose{grid-template-areas:"subject-label" "subject" "body-label" "body" "preview" "actions";}
+  #targeted-dialog .targeted-editor #targeted-body{height:175px;min-height:150px;}
+  #targeted-dialog .targeted-compose-actions{justify-content:stretch;}
+  #targeted-dialog .targeted-compose-actions button{flex:1 1 135px!important;min-width:0;}
+  #targeted-dialog .targeted-preview{height:auto;min-height:140px;max-height:230px;}
+}
+@media(prefers-reduced-motion:reduce){#targeted-dialog .targeted-compose-actions button,#targeted-dialog .targeted-toolbar button{transition:none;}}
+
+/* Equal-size Full Max Premium composer columns; attachment policy is fail-closed. */
+#targeted-dialog #targeted-compose{
+  grid-template-areas:
+   "subject-label subject-label"
+   "subject subject"
+   "body-label body-label"
+   "body preview"
+   "attachments preview"
+   "actions actions";
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
+  align-items:stretch;gap:8px 12px;
+}
+#targeted-dialog .targeted-editor{
+  border:1px solid #477482;box-shadow:none;
+}
+#targeted-dialog .targeted-editor:focus-within{
+  border-color:#60c3bd;box-shadow:0 0 0 1px rgba(96,195,189,.22);
+}
+#targeted-dialog .targeted-editor #targeted-body:focus,
+#targeted-dialog .targeted-editor #targeted-body:focus-visible{
+  outline:none!important;border:0;box-shadow:none!important;
+}
+#targeted-dialog .targeted-attachments{grid-area:attachments;min-width:0;
+  background:linear-gradient(180deg,#0a2733,#081d2a);border:1px solid #3a6b79;
+  border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;}
+#targeted-dialog .targeted-attachment-picker{display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+#targeted-dialog .targeted-attachment-button{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;border:1px solid #51dfcc;color:#61f6e0;
+  background:#0a2835;border-radius:10px;padding:9px 13px;
+  cursor:pointer;min-height:37px;white-space:nowrap;
+}
+#targeted-dialog .targeted-attachment-button:focus-within,
+#targeted-dialog .targeted-attachment-button:hover{background:#15414b;}
+#targeted-dialog #targeted-attachment{position:absolute;width:1px;height:1px;
+  padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);border:0;}
+#targeted-dialog #targeted-attachment:focus-visible + .targeted-attachment-limit{outline:2px solid #71e4d6;outline-offset:2px;}
+#targeted-dialog .targeted-attachment-limit{color:#b5d2db;font-size:11px;}
+#targeted-dialog #targeted-attachment-status{font-size:12px;line-height:1.45;color:#e8cf94;}
+#targeted-dialog #targeted-attachment-remove{align-self:flex-start;width:auto!important;
+  min-height:34px;padding:6px 12px;border:1px solid #7ca5ae;border-radius:9px;background:#16303d;}
+#targeted-dialog .targeted-attachment-safety{display:flex;flex-wrap:wrap;gap:5px;}
+#targeted-dialog .targeted-attachment-safety span{flex:1 1 125px;
+  padding:8px 7px;border:1px solid #365566;border-radius:9px;
+  background:rgba(28,63,77,.4);color:#b7cbd1;
+  font-size:10px;line-height:1.3;text-align:center;}
+#targeted-dialog .targeted-preview{display:flex;flex-direction:column;
+  align-self:stretch;justify-content:flex-start;height:100%;min-height:0;
+  max-height:none;overflow:hidden;padding:10px;border:1px solid #477482;}
+#targeted-dialog .targeted-preview-heading{flex:0 0 auto;padding:8px 8px 12px;
+  display:grid;gap:8px;min-height:93px;}
+#targeted-dialog .targeted-preview-label{margin-bottom:0;}
+#targeted-dialog #targeted-preview-subject{margin-bottom:0;}
+#targeted-dialog .targeted-preview-hint{color:#adced7;font-size:12px;}
+#targeted-dialog .targeted-preview-content{
+  flex:1;min-height:140px;overflow:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;background:#071826;
+  border:1px solid #315969;border-radius:12px;padding:14px;}
+#targeted-dialog #targeted-preview-body{min-width:0;overflow-wrap:anywhere;}
+#targeted-dialog .targeted-compose-actions{padding-top:5px;}
+@media(min-width:651px){
+ #targeted-dialog #targeted-compose{grid-template-columns:repeat(2,minmax(0,1fr));}
+ #targeted-dialog .targeted-preview{grid-row:4 / 6;}
+}
+@media(max-width:650px){
+ #targeted-dialog #targeted-compose{grid-template-columns:minmax(0,1fr);
+   grid-template-areas:"subject-label" "subject" "body-label" "body" "attachments" "preview" "actions";
+   grid-template-rows:auto;}
+ #targeted-dialog .targeted-preview{height:330px;min-height:260px;max-height:none;}
+ #targeted-dialog .targeted-preview-content{min-height:140px;}
+}
+
+/* R11: viewport-fit OWNER composer. The fields scroll; actions never scroll away. */
+#targeted-dialog[open]{
+  display:flex;
+  flex-direction:column;
+  height:min(860px,calc(100dvh - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:hidden;
+}
+#targeted-dialog .targeted-dialog-content{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+  height:100%;
+  overflow:hidden;
+  padding:clamp(12px,2vh,20px);
+  gap:clamp(5px,.85vh,9px);
+}
+#targeted-dialog #targeted-compose{
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+  gap:0;
+}
+#targeted-dialog .targeted-compose-fields{
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#5e9296 #0a2532;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:
+    "subject-label subject-label"
+    "subject subject"
+    "body-label body-label"
+    "body preview"
+    "attachments preview";
+  grid-template-rows:repeat(5,max-content);
+  align-content:start;
+  align-items:start;
+  gap:8px 12px;
+  padding:3px 8px 10px 1px;
+}
+/* The editor container must never be squeezed to a 50px strip by CSS Grid. */
+#targeted-dialog .targeted-compose-fields .targeted-editor{
+  align-self:start;
+  height:max-content;
+  min-height:290px;
+  box-sizing:border-box;
+}
+#targeted-dialog .targeted-compose-fields .targeted-preview{
+  grid-row:4 / 6;
+  align-self:stretch;
+  height:auto;
+  min-height:290px;
+  max-height:none;
+}
+#targeted-dialog .targeted-editor #targeted-body{
+  /* The textarea and its wrapper BOTH retain an intrinsic usable height. */
+  box-sizing:border-box;
+  display:block;
+  height:clamp(205px,25dvh,250px);
+  min-height:205px;
+  max-height:280px;
+}
+#targeted-dialog .targeted-preview-content{
+  min-height:100px;
+}
+#targeted-dialog .targeted-compose-actions{
+  flex:0 0 auto;
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:9px;
+  padding:12px 2px 3px;
+  border-top:1px solid rgba(112,219,208,.36);
+  background:linear-gradient(180deg,#102c3a,#0b2633);
+}
+#targeted-dialog .targeted-compose-actions button{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-height:44px;
+  border-radius:13px;
+  padding:10px 20px;
+  font-weight:850;
+  letter-spacing:.015em;
+}
+#targeted-dialog #targeted-send{
+  min-width:194px;
+  background:linear-gradient(115deg,#9bf7e8 0%,#52e2ce 58%,#34bda9 100%);
+  border:1px solid #a5fff0;
+  color:#082e37;
+  box-shadow:0 5px 20px rgba(46,209,185,.2),inset 0 1px 0 rgba(255,255,255,.3);
+}
+#targeted-dialog #targeted-compose-close{
+  min-width:142px;
+  background:linear-gradient(135deg,#1c3948,#102938);
+  color:#f5ffff;
+  border:1px solid #729ca7;
+  box-shadow:0 3px 12px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05);
+}
+#targeted-dialog .targeted-compose-actions button:focus-visible{
+  outline:2px solid #71efdb;
+  outline-offset:3px;
+}
+#targeted-dialog #targeted-status{
+  flex:0 0 auto;
+  min-height:18px;
+  font-size:12px;
+}
+@media(max-width:650px){
+  #targeted-dialog[open]{
+    height:calc(100dvh - 12px);
+    max-height:calc(100dvh - 12px);
+  }
+  #targeted-dialog .targeted-compose-fields{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"subject-label" "subject" "body-label" "body" "attachments" "preview";
+    grid-template-rows:repeat(6,max-content);
+  }
+  #targeted-dialog .targeted-compose-fields .targeted-preview{
+    grid-row:auto;
+    height:235px;
+    min-height:200px;
+  }
+  #targeted-dialog .targeted-compose-actions{
+    justify-content:stretch;
+  }
+  #targeted-dialog .targeted-compose-actions button{
+    flex:1 1 132px!important;
+    min-width:0;
+  }
+}
+@media(max-height:610px){
+  #targeted-dialog[open]{
+    height:calc(100dvh - 8px);
+    max-height:calc(100dvh - 8px);
+  }
+  #targeted-dialog .targeted-dialog-content{
+    padding:9px 12px;
+    gap:4px;
+  }
+}
+
+/* OWNER RECOVERY — Full Max Premium, scoped to the existing secure dialog. */
+#forgot-dialog.owner-recovery-premium{
+  box-sizing:border-box;width:min(94vw,980px);max-width:980px;
+  padding:clamp(18px,2.5vw,30px);
+  border:1px solid rgba(79,230,208,.56);border-radius:22px;
+  background:linear-gradient(150deg,#112d39 0%,#102633 51%,#091e2b 100%);
+  color:#f0fbff;
+  box-shadow:0 30px 95px rgba(0,0,0,.65),0 0 0 1px rgba(246,207,127,.1);
+}
+#forgot-dialog.owner-recovery-premium::backdrop{
+  background:rgba(1,11,20,.84);
+  backdrop-filter:blur(5px);
+}
+#forgot-dialog .forgot-heading{
+  padding-bottom:15px;border-bottom:1px solid rgba(105,212,198,.23);
+  align-items:center;
+}
+#forgot-dialog .forgot-heading-text{min-width:0;}
+#forgot-dialog .forgot-eyebrow{
+  margin:0 0 8px;color:#f4fcff;letter-spacing:.09em;
+  font-size:12px;font-weight:850;
+}
+#forgot-dialog .forgot-eyebrow span{color:#ff6573;}
+#forgot-dialog .forgot-heading h2{
+  font-size:clamp(20px,2.2vw,28px);
+  line-height:1.2;letter-spacing:-.02em;color:#fff;
+}
+#forgot-dialog #forgot-close{
+  margin:0;padding:10px 17px;min-height:42px;
+  color:#e4faff;background:#102130;border:1px solid #5b9b9d;
+  border-radius:11px;font-weight:750;
+}
+#forgot-dialog #forgot-close:hover{
+  border-color:#f3cc77;background:#193540;
+}
+#forgot-dialog .forgot-description{
+  margin:14px 0 18px;color:#b8d6df;font-size:14px;
+}
+#forgot-dialog .forgot-forms{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+}
+#forgot-dialog .forgot-forms .forgot-card{
+  display:flex;flex-direction:column;min-width:0;padding:20px 18px;
+  border:1px solid rgba(82,192,191,.46);border-radius:16px;
+  background:linear-gradient(160deg,rgba(8,26,40,.85),rgba(17,48,57,.72));
+  box-shadow:inset 0 1px 0 rgba(221,255,245,.055);
+}
+#forgot-dialog .forgot-card-heading{
+  display:flex;gap:12px;align-items:flex-start;min-height:66px;
+}
+#forgot-dialog .forgot-step{
+  display:grid;place-items:center;flex:0 0 34px;
+  height:34px;border:1px solid #d6b15f;border-radius:10px;
+  background:rgba(211,162,60,.1);color:#f7d78c;
+  font-weight:850;font-size:13px;letter-spacing:.05em;
+}
+#forgot-dialog .forgot-card-heading h3{
+  margin:1px 0 5px;color:#f6fffd;font-size:16px;line-height:1.28;
+}
+#forgot-dialog .forgot-card-heading p{
+  margin:0;color:#b0cfda;font-size:12px;line-height:1.45;
+}
+#forgot-dialog .forgot-card form{
+  display:grid;gap:8px;margin:14px 0 0;min-width:0;
+}
+#forgot-dialog .forgot-card form label{
+  margin:3px 0 0;color:#b9d1db;font-size:12px;font-weight:700;
+}
+#forgot-dialog .forgot-card input{
+  width:100%;min-width:0;min-height:47px;box-sizing:border-box;
+  padding:10px 13px;border:1px solid #517f8e;border-radius:11px;
+  background:#0c1e2d;color:#f2fbff;font:inherit;font-size:14px;
+}
+#forgot-dialog .forgot-card input:focus{
+  outline:none;border-color:#66e9d6;
+  box-shadow:0 0 0 3px rgba(82,225,206,.18);
+}
+#forgot-dialog .forgot-card .password-visibility input{padding-right:82px;}
+#forgot-dialog .forgot-card .password-visibility__toggle{
+  margin:0;min-height:34px;height:34px;padding:4px 12px;
+  border:1px solid #5c9b9c;border-radius:8px;
+  background:#163442;color:#e7fff9;font-size:12px;
+  box-shadow:none;
+}
+#forgot-dialog .forgot-card form button[type="submit"]{
+  margin:12px 0 0;min-height:48px;border-radius:11px;
+  border:1px solid #80eddb;color:#072d34;
+  background:linear-gradient(110deg,#43d8c6,#76efd9);
+  font-size:14px;font-weight:850;letter-spacing:.01em;
+  box-shadow:0 8px 23px rgba(34,215,183,.16);
+}
+#forgot-dialog .forgot-card form button[type="submit"]:hover{
+  background:linear-gradient(110deg,#64ead7,#91f8e3);
+}
+#forgot-dialog .forgot-card form button:disabled{
+  opacity:.65;cursor:wait;box-shadow:none;
+}
+#forgot-dialog .forgot-mailbox-note{
+  padding:16px;border:1px solid #398b84;border-radius:12px;
+  background:linear-gradient(140deg,#0e343b,#0f2a39);
+  color:#bef7e9;font-size:13px;line-height:1.55;
+}
+#forgot-dialog #forgot-request-status,
+#forgot-dialog #forgot-complete-status{
+  font-size:13px;line-height:1.55;font-weight:650;
+  overflow-wrap:anywhere;
+}
+#forgot-dialog #forgot-request-status:empty,
+#forgot-dialog #forgot-complete-status:empty{
+  display:none;
+}
+#forgot-dialog #forgot-request-status:not(:empty),
+#forgot-dialog #forgot-complete-status:not(:empty){
+  margin:13px 0 0;padding:13px 14px;border-radius:11px;
+  border:1px solid #547680;background:rgba(14,38,49,.84);
+  color:#d0e6eb;
+}
+#forgot-dialog #forgot-request-status[data-state="processed"]{
+  background:#302a23;border-color:#a78956;color:#f2d6a0;
+}
+#forgot-dialog #forgot-request-status[data-state="error"]{
+  background:#39242c;border-color:#be646d;color:#ffb6b9;
+}
+#forgot-dialog button:focus-visible{
+  outline:3px solid #f4d17b;outline-offset:2px;
+}
+@media(max-width:700px){
+  #forgot-dialog.owner-recovery-premium{
+    width:calc(100% - 16px);max-height:calc(100dvh - 12px);
+    padding:16px;border-radius:16px;
+  }
+  #forgot-dialog .forgot-forms{grid-template-columns:minmax(0,1fr);gap:12px;}
+  #forgot-dialog .forgot-forms .forgot-card{padding:15px 13px;}
+  #forgot-dialog .forgot-forms .forgot-card+.forgot-card{
+    border-top:1px solid rgba(82,192,191,.46);
+  }
+  #forgot-dialog .forgot-heading h2{font-size:20px;}
+  #forgot-dialog .forgot-description{margin:12px 0;}
+}
+@media(prefers-reduced-motion:reduce){
+  #forgot-dialog *{scroll-behavior:auto;}
+}
+
+/* Full Max Premium R12: compact action strip and attachments, more room for
+   message editor without scrolling to reach its attachment controls. */
+#targeted-dialog .targeted-dialog-content{
+  padding-bottom:9px;
+  gap:5px;
+}
+#targeted-dialog .targeted-compose-fields{
+  gap:6px 10px;
+  padding-bottom:5px;
+}
+#targeted-dialog .targeted-compose-actions{
+  margin-top:4px;
+  padding:7px 0 1px;
+  gap:8px;
+  min-height:0;
+}
+#targeted-dialog .targeted-compose-actions button{
+  height:42px;
+  min-height:42px;
+  padding:8px 15px;
+}
+#targeted-dialog #targeted-status{
+  flex:1 1 180px;
+  min-width:0;
+  min-height:0;
+  max-height:72px;
+  overflow:auto;
+  font-size:12px;
+  line-height:1.35;
+  margin:0;
+}
+#targeted-dialog #targeted-status:empty{display:none;}
+#targeted-dialog .targeted-attachments{
+  padding:7px 8px;
+  gap:5px;
+}
+#targeted-dialog .targeted-attachment-button{
+  min-height:34px;
+  padding:6px 11px;
+}
+#targeted-dialog #targeted-attachment-status{
+  font-size:11px;
+  line-height:1.3;
+}
+#targeted-dialog .targeted-attachment-safety{gap:4px;}
+#targeted-dialog .targeted-attachment-safety span{
+  padding:5px 4px;
+  font-size:10px;
+  line-height:1.2;
+}
+@media(max-width:650px){
+  #targeted-dialog .targeted-compose-actions{flex-wrap:wrap;}
+  #targeted-dialog #targeted-status:not(:empty){flex-basis:100%;}
+}
+
+
+/* OWNER newsletter limits: Full Max Premium */
+.owner-limit-panel{border:1px solid #276f68;background:linear-gradient(145deg,#102d2d,#101b2a)}
+.limit-form-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.limit-form-row input{flex:1 1 250px;min-width:0;padding:13px;border:1px solid #389a8e;border-radius:11px;background:#193239;color:#fff;font:inherit}
+.owner-limit-panel button{padding:11px 17px;border:0;border-radius:12px;background:#57d3c6;color:#092022;cursor:pointer;font-weight:700}
+.owner-limit-panel button:disabled{opacity:.5;cursor:not-allowed}
+.limit-result{padding:17px;margin:12px 0;border:1px solid #327a72;border-radius:15px;background:#103333}
+.limit-result strong{color:#71e8d7}
+.limit-history{margin-top:23px;border-top:1px solid #30605d;padding-top:16px}
+.limit-history .section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.limit-history li{line-height:1.8}
+
+/* OWNER current email-only lock list */
+.limit-table-wrap{overflow-x:auto;max-width:100%;margin:12px 0 18px}
+.limit-active-table{width:100%;border-collapse:collapse;min-width:900px}
+.limit-active-table th,.limit-active-table td{padding:12px 10px;border-bottom:1px solid #37605c;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.limit-active-table th{color:#99eee1;font-weight:700;white-space:nowrap}
+.limit-active-table td{color:#e2f4f3}
+#limit-active-rows td:first-child{color:#ff6573;font-weight:700}
+.limit-active-table button{white-space:nowrap}
+
+
+/* Full Max Premium OWNER login: approved navy/gold screen, no side ornaments.
+   All rules are scoped to the login body, leaving dashboard and recovery logic intact. */
+body.owner-login-page{
+  min-height:100vh;
+  min-height:100dvh;
+  background:
+    radial-gradient(ellipse 55% 52% at 50% 3%,rgba(48,84,128,.43),transparent 76%),
+    radial-gradient(ellipse 47% 42% at 50% 84%,rgba(20,46,78,.42),transparent 84%),
+    linear-gradient(165deg,#070e19 6%,#0c1b2e 52%,#050b15 100%);
+  color:#f3f6ff;
+}
+.owner-login-page .owner-login{
+  width:min(100%,900px);
+  max-width:900px;
+  margin:0 auto;
+  padding:clamp(28px,6vh,66px) clamp(16px,2vw,25px) 45px;
+  text-align:center;
+}
+.owner-login-page .owner-login-brand{margin:0 0 23px;}
+.owner-login-page .owner-login-brand .logo{
+  color:#fff;
+  font-size:clamp(44px,4.6vw,60px);
+  font-weight:900;
+  line-height:1.05;
+  letter-spacing:-.065em;
+  text-shadow:0 3px 16px rgba(0,0,0,.32);
+}
+.owner-login-page .owner-login-brand .logo span{color:#ff536c;}
+.owner-login-page .owner-login-eyebrow{
+  margin:0 0 10px;
+  color:#ffd778;
+  font-size:clamp(10px,1vw,13px);
+  font-weight:800;
+  line-height:1.5;
+  letter-spacing:.17em;
+}
+.owner-login-page .owner-login h1{
+  margin:0 0 8px;
+  font-size:clamp(30px,3.4vw,46px);
+  font-weight:850;
+  letter-spacing:-.045em;
+  line-height:1.15;
+}
+.owner-login-page .owner-login h1 span{color:#ff536c;}
+.owner-login-page .owner-login-subtitle{
+  margin:0 auto 17px;
+  color:#ccd7e7;
+  font-size:clamp(15px,1.5vw,19px);
+  line-height:1.5;
+}
+.owner-login-page .owner-login-card{
+  position:relative;
+  max-width:815px;
+  margin:0 auto;
+  padding:25px clamp(21px,3.8vw,65px) 30px;
+  border:1px solid #e3bd6e;
+  border-radius:25px;
+  background:linear-gradient(150deg,rgba(28,49,74,.83),rgba(8,22,38,.94) 78%);
+  box-shadow:
+    0 18px 45px rgba(0,0,0,.48),
+    0 0 0 1px rgba(255,223,152,.08),
+    0 0 33px rgba(216,168,75,.14);
+  text-align:left;
+}
+.owner-login-page .owner-login-diamond{
+  width:12px;
+  height:12px;
+  margin:0 auto 21px;
+  background:linear-gradient(135deg,#ffe6a0,#e3a837);
+  transform:rotate(45deg);
+  box-shadow:0 0 15px rgba(244,185,74,.26);
+}
+.owner-login-page .owner-login #login-form{
+  display:grid;
+  gap:10px;
+  text-align:left;
+}
+.owner-login-page .owner-login #login-form label{
+  margin:5px 0 0;
+  color:#f5f8ff;
+  font-size:14px;
+  font-weight:700;
+}
+.owner-login-page .owner-login #login-form input{
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:53px;
+  margin:0;
+  padding:12px 15px;
+  border:1px solid #647993;
+  border-radius:11px;
+  background:#0b1a2d;
+  color:#f5f8ff;
+  font:inherit;
+  font-size:15px;
+}
+.owner-login-page .owner-login #login-form input:focus-visible{
+  outline:2px solid #f9d37a;
+  outline-offset:2px;
+  border-color:#f9d37a;
+}
+.owner-login-page .owner-login #login-form .password-visibility input{padding-right:91px;}
+.owner-login-page .owner-login #login-form .password-visibility__toggle{
+  right:7px;
+  min-width:74px;
+  min-height:36px;
+  margin:0;
+  border:1px solid #496178;
+  border-radius:8px;
+  background:linear-gradient(#1a3049,#11263a);
+  color:#f7d389;
+  font-weight:650;
+  font-size:13px;
+}
+.owner-login-page .owner-login #login-form .password-visibility__toggle:focus-visible{
+  outline:2px solid #f9d37a;
+  outline-offset:2px;
+}
+.owner-login-page .owner-login #login-form .owner-login-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px;
+  margin:15px 0 0;
+}
+.owner-login-page .owner-login #login-form .owner-login-actions:has(> :only-child){
+  grid-template-columns:minmax(0,1fr);
+}
+.owner-login-page .owner-login #login-form .owner-login-actions button{
+  min-height:57px;
+  margin:0;
+  border-radius:12px;
+  font-size:clamp(14px,1.15vw,17px);
+  font-weight:850;
+  box-shadow:0 8px 21px rgba(0,0,0,.2);
+}
+.owner-login-page .owner-login #login-form #login-button{
+  color:#101620;
+  border:1px solid #ffe59c;
+  background:linear-gradient(130deg,#ffe69c,#eeb94d);
+}
+.owner-login-page .owner-login #login-form #forgot-open{
+  color:#f9d384;
+  border:1px solid #e7b653;
+  background:#102034;
+}
+.owner-login-page .owner-login #login-form .owner-login-actions button:hover:not(:disabled){
+  filter:brightness(1.07);
+}
+.owner-login-page .owner-login #login-status{
+  min-height:1.35em;
+  margin:10px 0 0;
+  color:#f6d99c;
+  font-size:14px;
+  line-height:1.45;
+  text-align:center;
+}
+.owner-login-page .owner-login #login-nick-validation,
+.owner-login-page .owner-login #login-password-validation{
+  color:#fff;
+}
+@media(max-width:520px){
+  .owner-login-page .owner-login{padding:28px 14px 28px;}
+  .owner-login-page .owner-login-card{padding:23px 17px 25px;border-radius:18px;}
+  .owner-login-page .owner-login #login-form .owner-login-actions{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+}
+@media(max-height:700px) and (min-width:521px){
+  .owner-login-page .owner-login{padding-top:18px;padding-bottom:18px;}
+  .owner-login-page .owner-login-brand{margin-bottom:10px;}
+  .owner-login-page .owner-login-card{padding-top:18px;padding-bottom:20px;}
+  .owner-login-page .owner-login-diamond{margin-bottom:10px;}
+  .owner-login-page .owner-login #login-form input{min-height:46px;}
+}
+
+
+/* Full Max Premium login footnote, footer and nonintrusive validation status. */
+body.owner-login-page{display:flex;flex-direction:column}
+.owner-login-page .owner-login{flex:1 0 auto}
+.owner-login-page .owner-login-security-note{max-width:610px;margin:12px auto 0;color:#acc0d5;font-size:12px;line-height:1.55;text-align:center}
+.owner-login-page .owner-premium-login-footer{flex:0 0 auto;width:100%;margin-top:auto;padding:14px 16px;border-top:1px solid #29384b;background:#070e18;color:#a1b7ce;text-align:center;font-size:12px;line-height:1.5}
+.owner-login-page #login-status[data-state="error"]{padding:12px 14px;margin:10px 0 0;color:#ffe3dc;background:#4e2a32;border:1px solid #df9188;border-radius:11px;text-align:left;line-height:1.55}
+.owner-login-page #login-status[data-state="pending"]{color:#f6d99c}
+@media(max-width:520px){.owner-login-page .owner-login-security-note{padding:0 6px}}
+
+
+/* OWNER login: existing two-panel chooser intro, placed before credentials. */
+.owner-login-page .owner-login{padding-top:clamp(16px,3vh,32px);padding-bottom:22px}
+.owner-login-page .owner-login-brand{margin-bottom:13px}
+.owner-login-page .owner-login-brand .logo{font-size:clamp(40px,3.8vw,54px)}
+.owner-login-page .owner-login-subtitle{margin-bottom:12px}
+.owner-login-page .owner-login-center-intro{
+  margin:0 auto 16px;
+  padding:15px 12px 18px;
+  max-width:836px;
+  background:linear-gradient(180deg,rgba(4,12,22,.28),rgba(3,10,19,.64));
+  border-radius:16px;
+  text-align:center;
+}
+.owner-login-page .owner-login-center-overline{
+  margin:0 0 7px;
+  color:#ffd778;
+  font-size:clamp(10px,.95vw,12px);
+  font-weight:850;
+  letter-spacing:.18em;
+  line-height:1.4;
+}
+.owner-login-page .owner-login-center-intro h2{
+  margin:0 0 7px;
+  color:#f3f6fc;
+  font-size:clamp(28px,3.6vw,43px);
+  font-weight:850;
+  letter-spacing:-.045em;
+  line-height:1.15;
+}
+.owner-login-page .owner-login-center-copy{
+  max-width:700px;
+  margin:0 auto;
+  color:#bcd1e6;
+  font-size:clamp(13px,1.3vw,16px);
+  line-height:1.48;
+}
+@media(max-width:520px){
+  .owner-login-page .owner-login-center-intro{padding:13px 8px 14px;margin-bottom:12px}
+}
+@media(max-height:740px) and (min-width:521px){
+  .owner-login-page .owner-login{padding-top:12px;padding-bottom:12px}
+  .owner-login-page .owner-login-brand{margin-bottom:8px}
+  .owner-login-page .owner-login-center-intro{padding:10px 8px;margin-bottom:10px}
+  .owner-login-page .owner-login-center-intro h2{font-size:clamp(27px,3vw,36px)}
+  .owner-login-page .owner-login-card{padding-top:17px;padding-bottom:17px}
+}
+
+/* OWNER login: preserve the approved reference proportions while keeping the
+   brand, both action buttons and the footer visible on laptop-height screens.
+   Mobile and the recovery dialog retain their current scrolling behavior. */
+@media (min-width:651px) and (max-height:900px){
+  .owner-login-page .owner-login{
+    padding-top:clamp(9px,1.6vh,15px);
+    padding-bottom:clamp(8px,1.5vh,13px);
+  }
+  .owner-login-page .owner-login-brand{margin-bottom:5px;}
+  .owner-login-page .owner-login-brand .logo{font-size:clamp(36px,5.4vh,47px);}
+  .owner-login-page .owner-login-eyebrow{margin-bottom:4px;font-size:11px;}
+  .owner-login-page .owner-login h1{
+    font-size:clamp(29px,4.5vh,39px);
+    margin-bottom:4px;
+  }
+  .owner-login-page .owner-login-subtitle{
+    font-size:clamp(13px,2vh,16px);
+    line-height:1.35;
+    margin-bottom:8px;
+  }
+  .owner-login-page .owner-login-center-intro{
+    padding:10px 12px 12px;
+    margin-bottom:10px;
+  }
+  .owner-login-page .owner-login-center-overline{margin-bottom:4px;}
+  .owner-login-page .owner-login-center-intro h2{
+    font-size:clamp(27px,4.1vh,36px);
+    margin-bottom:4px;
+  }
+  .owner-login-page .owner-login-center-copy{
+    font-size:clamp(13px,1.8vh,15px);
+    line-height:1.35;
+  }
+  .owner-login-page .owner-login-card{
+    padding-top:clamp(13px,2vh,17px);
+    padding-bottom:clamp(14px,2.1vh,19px);
+  }
+  .owner-login-page .owner-login-diamond{margin-bottom:12px;}
+  .owner-login-page .owner-login #login-form{gap:7px;}
+  .owner-login-page .owner-login #login-form label{margin-top:3px;}
+  .owner-login-page .owner-login #login-form input{min-height:clamp(44px,6.4vh,52px);}
+  .owner-login-page .owner-login #login-form .owner-login-actions{
+    margin-top:9px;
+    gap:16px;
+  }
+  .owner-login-page .owner-login #login-form .owner-login-actions button{
+    min-height:clamp(46px,6.8vh,55px);
+  }
+  .owner-login-page .owner-login #login-status{min-height:1em;margin-top:6px;}
+  .owner-login-page .owner-login-security-note{margin-top:8px;font-size:11px;}
+  .owner-login-page .owner-premium-login-footer{padding:9px 16px;}
 }

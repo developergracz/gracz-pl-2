@@ -1,0 +1,181 @@
+/* GRACZ.PL — HERO Full Max Premium R3.
+ * Left: native HTML copy and links (always visible, never drawn twice).
+ * Right: ONE fixed console. Static layer = approved artwork:
+ *   desktop 2172x724 (its baked lettering is covered by the R6 fade), tablet/phone 1250x655.
+ * Variable layer = .r4-console-layer: opaque panes placed in artwork pixels
+ *   (slot = --x/--y/--w/--h × --px, --px = stage width / artwork width) over every
+ *   game-specific detail of the artwork. Only .r4-hero[data-hero-slide] changes.
+ */
+.r4-owner-hotspot{display:none!important}
+.r4-console-stage{position:relative;z-index:0;display:block;container-type:inline-size;line-height:0}
+.r4-owner-picture{display:block;width:100%;line-height:0}
+.r4-owner-image{display:block;width:100%;height:auto;max-width:none}
+
+@media(min-width:1181px){
+ .homepage-premium-max .r4-hero{
+   position:relative!important;display:block!important;width:100%!important;
+   height:auto!important;min-height:0!important;aspect-ratio:2172/724!important;
+   background:#041421!important;border-bottom:1px solid rgba(235,187,98,.25)!important;
+   overflow:hidden!important;
+ }
+ .r4-console-stage{--px:calc(100cqw / 2172)}
+ .homepage-premium-max .r4-owner-image{aspect-ratio:2172/724;object-fit:contain;object-position:center}
+ /* Same colour treatment as the artwork (R6 filters .r4-owner-image on desktop). */
+ .r4-console-layer{filter:saturate(1.14) contrast(1.07)}
+ .homepage-premium-max .r4-hero-art{display:none!important}
+}
+
+/* Tablets and phones: copy first, then the whole console. Nothing overlaps. */
+@media(max-width:1180px){
+ .homepage-premium-max .r4-hero{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}
+ .homepage-premium-max .r4-hero-art{display:none!important}
+ .r4-console-stage{--px:calc(100cqw / 1250);order:1;width:100%}
+ .homepage-premium-max .r4-owner-image{aspect-ratio:1250/655;object-fit:cover}
+ .homepage-premium-max .r4-hero-motto{font-style:italic;letter-spacing:.01em}
+ .homepage-premium-max .r4-hero-claim{color:#e5eef9!important}
+ body.homepage-premium-max .r4-hero-copy .r4-hero-actions{flex-wrap:wrap!important}
+ body.homepage-premium-max .r4-hero-actions .r4-btn-gomoku{
+  background:linear-gradient(180deg,#fff0b0 0%,#f6c14d 54%,#d99418 100%)!important;
+  color:#052a2c!important;border:2px solid #fff0ad!important;
+  border-radius:16px;box-shadow:0 0 0 1px #a46712,0 8px 23px rgba(244,174,40,.32);
+  font-weight:900;letter-spacing:.015em;text-decoration:none!important;
+ }
+ body.homepage-premium-max .r4-hero-actions .r4-btn-gomoku:hover{filter:brightness(1.06)}
+ body.homepage-premium-max .r4-hero-actions .r4-btn-gomoku:focus-visible{outline:3px solid #fff0ad;outline-offset:3px}
+}
+@media(max-width:680px){
+ .r4-hero-actions .r4-game-cta-stack{flex:1 1 100%;max-width:420px}
+}
+
+/* ---- Rotation: gomoku -> warcaby -> soon. Prebuilt, only visibility changes. ---- */
+.r4-hero{--hero-fade:.4s}
+.r4-game-cta-stack{display:inline-grid;flex:none}
+.r4-game-cta-stack>.r4-btn{grid-area:1/1;opacity:0;visibility:hidden;
+ transition:opacity var(--hero-fade) ease,visibility 0s linear var(--hero-fade)}
+.r4-hero[data-hero-slide="gomoku"] .r4-game-cta-stack>[data-game="gomoku"],
+.r4-hero[data-hero-slide="warcaby"] .r4-game-cta-stack>[data-game="warcaby"],
+.r4-hero[data-hero-slide="soon"] .r4-game-cta-stack>[data-game="soon"]{
+ opacity:1;visibility:visible;transition:opacity var(--hero-fade) ease,visibility 0s}
+
+.r4-console-layer{position:absolute;inset:0;z-index:1;pointer-events:none;user-select:none;
+ font-family:"Open Sans",Arial,sans-serif;line-height:1.2;color:#dbe6e4}
+.r4-slot{position:absolute;left:calc(var(--x) * var(--px));top:calc(var(--y) * var(--px));
+ width:calc(var(--w) * var(--px));height:calc(var(--h) * var(--px))}
+.r4-pane{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+ overflow:hidden;white-space:nowrap;background:var(--bg);
+ opacity:0;visibility:hidden;transition:opacity var(--hero-fade) ease,visibility 0s linear var(--hero-fade)}
+.r4-hero[data-hero-slide="warcaby"] .r4-pane[data-pane="warcaby"],
+.r4-hero[data-hero-slide="soon"] .r4-pane[data-pane="soon"]{
+ opacity:1;visibility:visible;transition:opacity var(--hero-fade) ease,visibility 0s}
+/* Text panes fade into the artwork over --fx/--fy artwork px; the covered text lies inside the opaque core. */
+.r4-slot .r4-pane{
+ -webkit-mask:linear-gradient(90deg,transparent,#000 calc(var(--fx,0) * var(--px)),#000 calc(100% - var(--fx,0) * var(--px)),transparent),
+  linear-gradient(180deg,transparent,#000 calc(var(--fy,0) * var(--px)),#000 calc(100% - var(--fy,0) * var(--px)),transparent);
+ -webkit-mask-composite:source-in;
+ mask:linear-gradient(90deg,transparent,#000 calc(var(--fx,0) * var(--px)),#000 calc(100% - var(--fx,0) * var(--px)),transparent),
+  linear-gradient(180deg,transparent,#000 calc(var(--fy,0) * var(--px)),#000 calc(100% - var(--fy,0) * var(--px)),transparent);
+ mask-composite:intersect}
+.r4-slot--board .r4-pane,.r4-slot .r4-chip{-webkit-mask:none;mask:none}
+/* warcaby -> soon: the leaving pane stays opaque under the arriving one (its next sibling),
+   so the Gomoku artwork underneath never shows through during the cross-fade. */
+.r4-hero[data-hero-slide="soon"] .r4-pane[data-pane="warcaby"]:not(:last-child){
+ transition:opacity 0s linear var(--hero-fade),visibility 0s linear var(--hero-fade)}
+
+/* Slot typography (artwork pixels). */
+.r4-slot--title .r4-pane{font:700 calc(29 * var(--px))/1 Georgia,"Times New Roman",serif;color:#f6f4ee;
+ letter-spacing:-.012em;text-shadow:0 calc(1.5 * var(--px)) calc(2 * var(--px)) rgba(0,0,0,.55)}
+.r4-slot--title b{font-weight:700;color:#efcb73}
+.r4-slot--p1sub .r4-pane,.r4-slot--p2sub .r4-pane{justify-content:flex-start;padding-left:calc(3 * var(--px));
+ font-size:calc(10.5 * var(--px));color:#c9d8d6}
+.r4-slot--status .r4-pane{font:700 calc(16.5 * var(--px))/1 Georgia,"Times New Roman",serif;color:#f5e7a2;
+ text-shadow:0 calc(1 * var(--px)) calc(1.5 * var(--px)) rgba(0,0,0,.6)}
+.r4-slot--moves .r4-pane{justify-content:flex-start;padding-left:calc(4 * var(--px));
+ font:700 calc(18 * var(--px))/1 Georgia,"Times New Roman",serif;color:#f3f7f7}
+.r4-slot--lost .r4-pane{font:700 calc(26 * var(--px))/1 Georgia,"Times New Roman",serif;color:#f1c39a}
+.r4-slot--played .r4-pane{justify-content:flex-start;padding-left:calc(3 * var(--px));
+ font-weight:700;font-size:calc(11 * var(--px));color:#f4eebc}
+.r4-slot--rules .r4-pane{justify-content:flex-start;padding-left:calc(3 * var(--px));
+ font-weight:700;font-size:calc(9.6 * var(--px));letter-spacing:-.01em;color:#eef8f8}
+.r4-slot--rules .r4-pane[data-pane="warcaby"]{padding-left:calc(2 * var(--px));font-size:calc(8.4 * var(--px))}
+.r4-slot--hint .r4-pane{white-space:normal;text-align:center;font-size:calc(11 * var(--px));line-height:1.55;color:#e1e9e9}
+.r4-slot--foot .r4-pane{justify-content:flex-start;padding-left:calc(6 * var(--px));
+ font-size:calc(9.5 * var(--px));color:#c3cfcf}
+
+/* Player chips: Warcaby — you play white and move first. */
+.r4-chip{border-radius:50%;background:none}
+.r4-chip--white{background:radial-gradient(circle at 36% 30%,#fff 0 16%,#f3eee3 38%,#d8cfbb 68%,#a8997b 92%)}
+.r4-chip--black{background:radial-gradient(circle at 36% 28%,#68727a 0 8%,#262d33 34%,#0b0f12 66%,#000 100%)}
+.r4-chip--white,.r4-chip--black{box-shadow:0 0 0 calc(1.4 * var(--px)) #b88d3f,inset 0 calc(-2 * var(--px)) calc(3 * var(--px)) rgba(0,0,0,.3)}
+
+/* Board slot = cream playing surface inside the artwork's own gold frame. */
+.r4-slot--board .r4-pane{border-radius:calc(9 * var(--px))}
+.r4-board-checkers{background:#f5f3ed}
+.r4-checkers{position:absolute;left:2.66%;top:3.49%;width:94.01%;height:93.52%;
+ display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+ box-shadow:0 0 0 calc(1.6 * var(--px)) #26332f,0 calc(2 * var(--px)) calc(7 * var(--px)) rgba(0,0,0,.22)}
+.r4-sq{display:grid;place-items:center;background:#ece2cf}
+.r4-sq--dark{background:linear-gradient(150deg,#438b8e,#2f7376)}
+.r4-man{position:relative;height:80%;aspect-ratio:1;border-radius:50%}
+.r4-man::after{content:"";position:absolute;inset:24%;border-radius:50%}
+.r4-man--white{background:radial-gradient(circle at 34% 28%,#fff 0 12%,#f7f3ea 34%,#e2d9c6 62%,#bcae90 86%,#968767);
+ box-shadow:inset 0 calc(-3 * var(--px)) calc(4 * var(--px)) rgba(110,88,50,.35),0 calc(2.5 * var(--px)) calc(3.5 * var(--px)) rgba(0,0,0,.42)}
+.r4-man--white::after{box-shadow:0 0 0 calc(1.2 * var(--px)) rgba(164,140,98,.55),inset 0 calc(1 * var(--px)) calc(2 * var(--px)) rgba(255,255,255,.7)}
+.r4-man--black{background:radial-gradient(circle at 34% 26%,#5d676e 0 7%,#20272d 32%,#0a0d10 64%,#000 100%);
+ box-shadow:inset 0 calc(-3 * var(--px)) calc(4 * var(--px)) rgba(0,0,0,.6),0 calc(2.5 * var(--px)) calc(3.5 * var(--px)) rgba(0,0,0,.5)}
+.r4-man--black::after{box-shadow:0 0 0 calc(1.2 * var(--px)) rgba(120,132,140,.35),inset 0 calc(1 * var(--px)) calc(2 * var(--px)) rgba(255,255,255,.12)}
+
+/* Coming soon: exclusive dark-turquoise board with gold inlay, soft light and one clear caption. */
+.r4-board-soon{
+ background:radial-gradient(ellipse 62% 48% at 50% 46%,rgba(255,213,125,.17),transparent 72%),
+  radial-gradient(ellipse 95% 85% at 50% 42%,#0c5355 0%,#073a42 48%,#04213a 100%);
+ box-shadow:inset 0 0 0 calc(9 * var(--px)) #041f34,inset 0 0 0 calc(10.5 * var(--px)) #d9ad55,
+  inset 0 0 0 calc(14 * var(--px)) rgba(4,31,52,.9),inset 0 0 0 calc(15 * var(--px)) rgba(217,173,85,.55),
+  inset 0 0 calc(40 * var(--px)) rgba(0,0,0,.45)}
+.r4-board-soon::before{content:"";position:absolute;inset:calc(15 * var(--px));
+ background:linear-gradient(90deg,rgba(236,196,108,.12) calc(1 * var(--px)),transparent 0) 0 0/12.5% 12.5%,
+  linear-gradient(0deg,rgba(236,196,108,.12) calc(1 * var(--px)),transparent 0) 0 0/12.5% 12.5%;
+ -webkit-mask-image:radial-gradient(ellipse at center,#000 18%,transparent 72%);
+ mask-image:radial-gradient(ellipse at center,#000 18%,transparent 72%)}
+.r4-soon-caption{position:relative;display:flex;flex-direction:column;align-items:center;white-space:nowrap;text-align:center;
+ font:700 calc(37 * var(--px))/1.18 Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#fbe3a0;
+ text-shadow:0 calc(2 * var(--px)) calc(3 * var(--px)) rgba(0,0,0,.65),0 0 calc(16 * var(--px)) rgba(240,180,70,.45)}
+.r4-soon-caption::before{content:"";width:calc(60 * var(--px));height:calc(49 * var(--px));margin-bottom:calc(14 * var(--px));
+ background:url("/assets/gracz-crown-premium.svg") center/contain no-repeat;
+ filter:drop-shadow(0 0 calc(8 * var(--px)) rgba(255,208,103,.45))}
+.r4-soon-caption::after{content:"";width:calc(170 * var(--px));height:calc(2 * var(--px));margin-top:calc(16 * var(--px));
+ background:linear-gradient(90deg,transparent,#f1c45f 30%,#fff0b8 50%,#f1c45f 70%,transparent)}
+
+/* Slot geometry (artwork px), soft edge (--fx/--fy) and the background sampled around each covered detail. */
+@media(min-width:1181px){
+ .r4-slot--p1icon{--x:1250;--y:81;--w:26;--h:26}
+ .r4-slot--p2icon{--x:1560;--y:75;--w:27;--h:27}
+ .r4-slot--board{--x:1284;--y:162;--w:451;--h:401}
+ .r4-slot--title{--x:962;--y:64;--w:236;--h:36;--fx:8;--fy:3;--bg:linear-gradient(90deg,#072d2e,#052728 25%,#082324 50%,#021c23 75%,#011c20)}
+ .r4-slot--p1sub{--x:1278;--y:97;--w:92;--h:14;--fx:3;--fy:1;--bg:linear-gradient(90deg,#073534,#082d2f 25%,#062325 50%,#092225 75%,#061c1c)}
+ .r4-slot--p2sub{--x:1589;--y:92;--w:70;--h:12;--fx:3;--fy:2;--bg:linear-gradient(90deg,#053331,#053230 25%,#032e30 50%,#022728 75%,#012022)}
+ .r4-slot--status{--x:1262;--y:116;--w:516;--h:27;--fx:16;--fy:1;--bg:linear-gradient(180deg,#044a47,#004a49 12%,#044743 25%,#0a4239 38%,#163a2a 50%,#0c281d 62%,#05201e 75%,#012121 88%,#012022)}
+ .r4-slot--moves{--x:1343;--y:591;--w:30;--h:18;--fx:3;--fy:2;--bg:linear-gradient(90deg,#022020,#021a1f 25%,#02181d 50%,#03191c 75%,#021c1d)}
+ .r4-slot--lost{--x:1135;--y:462;--w:40;--h:27;--fx:4;--fy:3;--bg:linear-gradient(90deg,#033234,#023031 25%,#083132 50%,#063a37 75%,#043633)}
+ .r4-slot--played{--x:980;--y:510;--w:20;--h:14;--fx:2;--fy:2;--bg:linear-gradient(90deg,#022326,#052424 25%,#04251f 50%,#032021 75%,#032228)}
+ .r4-slot--rules{--x:1129;--y:552;--w:78;--h:17;--fx:2;--fy:2;--bg:linear-gradient(90deg,#083035,#052d33 25%,#052e31 50%,#032a2f 75%,#05292e)}
+ .r4-slot--hint{--x:1812;--y:222;--w:294;--h:56;--fx:10;--fy:10;--bg:linear-gradient(90deg,#012d2f,#002b2c 25%,#02272a 50%,#012629 75%,#012327)}
+ .r4-slot--foot{--x:1806;--y:521;--w:248;--h:16;--fx:6;--fy:3;--bg:linear-gradient(90deg,#03181b,#04191c 25%,#03181a 50%,#03181a 75%,#03181b)}
+}
+@media(max-width:1180px){
+ .r4-slot--p1icon{--x:389;--y:55;--w:27;--h:27}
+ .r4-slot--p2icon{--x:700;--y:49;--w:28;--h:28}
+ .r4-slot--board{--x:424;--y:137;--w:451;--h:401}
+ .r4-slot--title{--x:100;--y:40;--w:236;--h:36;--fx:8;--fy:3;--bg:linear-gradient(90deg,#072d2f,#062728 25%,#072423 50%,#031d21 75%,#021b20)}
+ .r4-slot--p1sub{--x:419;--y:73;--w:92;--h:15;--fx:3;--fy:1;--bg:linear-gradient(90deg,#073433,#092c2a 25%,#0a2423 50%,#0e2525 75%,#0c211e)}
+ .r4-slot--p2sub{--x:729;--y:65;--w:70;--h:14;--fx:3;--fy:2;--bg:linear-gradient(90deg,#063230,#053232 25%,#032d2e 50%,#022829 75%,#012023)}
+ .r4-slot--status{--x:400;--y:91;--w:515;--h:27;--fx:16;--fy:1;--bg:linear-gradient(180deg,#034a47,#024947 12%,#044744 25%,#09423a 38%,#173d2a 50%,#0d2b1f 62%,#03201e 75%,#022022 88%,#011f21)}
+ .r4-slot--moves{--x:483;--y:567;--w:30;--h:18;--fx:3;--fy:2;--bg:linear-gradient(90deg,#052026,#041a24 25%,#041922 50%,#04181d 75%,#011b1f)}
+ .r4-slot--lost{--x:273;--y:438;--w:42;--h:30;--fx:4;--fy:3;--bg:linear-gradient(90deg,#023336,#092f30 25%,#072f2e 50%,#073231 75%,#023332)}
+ .r4-slot--played{--x:117;--y:485;--w:21;--h:15;--fx:2;--fy:2;--bg:linear-gradient(90deg,#032526,#00201e 25%,#041f1f 50%,#052021 75%,#042326)}
+ .r4-slot--rules{--x:268;--y:527;--w:80;--h:18;--fx:2;--fy:2;--bg:linear-gradient(90deg,#043238,#022c34 25%,#042c32 50%,#042c2e 75%,#04292a)}
+ .r4-slot--hint{--x:952;--y:196;--w:294;--h:58;--fx:10;--fy:10;--bg:linear-gradient(90deg,#012d2e,#002b2c 25%,#01272a 50%,#012529 75%,#002327)}
+ .r4-slot--foot{--x:946;--y:495;--w:248;--h:16;--fx:6;--fy:3;--bg:linear-gradient(90deg,#02181c,#04191f 25%,#02181c 50%,#04191c 75%,#03181c)}
+}
+@media(prefers-reduced-motion:reduce){
+ .r4-hero{--hero-fade:0s}
+}

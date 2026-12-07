@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Performance Guardian — System Admin gracz.pl</title>
+<link rel="stylesheet" href="/owner/newsletter/admin.css">
+<link rel="stylesheet" href="/owner/newsletter/performance.css">
+<script src="/owner/newsletter/performance.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<div class="shell performance-shell">
+<main class="performance-main" id="main">
+  <div class="performance-head">
+    <div>
+      <p class="performance-eyebrow">FULL MAX PREMIUM · GRACZ.PL</p>
+      <h1>Performance Guardian <span>R3</span></h1>
+      <p class="performance-subtitle">Prywatny monitoring LCP i bezpieczeństwa napraw. Pomiary z GitHub Actions — bez płatnego OpenAI API.</p>
+    </div>
+    <a class="performance-back" href="/owner/newsletter/systemadmin">Centrum administracyjne</a>
+  </div>
+  <div class="performance-toolbar">
+    <p id="performance-status" role="status" aria-live="polite">Pobieranie raportu Performance Guardian…</p>
+    <button type="button" id="performance-refresh">Odśwież raport</button>
+  </div>
+  <section id="performance-metrics" aria-labelledby="performance-metrics-title">
+    <h2 id="performance-metrics-title">Ostatni pomiar Lighthouse</h2>
+    <div class="performance-cards">
+      <article><p>Strona główna — telefon</p><strong id="perf-home-mobile">—</strong><small>Cel LCP poniżej 2,5 s</small></article>
+      <article><p>Strona główna — komputer</p><strong id="perf-home-desktop">—</strong><small>Laboratoryjny LCP</small></article>
+      <article><p>Poker — telefon</p><strong id="perf-poker-mobile">—</strong><small>Laboratoryjny LCP</small></article>
+    </div>
+    <p class="performance-note" id="performance-checked">Źródło: GitHub Actions → lokalny Lighthouse (Chrome). Data pomiaru: oczekiwanie na raport.</p>
+  </section>
+  <section class="performance-panel" id="performance-diagnostics" aria-labelledby="performance-diagnosis-title">
+    <h2 id="performance-diagnosis-title">Diagnoza mobilna · wyszukiwarka problemów</h2>
+    <p class="performance-note">Filtruj wyniki LCP, blokujących arkuszy CSS, FCP i TTFB. Priorytet jest techniczny: nie oznacza dokładnego wpływu na pozycję w Google.</p>
+    <div class="performance-diagnostic-filters" id="performance-filters">
+      <label>Kategoria
+        <select id="performance-filter-category">
+          <option value="all">Wszystkie kategorie</option>
+          <option value="lcp">Największy element (LCP)</option>
+          <option value="css">Blokujący CSS</option>
+          <option value="fcp">Pierwsze wyświetlenie (FCP)</option>
+          <option value="ttfb">Czas odpowiedzi (TTFB)</option>
+        </select>
+      </label>
+      <label>Strona
+        <select id="performance-filter-page">
+          <option value="all">Wszystkie strony</option>
+          <option value="home">Strona główna</option>
+          <option value="poker">Poker</option>
+        </select>
+      </label>
+      <label>Priorytet techniczny
+        <select id="performance-filter-priority">
+          <option value="all">Wszystkie priorytety</option>
+          <option value="high">Wysoki</option>
+          <option value="medium">Średni</option>
+          <option value="info">Informacyjny</option>
+        </select>
+      </label>
+      <label>Szukaj w wynikach
+        <input id="performance-filter-query" type="search" maxlength="100" placeholder="Plik CSS, LCP, hero…">
+      </label>
+    </div>
+    <div class="performance-copy-actions" id="performance-copy-actions">
+      <button id="performance-copy-visible" type="button" disabled>Kopiuj widoczne do ChatGPT</button>
+      <button id="performance-copy-priority" type="button" disabled>Kopiuj priorytetowe</button>
+      <button id="performance-copy-all" type="button" disabled>Kopiuj wszystkie</button>
+    </div>
+    <p id="performance-findings-count" class="performance-note" aria-live="polite">Oczekiwanie na dane…</p>
+    <ol id="performance-diagnosis" class="performance-issues"><li>Oczekiwanie na dane…</li></ol>
+    <p id="performance-copy-status" class="performance-note" role="status" aria-live="polite">Kopiowanie zapisuje tylko publiczne adresy i wyniki Lighthouse. Nie wysyła danych automatycznie do ChatGPT.</p>
+  </section>
+  <section class="performance-panel" id="performance-operations" aria-labelledby="performance-operations-title">
+    <h2 id="performance-operations-title">Bezpieczeństwo wdrożeń</h2>
+    <dl class="performance-facts">
+      <div><dt>Automatyczne naprawy</dt><dd>Wyłącznie zatwierdzona lista zmian, testy i PR</dd></div>
+      <div><dt>OpenAI API</dt><dd>Wyłączone — analiza regułowa</dd></div>
+      <div><dt>Ostatni test rollbacku staging</dt><dd id="performance-rollback">Brak potwierdzonego wyniku</dd></div>
+      <div><dt>Aktualny stan Render LIVE</dt><dd>Nieodczytywany w tym module — sprawdź w panelu Render</dd></div>
+    </dl>
+  </section>
+  <section class="performance-panel" id="performance-history-section" aria-labelledby="performance-history-title">
+    <h2 id="performance-history-title">Historia uruchomień GitHub Actions</h2>
+    <div class="performance-table-scroll">
+      <table>
+        <thead><tr><th>Wykonanie</th><th>Start zadania (Warszawa)</th><th>Wynik</th><th>LCP mobile (główna)</th></tr></thead>
+        <tbody id="performance-history"><tr><td colspan="4">Oczekiwanie na wyniki…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="performance-note">Historia obejmuje ostatnie odczytane uruchomienia. Brak pomiaru nie oznacza awarii. Wyniki Lighthouse nie zastępują danych rzeczywistych użytkowników (CrUX).</p>
+  </section>
+  <p class="performance-note">GitHub Actions jest źródłem pomiarów; panel nie steruje wdrożeniami i nie przechowuje klucza GitHub w przeglądarce.</p>
+</main>
+<aside class="performance-side" aria-label="Menu boczne Performance Guardian">
+  <div class="logo">gracz<span>.pl</span></div>
+  <p class="eyebrow">FULL MAX PREMIUM / PERFORMANCE</p>
+  <nav aria-label="Sekcje raportu Performance Guardian">
+    <a href="#main" aria-current="location">◈ Przegląd LIVE</a>
+    <a href="#performance-metrics">◇ Pomiary Lighthouse</a>
+    <a href="#performance-diagnostics">◇ Diagnoza mobilna LCP</a>
+    <a href="#performance-filters">◇ Filtry problemów</a>
+    <a href="#performance-diagnosis">◇ Wykryte problemy</a>
+    <a href="#performance-copy-actions">◇ Kopiowanie do ChatGPT</a>
+    <a href="#performance-operations">◇ Bezpieczeństwo wdrożeń</a>
+    <a href="#performance-history-section">◇ Historia pomiarów</a>
+    <a href="/owner/newsletter/systemadmin">← Centrum administracyjne</a>
+  </nav>
+  <p class="aside-note">R3 · Dostęp wyłącznie OWNER<br>Kontrola tylko do odczytu</p>
+</aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="426" viewBox="0 0 340 213" role="img" aria-label="Miniatura konsoli GOMOKU ONLINE Gracz.pl">
+<defs><radialGradient id="bg"><stop stop-color="#13525a"/><stop offset="1" stop-color="#061921"/></radialGradient><linearGradient id="frame" x2="0" y2="1"><stop stop-color="#e9d59c"/><stop offset=".55" stop-color="#ae853a"/><stop offset="1" stop-color="#f0d9a1"/></linearGradient><radialGradient id="black"><stop stop-color="#596774"/><stop offset=".65" stop-color="#17242a"/><stop offset="1" stop-color="#050b0e"/></radialGradient><radialGradient id="white"><stop stop-color="#fff"/><stop offset=".7" stop-color="#e7e5da"/><stop offset="1" stop-color="#b0b6b6"/></radialGradient></defs>
+<rect width="340" height="213" rx="14" fill="url(#bg)"/><rect x="5" y="5" width="330" height="203" rx="12" fill="none" stroke="#bd9755" stroke-opacity=".45"/>
+<g font-family="Arial,sans-serif"><text x="13" y="20" fill="#f7dc9a" font-size="10" font-weight="bold">GOMOKU ONLINE</text><text x="13" y="38" fill="#86c2bf" font-size="7">GRACZ.PL</text>
+<rect x="10" y="50" width="70" height="29" rx="5" fill="#092b34" stroke="#368483" stroke-width=".6"/><text x="16" y="61" fill="#e7f4ef" font-size="7">Ty</text><text x="16" y="72" fill="#f2c76b" font-size="11" font-weight="bold">07:00</text>
+<rect x="10" y="86" width="70" height="29" rx="5" fill="#092b34" stroke="#368483" stroke-width=".6"/><text x="16" y="97" fill="#e7f4ef" font-size="7">Przeciwnik</text><text x="16" y="108" fill="#f2c76b" font-size="11" font-weight="bold">07:00</text>
+<rect x="10" y="128" width="70" height="19" rx="5" fill="#115455"/><text x="45" y="140" text-anchor="middle" fill="#eef9f5" font-size="7" font-weight="bold">GRA ONLINE</text>
+<rect x="10" y="152" width="70" height="45" rx="5" fill="#06282f" stroke="#417b7d" stroke-width=".6"/><text x="15" y="165" fill="#f6d58e" font-size="7">Partia</text><text x="15" y="177" fill="#9dc9c6" font-size="6">Ruch: czarne</text><text x="15" y="187" fill="#9dc9c6" font-size="6">Czat • Historia</text>
+<rect x="280" y="10" width="50" height="18" rx="5" fill="#0d4b53" stroke="#b28a47" stroke-width=".6"/><text x="305" y="22" text-anchor="middle" fill="#f6db91" font-size="7">ONLINE</text>
+<rect x="280" y="35" width="50" height="82" rx="5" fill="#062b34" stroke="#3f7776" stroke-width=".6"/><text x="286" y="48" fill="#dcd7c4" font-size="7">CZAT</text><path d="M286 56h34M286 65h25M286 74h31M286 83h20M286 92h30" stroke="#579b9a" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+<rect x="280" y="125" width="50" height="72" rx="5" fill="#062b34" stroke="#3f7776" stroke-width=".6"/><text x="285" y="140" fill="#f0ca7c" font-size="7">RUCHY</text><path d="M286 151h34M286 161h27M286 171h32M286 181h21" stroke="#679b97" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>
+<rect x="86" y="10" width="188" height="193" rx="9" fill="#0a2934" stroke="url(#frame)" stroke-width="3"/>
+<rect x="91" y="16" width="178" height="181" rx="3" fill="#0a1f26"/>
+<rect x="92" y="18" width="176" height="176" rx="3" fill="#f5f7f3" stroke="#bcae8f" stroke-width="1"/>
+<path d="M 100.2 26.2 H 259.8 M 100.2 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 37.6 H 259.8 M 111.6 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 49 H 259.8 M 123 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 60.4 H 259.8 M 134.4 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 71.8 H 259.8 M 145.8 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 83.2 H 259.8 M 157.2 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 94.6 H 259.8 M 168.6 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 106 H 259.8 M 180 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 117.4 H 259.8 M 191.4 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 128.8 H 259.8 M 202.8 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 140.2 H 259.8 M 214.2 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 151.6 H 259.8 M 225.6 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 163 H 259.8 M 237 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 174.4 H 259.8 M 248.4 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<path d="M 100.2 185.8 H 259.8 M 259.8 26.2 V 185.8" fill="none" stroke="#737c7c" stroke-width=".8"/>
+<circle cx="134.4" cy="60.4" r="1.75" fill="#6c7777"/>
+<circle cx="180" cy="60.4" r="1.75" fill="#6c7777"/>
+<circle cx="225.6" cy="60.4" r="1.75" fill="#6c7777"/>
+<circle cx="134.4" cy="106" r="1.75" fill="#6c7777"/>
+<circle cx="180" cy="106" r="1.75" fill="#6c7777"/>
+<circle cx="225.6" cy="106" r="1.75" fill="#6c7777"/>
+<circle cx="134.4" cy="151.6" r="1.75" fill="#6c7777"/>
+<circle cx="180" cy="151.6" r="1.75" fill="#6c7777"/>
+<circle cx="225.6" cy="151.6" r="1.75" fill="#6c7777"/>
+<circle cx="180.7" cy="107" r="5.15" fill="#172229" opacity=".2"/><circle cx="180" cy="106" r="5.15" fill="url(#black)" stroke="#111f26" stroke-width=".7"/>
+<circle cx="192.1" cy="107" r="5.15" fill="#172229" opacity=".2"/><circle cx="191.4" cy="106" r="5.15" fill="url(#black)" stroke="#111f26" stroke-width=".7"/>
+<circle cx="180.7" cy="118.4" r="5.15" fill="#172229" opacity=".2"/><circle cx="180" cy="117.4" r="5.15" fill="url(#black)" stroke="#111f26" stroke-width=".7"/>
+<circle cx="180.7" cy="95.6" r="5.15" fill="#172229" opacity=".2"/><circle cx="180" cy="94.6" r="5.15" fill="url(#black)" stroke="#111f26" stroke-width=".7"/>
+<circle cx="180.7" cy="129.8" r="5.15" fill="#172229" opacity=".2"/><circle cx="180" cy="128.8" r="5.15" fill="url(#black)" stroke="#111f26" stroke-width=".7"/>
+<circle cx="192.1" cy="84.2" r="5.15" fill="#172229" opacity=".2"/><circle cx="191.4" cy="83.2" r="5.15" fill="url(#black)" stroke="#111f26" stroke-width=".7"/>
+<circle cx="203.5" cy="118.4" r="5.15" fill="#172229" opacity=".2"/><circle cx="202.8" cy="117.4" r="5.15" fill="url(#black)" stroke="#111f26" stroke-width=".7"/>
+<circle cx="192.1" cy="95.6" r="5.15" fill="#172229" opacity=".2"/><circle cx="191.4" cy="94.6" r="5.15" fill="url(#white)" stroke="#c8cecd" stroke-width=".7"/>
+<circle cx="192.1" cy="118.4" r="5.15" fill="#172229" opacity=".2"/><circle cx="191.4" cy="117.4" r="5.15" fill="url(#white)" stroke="#c8cecd" stroke-width=".7"/>
+<circle cx="169.3" cy="95.6" r="5.15" fill="#172229" opacity=".2"/><circle cx="168.6" cy="94.6" r="5.15" fill="url(#white)" stroke="#c8cecd" stroke-width=".7"/>
+<circle cx="192.1" cy="129.8" r="5.15" fill="#172229" opacity=".2"/><circle cx="191.4" cy="128.8" r="5.15" fill="url(#white)" stroke="#c8cecd" stroke-width=".7"/>
+<circle cx="180.7" cy="84.2" r="5.15" fill="#172229" opacity=".2"/><circle cx="180" cy="83.2" r="5.15" fill="url(#white)" stroke="#c8cecd" stroke-width=".7"/>
+<circle cx="169.3" cy="129.8" r="5.15" fill="#172229" opacity=".2"/><circle cx="168.6" cy="128.8" r="5.15" fill="url(#white)" stroke="#c8cecd" stroke-width=".7"/>
+</svg>

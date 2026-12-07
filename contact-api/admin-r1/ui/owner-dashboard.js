@@ -308,13 +308,22 @@ async function request(path, options) {
     headers: { ...options?.headers, "X-Owner-CSRF": ownerCsrf },
   });
   if (response.status === 401) { clear(); clearSummary(); clearRecent("Sesja wygasła."); location.replace("/owner/newsletter/login"); throw new Error("unauthorized"); }
-  if (!response.ok) throw new Error("unavailable");
+  if (!response.ok) {
+    const error = new Error("unavailable");
+    error.httpStatus = response.status;
+    const payload = await response.json().catch(() => null);
+    // Never echo API messages or arbitrary server data in OWNER UI.
+    error.code = typeof payload?.error === "string" ? payload.error : null;
+    throw error;
+  }
   return response.json();
 }
 
-// OWNER messaging — session-specific handles, up to ten active people.
-let targetedReady=false,visibleActive=[],selectedHandles=[],selectedRecipientEmails=[],targetedId=null,
-  targetedApproved=false,targetedStarted=false,targetedBusy=false;
+// OWNER messaging — one explicit Send click, no extra typed phrases.
+// Keep the existing OWNER session/CSRF and server-side consent, withdrawal,
+// delivery-fence and durable no-retry controls intact.
+let targetedReady=false,visibleActive=[],selectedHandles=[],selectedRecipientEmails=[],
+  targetedStarted=false,targetedBusy=false;
 const targetedDialog=$("targeted-dialog");
 const targetedSuccessDialog=$("targeted-success-dialog");
 $("targeted-success-close").addEventListener("click",()=>targetedSuccessDialog.close());
@@ -322,87 +331,223 @@ function refreshTargetedButton(){
   $("send-found").textContent="Wyślij do znalezionych ("+visibleActive.length+")";
   $("send-found").disabled=!targetedReady||visibleActive.length===0;
 }
+function renderAttachmentCapabilities(verified=false){
+  // Backend is authoritative. Even a successful lab run is not production AV.
+  $("targeted-antivirus-state").textContent=verified
+    ?"◇ ClamAV: interfejs podłączony · skanowanie wyłączone"
+    :"◇ Skan antywirusowy: niedostępny · integracja niepotwierdzona";
+  $("targeted-converter-state").textContent=verified
+    ?"⚙ Konwerter: interfejs podłączony · konwersja wyłączona"
+    :"⚙ Konwersja: oczekuje na konfigurację · integracja niepotwierdzona";
+  $("targeted-threat-state").textContent="◇ Kontrola zagrożeń: niedostępna · wysyłka wyłączona";
+}
+async function refreshAttachmentCapabilities(){
+  renderAttachmentCapabilities(false);
+  try{
+    const info=await request("/owner/newsletter/attachment-capabilities");
+    // Never infer availability from an incomplete or unexpectedly enabled reply.
+    const confirmed=info?.ok===true && info?.mode==="prepared_disabled"
+      && info?.uploadsEnabled===false && info?.scanningEnabled===false
+      && info?.conversionEnabled===false && info?.sendingEnabled===false
+      && info?.scanner?.engine==="clamav" && info?.scanner?.enabled===false
+      && info?.converter?.enabled===false;
+    if(targetedDialog.open)renderAttachmentCapabilities(confirmed);
+  }catch{
+    if(targetedDialog.open)renderAttachmentCapabilities(false);
+  }
+}
 function openTargeted(items){
   if(!targetedReady||targetedBusy||targetedDialog.open||!Array.isArray(items)||
      items.length<1||items.length>10||
      items.some(x=>x.state!=="active"||typeof x.handle!=="string"))return;
   selectedHandles=items.map(x=>x.handle);
   selectedRecipientEmails=items.map(x=>x.email);
-  targetedId=null;targetedApproved=false;targetedStarted=false;
+  targetedStarted=false;
   $("targeted-compose").reset();
-  $("targeted-compose").hidden=false;$("targeted-final").hidden=true;
-  $("targeted-close").hidden=true;
-  $("targeted-approve").disabled=false;$("targeted-send").disabled=false;
+  $("targeted-send").disabled=false;
+  $("targeted-compose-close").disabled=false;
   $("targeted-preview-subject").textContent="Podgląd tematu";
-  $("targeted-preview-body").textContent="Podgląd wiadomości";
+  $("targeted-preview-body").textContent="Podgląd wiadomości będzie widoczny tutaj.";
+  $("targeted-body-count").textContent="0 / 20 000 znaków";
+  $("targeted-attachment").value="";
+  $("targeted-attachment-remove").hidden=true;
+  $("targeted-attachment-status").textContent="Załączniki wymagają aktywnego skanera antywirusowego. Obecnie wysyłanie plików jest wyłączone.";
   $("targeted-status").textContent="";
   $("targeted-recipients").textContent=items.length===1
     ?"Odbiorca: "+items[0].email
     :"Wybrano "+items.length+" aktywnych osób z bieżącej strony.";
   targetedDialog.showModal();$("targeted-subject").focus();
+  // No uploads or processing; one authenticated status read when dialog opens.
+  void refreshAttachmentCapabilities();
 }
 const postTargeted=(path,payload)=>request("/owner/newsletter/"+path,{
   method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
 });
-$("send-found").addEventListener("click",()=>openTargeted(visibleActive));
-$("targeted-close").addEventListener("click",()=>targetedDialog.close());
-$("targeted-compose-close").addEventListener("click",()=>targetedDialog.close());
-$("targeted-compose").addEventListener("submit",e=>e.preventDefault());
-for(const name of ["subject","body"])
-  $("targeted-"+name).addEventListener("input",()=>{
-    $("targeted-preview-"+name).textContent=$("targeted-"+name).value;
+// A five-minute OWNER list handle can expire while the message is composed.
+// Renew ONLY after the server explicitly refused the old selection (409),
+// and ONLY for exactly the same currently-active mailbox. No raw mailbox is
+// accepted as sending authority; the replacement is a fresh opaque handle.
+async function renewSingleTargetedSelection(){
+  if(selectedRecipientEmails.length!==1||selectedHandles.length!==1)
+    throw new Error("selection_refresh_unavailable");
+  const email=selectedRecipientEmails[0].trim().toLowerCase();
+  const fresh=await request("/owner/newsletter/list",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({cursor:null,query:email,state:"active",from:"",to:""})
   });
-$("targeted-approve").addEventListener("click",async()=>{
-  if(targetedBusy||targetedApproved||targetedStarted)return;
-  if(!$("targeted-compose").reportValidity())return;
-  if($("targeted-approval").value!=="ZATWIERDZAM TREŚĆ"){
-    $("targeted-status").textContent="Wpisz dokładnie ZATWIERDZAM TREŚĆ.";return;
+  if(fresh?.ok!==true||!Array.isArray(fresh.items))
+    throw new Error("selection_refresh_unavailable");
+  const exact=fresh.items.filter(row=>row?.state==="active"&&
+    typeof row.email==="string"&&row.email.trim().toLowerCase()===email&&
+    typeof row.handle==="string"&&row.handle.length>0);
+  if(exact.length!==1)throw new Error("selection_refresh_unavailable");
+  selectedHandles=[exact[0].handle];
+}
+$("send-found").addEventListener("click",()=>openTargeted(visibleActive));
+$("targeted-compose-close").addEventListener("click",()=>{
+  if(!targetedBusy)targetedDialog.close();
+});
+targetedDialog.addEventListener("cancel",event=>{
+  if(targetedBusy)event.preventDefault();
+});
+$("targeted-subject").addEventListener("input",()=>{
+  $("targeted-preview-subject").textContent=$("targeted-subject").value.trim()||"Podgląd tematu";
+});
+const targetedBody=$("targeted-body");
+targetedBody.addEventListener("input",()=>{
+  $("targeted-body-count").textContent=targetedBody.value.length+" / 20 000 znaków";
+  if(targetedBody.value.trim()) campaignRenderPreview(targetedBody.value,$("targeted-preview-body"));
+  else $("targeted-preview-body").textContent="Podgląd wiadomości będzie widoczny tutaj.";
+});
+// Selecting a file is local-only. Never send bytes, names or paths to the API
+// until server-side malware scanning, conversion and durable storage exist.
+// Text-only delivery continues to use the existing consent-checked endpoint.
+const targetedAttachment=$("targeted-attachment");
+targetedAttachment.addEventListener("change",()=>{
+  const file=targetedAttachment.files?.[0];
+  const note=$("targeted-attachment-status");
+  $("targeted-attachment-remove").hidden=!file;
+  if(!file){
+    note.textContent="Załączniki wymagają aktywnego skanera antywirusowego. Obecnie wysyłanie plików jest wyłączone.";
+    return;
   }
-  targetedBusy=true;$("targeted-approve").disabled=true;
-  $("targeted-status").textContent="Zapisywanie i zatwierdzanie. Nie zamykaj okna.";
+  const allowed=/\.(?:pdf|docx|xlsx|png|jpe?g|zip)$/i.test(file.name);
+  if(!allowed || file.size<1 || file.size>10*1024*1024){
+    note.textContent="Nieprawidłowy załącznik. Limit: 10 MB; dozwolone rozszerzenia PDF, DOCX, XLSX, PNG, JPG, ZIP. Nie wysłano pliku.";
+    return;
+  }
+  note.textContent="Wybrano plik: "+file.name+". Nie przesłano go na serwer. Skaner antywirusowy nie jest skonfigurowany; wysyłka z załącznikiem jest zablokowana.";
+});
+$("targeted-attachment-remove").addEventListener("click",()=>{
+  if(targetedBusy)return;
+  targetedAttachment.value="";
+  targetedAttachment.dispatchEvent(new Event("change",{bubbles:true}));
+});
+function targetedReplace(text,start,end,selectFrom,selectTo){
+  if(targetedBody.value.length-(end-start)+text.length>targetedBody.maxLength){
+    $("targeted-status").textContent="Limit wiadomości: 20 000 znaków.";return;
+  }
+  targetedBody.focus();
+  targetedBody.setRangeText(text,start,end,"select");
+  targetedBody.setSelectionRange(selectFrom,selectTo);
+  targetedBody.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function targetedFormat(type){
+  if(targetedBusy||targetedStarted)return;
+  const start=targetedBody.selectionStart,end=targetedBody.selectionEnd;
+  const before=targetedBody.value;
+  if(["bold","italic","underline"].includes(type)){
+    const mark=type==="bold"?"**":type==="italic"?"*":"++";
+    const value=before.slice(start,end)||"tekst";
+    targetedReplace(mark+value+mark,start,end,start+mark.length,start+mark.length+value.length);
+    return;
+  }
+  if(type==="bullet"||type==="number"){
+    const from=before.lastIndexOf("\n",Math.max(0,start-1))+1;
+    const next=before.indexOf("\n",end),to=next<0?before.length:next;
+    const replacement=before.slice(from,to).split("\n").map((line,index)=>
+      (type==="bullet"?"- ":(index+1)+". ")+
+      line.replace(/^(?:\s*[-*]|\s*\d+[.)])\s+/u,"")
+    ).join("\n");
+    targetedReplace(replacement,from,to,from,from+replacement.length);
+    return;
+  }
+  if(type==="link"){
+    const entered=window.prompt("Podaj pełny adres HTTPS:","https://");
+    if(entered===null)return;
+    const href=campaignHttpsLink(entered.trim());
+    if(!href){$("targeted-status").textContent="Link musi być poprawnym adresem HTTPS.";return;}
+    const label=(before.slice(start,end)||"tekst linku").replace(/[\[\]\r\n]/g," ").trim();
+    const text="["+label+"]("+href+")";
+    targetedReplace(text,start,end,start,start+text.length);
+  }
+}
+$("targeted-dialog").querySelectorAll("[data-targeted-format]").forEach(button=>{
+  button.addEventListener("click",()=>targetedFormat(button.dataset.targetedFormat));
+});
+targetedBody.addEventListener("keydown",event=>{
+  if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
+  if(event.key.toLowerCase()==="b"||event.key.toLowerCase()==="i"){
+    event.preventDefault();
+    targetedFormat(event.key.toLowerCase()==="b"?"bold":"italic");
+  }
+});
+$("targeted-compose").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(targetedBusy||targetedStarted||!targetedReady||!selectedHandles.length)return;
+  if(targetedAttachment.files?.length){
+    $("targeted-status").textContent="Nie można wysłać załącznika bez aktywnego skanera i kontroli bezpieczeństwa. Usuń plik, aby wysłać wiadomość tekstową.";
+    return;
+  }
+  if(!$("targeted-compose").reportValidity())return;
+  targetedBusy=true;targetedStarted=true;
+  $("targeted-send").disabled=true;
+  $("targeted-compose-close").disabled=true;
+  targetedDialog.setAttribute("aria-busy","true");
+  $("targeted-status").textContent="Trwa przygotowanie i wysyłanie. Nie ponawiaj.";
+  let stage="save";
   try{
     const draft={subject:$("targeted-subject").value.trim(),
       body:$("targeted-body").value.trim(),audience:"confirmed_active_new_only"};
-    if(!targetedId){
-      const saved=await postTargeted("campaign-targeted/save",{
+    // Prepare and approve the immutable recipient scope using existing APIs.
+    // These fixed protocol fields are not extra OWNER authentication.
+    let saved;
+    try{
+      saved=await postTargeted("campaign-targeted/save",{
         ...draft,handles:selectedHandles});
-      if(!saved.id)throw Error("missing_draft");
-      targetedId=saved.id;
+    }catch(error){
+      if(error?.httpStatus!==409||error.code!=="recipient_selection_expired")
+        throw error;
+      if(selectedRecipientEmails.length!==1)throw error;
+      try{await renewSingleTargetedSelection();}
+      catch{throw Object.assign(new Error("selection_refresh_unavailable"),
+        {code:"selection_refresh_unavailable"});}
+      // Previous request was rejected before database writes. Exactly one
+      // safe retry of the draft-save step; never retry approval or sending.
+      saved=await postTargeted("campaign-targeted/save",{
+        ...draft,handles:selectedHandles});
     }
-    const result=await postTargeted("campaign-drafts/approve",{
-      ...draft,id:targetedId,confirmation:"ZATWIERDZAM TREŚĆ"});
-    if(result?.state!=="approved")throw Error("not_approved");
-    targetedApproved=true;
-    $("targeted-compose").hidden=true;$("targeted-final").hidden=false;
-    $("targeted-close").hidden=false;
-    $("targeted-status").textContent="Treść i lista odbiorców zatwierdzone. Nie wysłano wiadomości.";
-    $("targeted-confirmation").focus();
-  }catch{
-    $("targeted-status").textContent="Nie potwierdzono zatwierdzenia. Nie twórz kolejnego szkicu ani nie wysyłaj.";
-  }finally{targetedBusy=false;$("targeted-approve").disabled=targetedApproved;}
-});
-$("targeted-send").addEventListener("click",async()=>{
-  if(targetedBusy||!targetedApproved||targetedStarted||!targetedId)return;
-  if($("targeted-confirmation").value!=="WYSYŁAM DO WYBRANYCH"){
-    $("targeted-status").textContent="Wpisz dokładnie WYSYŁAM DO WYBRANYCH.";return;
-  }
-  targetedBusy=true;targetedStarted=true;$("targeted-send").disabled=true;
-  $("targeted-status").textContent="Próba wysyłki rozpoczęta. Nie ponawiaj.";
-  try{
+    if(!saved?.id)throw Error("missing_draft");
+    stage="approve";
+    const approved=await postTargeted("campaign-drafts/approve",{
+      ...draft,id:saved.id,confirmation:"ZATWIERDZAM TREŚĆ"});
+    if(approved?.state!=="approved")throw Error("not_approved");
+    stage="send";
     const result=await postTargeted("campaign-targeted/send",{
-      id:targetedId,confirmation:"WYSYŁAM DO WYBRANYCH"});
+      id:saved.id,confirmation:"WYSYŁAM DO WYBRANYCH"});
     const accepted=result?.accepted;
     const suppressed=result?.suppressed;
     if(result?.state==="finished"&&Number.isSafeInteger(accepted)&&accepted>0&&
        accepted<=selectedRecipientEmails.length&&Number.isSafeInteger(suppressed)&&suppressed>=0){
       const single=selectedRecipientEmails.length===1&&accepted===1&&suppressed===0;
       $("targeted-success-title").textContent=single
-        ?"Wiadomość została wysłana do "+selectedRecipientEmails[0]
+        ?"Wiadomość została wysłana na adres "+selectedRecipientEmails[0]
         :"Wiadomości zostały przyjęte do wysyłki";
       $("targeted-success-description").textContent=
         "Resend przyjął wiadomość do wysyłki. To nie jest jeszcze potwierdzenie jej doręczenia.";
-      $("targeted-success-count").textContent=
-        "Przyjęte: "+accepted+". Pominięte: "+suppressed+".";
+      $("targeted-success-count").textContent=single
+        ?"Odbiorca: "+selectedRecipientEmails[0]
+        :"Przyjęte: "+accepted+". Pominięte: "+suppressed+".";
       $("targeted-status").textContent="Resend przyjął: "+accepted+", pominięto: "+
         suppressed+". Przyjęcie nie oznacza doręczenia.";
       targetedDialog.close();
@@ -412,8 +557,31 @@ $("targeted-send").addEventListener("click",async()=>{
         ?"Żadna wiadomość nie została przyjęta do wysyłki. Pominięto: "+suppressed+"."
         :"Wynik niepewny. Nie ponawiaj wysyłki.";
     }
-  }catch{$("targeted-status").textContent="Nie można potwierdzić wyniku. Nie ponawiaj wysyłki.";}
-  finally{targetedBusy=false;}
+  }catch(error){
+    if(stage==="send"){
+      $("targeted-status").textContent="Nie można potwierdzić wyniku wysyłki. Nie ponawiaj wysyłki.";
+    }else{
+      const code=error?.code;
+      $("targeted-status").textContent=
+        code==="recipient_selection_expired"||code==="selection_refresh_unavailable"
+          ?"Wybór odbiorcy wygasł lub nie można go ponownie potwierdzić. Odśwież listę subskrybentów i wybierz adres ponownie. Nie rozpoczęto wysyłki."
+          :code==="invalid_campaign"
+          ?"Sprawdź temat (3–160 znaków) i treść (10–20 000 znaków). Nie rozpoczęto wysyłki."
+          :code==="campaign_changed_or_approved"
+          ?"Nie można zatwierdzić szkicu: treść została zmieniona lub już zatwierdzona. Nie rozpoczęto wysyłki."
+          :stage==="approve"
+          ?"Nie udało się zatwierdzić szkicu. Nie rozpoczęto wysyłki. Sprawdź dostępność panelu."
+          :"Nie udało się zapisać szkicu. Nie rozpoczęto wysyłki. Sprawdź dostępność panelu.";
+      // No dispatch has been attempted; the draft remains in the editor.
+      // A new explicit click is required for any subsequent send attempt.
+      targetedStarted=false;
+      $("targeted-send").disabled=code==="recipient_selection_expired";
+    }
+  }finally{
+    targetedBusy=false;
+    targetedDialog.removeAttribute("aria-busy");
+    $("targeted-compose-close").disabled=false;
+  }
 });
 $("last-month").addEventListener("click",()=>{
   const format=d=>new Intl.DateTimeFormat("sv-SE",{
@@ -858,19 +1026,6 @@ async function startOwnerDashboard(){
     clear();location.replace("/owner/newsletter/login");
   }
 }
-$("logout").addEventListener("click",async()=>{
-  const button=$("logout");button.disabled=true;
-  generation++;summaryGeneration++;
-  listController?.abort();summaryController?.abort();clear();clearSummary();
-  try{
-    await fetch("/owner/newsletter/logout",{
-      method:"POST",credentials:"same-origin",cache:"no-store",
-      headers:{"X-Owner-CSRF":ownerCsrf}
-    });
-  }finally{
-    ownerCsrf=null;location.replace("/owner/newsletter/login");
-  }
-});
 $("m4-refresh").addEventListener("click",loadSummary);
 startOwnerDashboard();
 
@@ -931,8 +1086,8 @@ function campaignRenderInline(parent,text){
   }
   if(offset<text.length)parent.append(document.createTextNode(text.slice(offset)));
 }
-function campaignRenderPreview(body){
-  const output=$("campaign-preview-body");output.replaceChildren();
+function campaignRenderPreview(body,output=$("campaign-preview-body")){
+  output.replaceChildren();
   if(!body.trim()){
     output.textContent="Wpisz treść i wybierz „Pokaż podgląd”.";
     return;
@@ -1066,11 +1221,13 @@ campaignPreviewForm?.addEventListener("submit",event=>{
 
 
 // OWNER draft API: server retains the release gate; UI unlocks only when explicitly enabled.
-// Campaign sending requires its separate server-side gate and explicit confirmation.
+// One deliberate OWNER Send click is sufficient; existing backend safety gates stay mandatory.
 const draftSaveButton=$("campaign-save-draft");
 const draftRefreshButton=$("campaign-refresh-drafts");
 const campaignTestButton=$("campaign-send-test");
 const campaignApproveButton=$("campaign-approve-content");
+const campaignSendNowButton=$("campaign-send-now");
+let campaignSending=false,campaignAttempted=false;
 let campaignTestReady=false;
 let campaignSendReady=false;
 const draftStatus=$("campaign-preview-status");
@@ -1130,9 +1287,8 @@ async function refreshApproved(){
     send.textContent="Wyślij zatwierdzoną kampanię";
     send.disabled=!campaignSendReady;
     send.addEventListener("click",async()=>{
-      const phrase=window.prompt("Uruchomienie wysyła zatwierdzoną kampanię: "+
-        campaign.subject+". Wpisz: WYSYŁAM KAMPANIĘ");
-      if(phrase!=="WYSYŁAM KAMPANIĘ")return;
+      // The button click is the explicit send intent; no extra phrase is required.
+      if(send.disabled||!campaignSendReady)return;
       send.disabled=true;
       const status=$("campaign-send-status");
       status.textContent="Trwa ręczna wysyłka kampanii. Nie ponawiaj żądania.";
@@ -1140,7 +1296,7 @@ async function refreshApproved(){
         const response=await fetch("/owner/newsletter/campaigns/send",{
           method:"POST",credentials:"same-origin",headers:{
             "Content-Type":"application/json","X-Owner-CSRF":ownerCsrf
-          },body:JSON.stringify({id:campaign.id,confirmation:phrase})
+          },body:JSON.stringify({id:campaign.id,confirmation:"WYSYŁAM KAMPANIĘ"})
         });
         const result=await response.json();
         if(!response.ok||result?.ok!==true)throw Error("campaign_send_failed");
@@ -1216,11 +1372,7 @@ campaignApproveButton?.addEventListener("click",async()=>{
       "Najpierw zapisz zmiany. Zatwierdzenie dotyczy dokładnie zapisanej treści.";
     return;
   }
-  const phrase=window.prompt(
-    "Zatwierdzenie treści jest nieodwracalne w tym panelu. "+
-    "NIE uruchamia wysyłki. Aby potwierdzić, wpisz: ZATWIERDZAM TREŚĆ"
-  );
-  if(phrase!=="ZATWIERDZAM TREŚĆ")return;
+  // Explicit content-approval click: no typed phrase or extra browser dialog.
   campaignApproveButton.disabled=true;
   const status=$("campaign-approval-status");
   try{
@@ -1246,6 +1398,85 @@ campaignApproveButton?.addEventListener("click",async()=>{
       "Treść mogła zostać zmieniona. Odśwież zapisane kampanie.";
   }finally{
     campaignApproveButton.disabled=!editingCampaignId;
+  }
+});
+// Single-click campaign send from the current editor. Saves and approves the
+// exact content before sending; the server still enforces authenticated OWNER,
+// CSRF, verified DOI, suppression, global HOLD and durable no-retry fences.
+campaignSendNowButton?.addEventListener("click",async()=>{
+  if(!campaignSendReady||campaignSending||campaignAttempted)return;
+  if(!campaignPreviewForm?.reportValidity())return;
+  const draft={subject:campaignSubject.value.trim(),
+    body:campaignBody.value.trim(),audience:"confirmed_active_new_only"};
+  campaignSending=true;
+  campaignAttempted=true;
+  campaignSendNowButton.disabled=true;
+  if(draftSaveButton)draftSaveButton.disabled=true;
+  if(campaignApproveButton)campaignApproveButton.disabled=true;
+  if(newDraftButton)newDraftButton.disabled=true;
+  const status=$("campaign-send-status");
+  let stage="prepare";
+  status.textContent="Przygotowywanie wiadomości i odbiorców…";
+  try{
+    let id=editingCampaignId;
+    if(id){
+      if(savedCampaignSnapshot?.id!==id||
+         savedCampaignSnapshot.subject!==draft.subject||
+         savedCampaignSnapshot.body!==draft.body){
+        const updated=await draftRequest("update",{id,...draft});
+        if(updated?.state!=="draft")throw Error("update_failed");
+      }
+    }else{
+      const saved=await draftRequest("save",draft);
+      if(saved?.state!=="draft"||typeof saved.id!=="string")
+        throw Error("save_failed");
+      id=saved.id;
+    }
+    // Approval remains a content-only operation; it does not authorize egress.
+    const approved=await draftRequest("approve",{
+      id,...draft,confirmation:"ZATWIERDZAM TREŚĆ"});
+    if(approved?.state!=="approved"||approved.sendingEnabled!==false)
+      throw Error("approve_failed");
+    stage="send";
+    status.textContent="Trwa wysyłka. Nie ponawiaj operacji.";
+    const response=await fetch("/owner/newsletter/campaigns/send",{
+      method:"POST",credentials:"same-origin",cache:"no-store",
+      headers:{"Content-Type":"application/json","X-Owner-CSRF":ownerCsrf},
+      body:JSON.stringify({id,confirmation:"WYSYŁAM KAMPANIĘ"})
+    });
+    const result=await response.json().catch(()=>null);
+    if(!response.ok||result?.ok!==true)throw Error("send_unconfirmed");
+    if(result.state==="finished"&&Number.isSafeInteger(result.accepted)&&
+       Number.isSafeInteger(result.suppressed)){
+      status.textContent="Resend przyjął: "+result.accepted+
+        ". Pominięto: "+result.suppressed+
+        ". Przyjęcie nie jest potwierdzeniem doręczenia.";
+    }else{
+      status.textContent="Wynik wysyłki niepewny. Nie ponawiaj; sprawdź rejestr prób.";
+    }
+    // Once the server returned a final outcome, clear the composer so another
+    // message requires deliberate new content instead of a duplicate click.
+    if(result.state==="finished"){
+      campaignSubject.value="";
+      campaignBody.value="";
+      campaignResetHistory();
+      campaignPreviewCurrent();
+      campaignAttempted=false;
+    }
+    selectCampaignDraft(null);
+    savedCampaignSnapshot=null;
+    try{await refreshDrafts({notify:false});}catch{/* Send result stays visible. */}
+  }catch{
+    status.textContent=stage==="send"
+      ?"Nie potwierdzono wyniku wysyłki. Nie ponawiaj jej; sprawdź rejestr prób."
+      :"Nie udało się przygotować wiadomości. Wysyłki nie rozpoczęto.";
+    if(stage==="prepare")campaignAttempted=false;
+  }finally{
+    campaignSending=false;
+    if(draftSaveButton)draftSaveButton.disabled=false;
+    if(campaignApproveButton)campaignApproveButton.disabled=!editingCampaignId;
+    if(newDraftButton)newDraftButton.disabled=false;
+    campaignSendNowButton.disabled=!campaignSendReady||campaignAttempted;
   }
 });
 // Native modal stays centred in the viewport, traps focus and supports Escape.
@@ -1334,6 +1565,7 @@ async function checkCampaignDraftAvailability(){
   if(draftRefreshButton)draftRefreshButton.disabled=true;
   campaignTestReady=false;
   campaignSendReady=false;
+  if(campaignSendNowButton)campaignSendNowButton.disabled=true;
   if(campaignTestButton)campaignTestButton.disabled=true;
   if(campaignApproveButton)campaignApproveButton.disabled=!editingCampaignId;
   const availabilityDescription=$("campaign-drafts-description");
@@ -1347,9 +1579,10 @@ async function checkCampaignDraftAvailability(){
       if(draftSaveButton)draftSaveButton.disabled=false;
       if(draftRefreshButton)draftRefreshButton.disabled=false;
       if(availabilityDescription)availabilityDescription.textContent=
-        "Możesz przygotowywać i zapisywać wersje robocze w PostgreSQL. Wysyłanie kampanii jest wyłączone.";
+        "Możesz przygotowywać i zapisywać wersje robocze w PostgreSQL. Wysyłka wymaga gotowej usługi kampanii.";
       campaignTestReady=data.testSendEnabled===true;
       campaignSendReady=data.campaignSendEnabled===true;
+      if(campaignSendNowButton)campaignSendNowButton.disabled=!campaignSendReady||campaignAttempted;
       targetedReady=data.targetedSendEnabled===true;
       refreshTargetedButton();
       if(campaignTestButton)campaignTestButton.disabled=!(campaignTestReady&&editingCampaignId);
@@ -1361,3 +1594,132 @@ async function checkCampaignDraftAvailability(){
     }
   }catch{ /* release remains disabled */ }
 }
+
+
+// OWNER status e-mail limit management: one scoped counter, no consent mutation.
+let verifiedLimitEmail=null,limitsSaving=false;
+async function ownerLimitInspect(){
+  if(!ownerCsrf||limitsSaving)return;
+  if(!$("limit-email").reportValidity())return;
+  limitsSaving=true;verifiedLimitEmail=null;
+  $("limit-clear").disabled=true;$("limit-inspect").disabled=true;
+  $("limit-message").textContent="Sprawdzanie…";
+  try{
+    const result=await request("/owner/newsletter/limits/inspect",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:$("limit-email").value.trim()})
+    });
+    verifiedLimitEmail=result.email;
+    $("limit-result").hidden=false;
+    $("limit-state").textContent=result.blocked?"Limit adresu wykorzystany":"Brak aktywnej blokady adresu";
+    $("limit-count").textContent="Zapytania: "+result.used+" / "+result.limit+
+      " · Pozostało: "+result.remaining;
+    $("limit-expiry").textContent=result.expiresAt
+      ?"Odblokowanie automatyczne: "+warsawTime(result.expiresAt):"Brak aktywnego okna";
+    $("limit-clear").disabled=!result.blocked;
+    $("limit-message").textContent=result.blocked?"Można wyzerować wyłącznie ten licznik.":"Brak blokady do usunięcia.";
+  }catch{
+    $("limit-result").hidden=true;$("limit-message").textContent="Odczyt niedostępny.";
+  }finally{limitsSaving=false;$("limit-inspect").disabled=false;}
+}
+let activeLimitLoading=false;
+async function ownerLimitActive(){
+  if(!ownerCsrf||activeLimitLoading)return;
+  activeLimitLoading=true;
+  $("limit-active-refresh").disabled=true;
+  const rows=$("limit-active-rows");
+  rows.replaceChildren();
+  $("limit-active-info").textContent="Pobieranie aktywnych blokad…";
+  try{
+    const result=await request("/owner/newsletter/limits/active",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:"{}"
+    });
+    if(!result.ok||!Array.isArray(result.entries))throw Error("unavailable");
+    for(const item of result.entries){
+      const tr=document.createElement("tr");
+      tr.append(makeCell(item.email),makeCell(warsawTime(item.startedAt)),
+        makeCell(warsawTime(item.blockedAt)),makeCell(warsawTime(item.expiresAt)),
+        makeCell(item.used+" / "+item.limit),makeCell(item.reason));
+      const cell=document.createElement("td");
+      const button=document.createElement("button");
+      button.type="button";button.textContent="Odblokuj adres";
+      button.setAttribute("aria-label","Odblokuj "+item.email);
+      button.addEventListener("click",()=>void ownerLimitUnlock(item.email));
+      cell.append(button);tr.append(cell);rows.append(tr);
+    }
+    if(!result.entries.length){
+      const tr=document.createElement("tr"),cell=document.createElement("td");
+      cell.colSpan=7;cell.textContent="Brak aktywnych blokad adresów e-mail.";
+      tr.append(cell);rows.append(tr);
+    }
+    $("limit-active-info").textContent="Aktywne blokady: "+result.total+
+      " · Aktualizacja: "+warsawTime(result.asOf);
+  }catch{
+    $("limit-active-info").textContent="Nie udało się pobrać listy blokad. Spróbuj ponownie.";
+  }finally{
+    activeLimitLoading=false;$("limit-active-refresh").disabled=false;
+  }
+}
+async function ownerLimitUnlock(email){
+  if(!ownerCsrf||limitsSaving)return;
+  limitsSaving=true;$("limit-clear").disabled=true;
+  $("limit-message").textContent="Odblokowywanie wskazanego adresu…";
+  try{
+    const result=await request("/owner/newsletter/limits/unlock",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email,confirmation:"ODBLOKUJ ADRES"})
+    });
+    $("limit-message").textContent=result.changed
+      ?"Odblokowano licznik adresu "+email+". Inne zabezpieczenia pozostają aktywne."
+      :"Blokada adresu "+email+" już wygasła.";
+  }catch{
+    $("limit-message").textContent="Nie potwierdzono odblokowania. Sprawdź ponownie stan.";
+  }finally{
+    verifiedLimitEmail=null;$("limit-result").hidden=true;limitsSaving=false;
+    await ownerLimitActive();
+    await ownerLimitHistory();
+  }
+}
+async function ownerLimitHistory(){
+  if(!ownerCsrf)return;
+  try{
+    const r=await request("/owner/newsletter/limits/history",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:"{}"
+    });
+    const list=$("limit-history-list");list.replaceChildren();
+    for(const ev of r.events){
+      const item=document.createElement("li");
+      item.textContent=warsawTime(ev.at)+" — "+ev.action+" ("+ev.recipient+") · "+ev.actor;
+      list.append(item);
+    }
+    if(!r.events.length){
+      const item=document.createElement("li");
+      item.textContent="Brak odblokowań od uruchomienia API.";list.append(item);
+    }
+    $("limit-history-info").textContent="Historia bieżącej instancji od "+warsawTime(r.since)+
+      ". Dziennik techniczny jest w logach Render.";
+  }catch{$("limit-history-info").textContent="Historia chwilowo niedostępna.";}
+}
+$("limit-form").addEventListener("submit",event=>{
+  event.preventDefault();void ownerLimitInspect();
+});
+$("limit-email").addEventListener("input",()=>{
+  verifiedLimitEmail=null;$("limit-clear").disabled=true;$("limit-result").hidden=true;
+});
+$("limit-clear").addEventListener("click",()=>{
+  if(!verifiedLimitEmail||
+     $("limit-email").value.trim().toLowerCase()!==verifiedLimitEmail)return;
+  void ownerLimitUnlock(verifiedLimitEmail);
+});
+$("limit-history-refresh").addEventListener("click",ownerLimitHistory);
+$("limit-active-refresh").addEventListener("click",ownerLimitActive);
+document.querySelector('a[href="#owner-limits"]').addEventListener("click",()=>{
+  if(ownerCsrf)void (async()=>{
+    await ownerLimitActive();
+    await ownerLimitHistory();
+  })();
+});
+setInterval(()=>{
+  if(ownerCsrf&&location.hash==="#owner-limits"&&document.visibilityState==="visible")
+    void ownerLimitActive();
+},60000);

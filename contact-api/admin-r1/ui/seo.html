@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SEO Control Center — gracz.pl</title>
+<link rel="stylesheet" href="/owner/newsletter/admin.css">
+<link rel="stylesheet" href="/owner/newsletter/seo.css">
+<script src="/owner/newsletter/seo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<div class="shell seo-shell">
+  <aside>
+    <div class="logo">gracz<span>.pl</span></div>
+    <p class="eyebrow">FULL MAX PREMIUM / SEO</p>
+    <nav aria-label="Panel SEO">
+      <a href="#main" aria-current="page">◈ Przegląd LIVE</a>
+      <a href="#seo-pages">◇ Podstrony</a>
+      <a href="#seo-issues">◇ Wykryte problemy</a>
+      <a href="#seo-google">◇ Google Search Console</a>
+      <a href="#seo-inspect">◇ Indeksacja URL</a>
+      <a href="#seo-speed">◇ PageSpeed</a>
+      <a href="#seo-guardian">◇ SEO Guardian</a>
+      <a href="#seo-history">◇ Historia i alerty</a>
+      <a href="#seo-advisor">◇ SEO Advisor</a>
+      <a href="/owner/newsletter/">← Panel administracyjny</a>
+    </nav>
+    <p class="aside-note">R3 · Dostęp wyłącznie OWNER<br>Kontrola tylko do odczytu</p>
+  </aside>
+  <main id="main">
+    <header>
+      <div>
+        <p class="eyebrow">GRACZ.PL SEO AUTO MAX R3</p>
+        <h1>SEO Control Center</h1>
+        <p class="muted">Prywatny podgląd rzeczywistego stanu publicznych podstron gracz.pl.</p>
+      </div>
+      <span class="pill" id="seo-pill">ODCZYT LIVE</span>
+    </header>
+    <div class="notice">Monitoring automatyczny uruchamia GitHub Actions co godzinę (harmonogram orientacyjny).
+      Dane poniżej pochodzą z niezależnego odczytu publicznej witryny, odświeżanego nie częściej niż co 15 minut.
+      Wynik nie oznacza potwierdzenia indeksacji przez Google.</div>
+    <div class="section-title">
+      <p id="seo-status" role="status" aria-live="polite">Pobieranie stanu SEO…</p>
+      <button type="button" id="seo-refresh">Sprawdź stan</button>
+    </div>
+    <div class="cards" aria-label="Najważniejsze wskaźniki">
+      <article><p>Stan techniczny</p><strong id="seo-health">—</strong><small>Odczyt publicznych stron</small></article>
+      <article><p>Adresy w sitemap</p><strong id="seo-total">—</strong><small>Wykryte adresy</small></article>
+      <article><p>Poprawne strony</p><strong id="seo-passing">—</strong><small>Bez błędów kontroli</small></article>
+      <article><p>Problemy SEO</p><strong id="seo-count">—</strong><small>Wymagają weryfikacji</small></article>
+    </div>
+    <p id="seo-time" class="muted">Ostatni odczyt: —</p>
+    <section class="panel" id="seo-guardian" aria-labelledby="seo-guardian-title">
+      <div class="section-title"><h2 id="seo-guardian-title">SEO Guardian · ochrona indeksacji i LCP</h2>
+        <button id="seo-guardian-refresh" type="button">Sprawdź Guardian</button></div>
+      <p class="muted">Lekki monitor wykorzystujący istniejące kontrole gracz.pl. Nie zmienia stron ani ustawień Google. AI Advisor pozostaje opcjonalny — bez płatnych wywołań AI.</p>
+      <p id="seo-guardian-status" role="status" aria-live="polite">Oczekiwanie na odczyt…</p>
+      <div class="cards">
+        <article><p>Stan Guardian</p><strong id="guardian-health">—</strong><small>Kontrola tylko do odczytu</small></article>
+        <article><p>Indeksowalność</p><strong id="guardian-index">—</strong><small>Wynik kontroli technicznej, nie gwarancja indeksacji</small></article>
+        <article><p>LCP mobile</p><strong id="guardian-lcp">—</strong><small>Laboratoryjny Lighthouse, cel &lt; 2500 ms</small></article>
+      </div>
+      <p id="guardian-checked-at" class="muted">Ostatnia kontrola: —</p>
+      <p id="guardian-speed-at" class="muted">Ostatni pomiar Lighthouse: —</p>
+      <h3>Ostrzeżenia i zalecenia</h3>
+      <ul id="guardian-alerts"><li>Oczekiwanie na wyniki.</li></ul>
+    </section>
+    <section class="panel" id="seo-pages">
+      <div class="seo-pages-heading">
+        <h2>Podstrony gracz.pl</h2>
+        <button type="button" id="seo-pages-toggle" aria-controls="seo-pages-list" aria-expanded="false">POKAŻ</button>
+      </div>
+      <p class="muted">Adresy pochodzą z aktualnej publicznej mapy witryny. Kontrola: HTTP, canonical, noindex i tytuł.</p>
+      <div id="seo-pages-list" hidden>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Adres</th><th scope="col">Stan</th><th scope="col">Szczegóły</th></tr></thead>
+          <tbody id="seo-rows"></tbody>
+        </table></div>
+      </div>
+    </section>
+    <section class="panel" id="seo-issues">
+      <h2>Wykryte problemy</h2>
+      <p id="seo-issue-info" class="muted">Oczekiwanie na wynik…</p>
+      <ul id="seo-issue-list"></ul>
+    </section>
+    <section class="panel" id="seo-google" aria-labelledby="seo-google-title">
+      <div class="section-title"><h2 id="seo-google-title">Google Search Console</h2>
+        <button type="button" id="google-refresh">Odśwież raport</button></div>
+      <p id="google-state" class="muted" role="status">Sprawdzanie połączenia Google…</p>
+      <p id="google-period" class="muted">Okres danych: —</p>
+      <p id="google-freshness-note" class="muted">Źródło: Google Search Console API · statystyki pochodzą z Google, nie z bieżącego ruchu na serwerze.</p>
+      <div class="cards" aria-label="Raport widoczności Google">
+        <article><p>Kliknięcia</p><strong id="google-clicks">—</strong><small>Wynik Google Search</small></article>
+        <article><p>Wyświetlenia</p><strong id="google-impressions">—</strong><small>W wynikach wyszukiwania</small></article>
+        <article><p>CTR</p><strong id="google-ctr">—</strong><small>Procent kliknięć</small></article>
+        <article><p>Śr. pozycja</p><strong id="google-position">—</strong><small>Średnia, nie stały ranking</small></article>
+      </div>
+      <div class="seo-google-monitor-r4" aria-label="Google SEO Monitor">
+        <h3>Porównanie 28 dni z poprzednimi 28 dniami</h3>
+        <p id="google-compare-period" class="muted">Okres porównawczy: —</p>
+        <div class="cards seo-google-comparison">
+          <article><p>Zmiana kliknięć</p><strong id="google-delta-clicks">—</strong><small id="google-delta-clicks-base">Poprzedni okres: —</small></article>
+          <article><p>Zmiana wyświetleń</p><strong id="google-delta-impressions">—</strong><small id="google-delta-impressions-base">Poprzedni okres: —</small></article>
+          <article><p>Zmiana CTR</p><strong id="google-delta-ctr">—</strong><small>Różnica w punktach procentowych</small></article>
+          <article><p>Zmiana średniej pozycji</p><strong id="google-delta-position">—</strong><small>Wartość ujemna oznacza poprawę</small></article>
+        </div>
+        <section class="seo-google-brand" aria-labelledby="google-brand-title">
+          <h3 id="google-brand-title">Fraza „gracz” · dokładne zapytanie</h3>
+          <p id="google-brand-note" class="muted">Sprawdzanie danych dla zapytania „gracz”…</p>
+          <div class="cards">
+            <article><p>Kliknięcia</p><strong id="google-brand-clicks">—</strong><small id="google-brand-clicks-change">Zmiana: —</small></article>
+            <article><p>Wyświetlenia</p><strong id="google-brand-impressions">—</strong><small id="google-brand-impressions-change">Zmiana: —</small></article>
+            <article><p>CTR</p><strong id="google-brand-ctr">—</strong><small>Fraza dokładna „gracz”</small></article>
+            <article><p>Śr. pozycja</p><strong id="google-brand-position">—</strong><small id="google-brand-position-change">Zmiana: —</small></article>
+          </div>
+        </section>
+        <section class="seo-google-freshness" aria-labelledby="google-fresh-title">
+          <h3 id="google-fresh-title">Najnowsze dostępne dane Google</h3>
+          <p id="google-fresh-state" class="muted">Sprawdzanie najświeższych dni…</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Data (czas Google/Pacific)</th><th>Kliknięcia</th><th>Wyświetlenia</th><th>Status</th></tr></thead>
+            <tbody id="google-fresh-days"></tbody>
+          </table></div>
+        </section>
+        <section class="seo-google-changes" aria-labelledby="google-changes-title">
+          <div class="section-title">
+            <h3 id="google-changes-title">Widoczność podstron — zmiany wyświetleń</h3>
+            <label for="google-trend-filter">Pokaż
+              <select id="google-trend-filter">
+                <option value="all">Wszystkie kierunki</option>
+                <option value="up">Wzrosty</option>
+                <option value="down">Spadki</option>
+                <option value="flat">Bez zmian</option>
+              </select>
+            </label>
+          </div>
+          <p id="google-changes-info" class="muted">Porównujemy tylko adresy zwrócone przez Google w obu okresach; brak adresu w próbie nie oznacza zera.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Podstrona</th><th>Wyświetlenia teraz</th><th>Zmiana wyświetleń</th><th>Zmiana kliknięć</th><th>Zmiana pozycji</th></tr></thead>
+            <tbody id="google-page-changes"></tbody>
+          </table></div>
+        </section>
+        <section class="seo-google-opportunities" aria-labelledby="google-opportunities-title">
+          <div class="section-title">
+            <h3 id="google-opportunities-title">SEO Opportunities · możliwości zwiększenia kliknięć</h3>
+            <button id="google-copy-opportunities" type="button" disabled>Kopiuj wybrane możliwości do ChatGPT</button>
+          </div>
+          <p class="muted" id="google-opportunities-info">Analiza rzeczywistych zapytań i podstron Google. Priorytet techniczny, bez gwarancji poprawy pozycji.</p>
+          <div class="seo-google-options">
+            <label for="google-opportunities-filter">Priorytet
+              <select id="google-opportunities-filter">
+                <option value="all">Wszystkie</option><option value="high">Wysoki</option>
+                <option value="medium">Średni</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Fraza</th><th scope="col">Strona</th><th scope="col">Wyświetlenia</th><th scope="col">CTR</th><th scope="col">Śr. pozycja</th><th scope="col">Działanie</th></tr></thead>
+            <tbody id="google-opportunities-rows"></tbody>
+          </table></div>
+          <p id="google-copy-status" class="muted" role="status" aria-live="polite">Kopiowanie wymaga kliknięcia. Żadne dane nie są automatycznie wysyłane do ChatGPT.</p>
+        </section>
+        <section class="seo-google-segments" aria-labelledby="google-segments-title">
+          <h3 id="google-segments-title">Urządzenia i kraje · źródło widoczności</h3>
+          <p id="google-segments-info" class="muted">Źródło: Google Search Console API · dane ostateczne za obecne 28 dni.</p>
+          <div class="seo-tables">
+            <div class="table-wrap"><h4>Urządzenia</h4><table><thead><tr><th>Typ</th><th>Kliknięcia</th><th>Wyświetlenia</th><th>CTR</th><th>Pozycja</th></tr></thead><tbody id="google-devices-rows"></tbody></table></div>
+            <div class="table-wrap"><h4>Kraje (kod ISO)</h4><table><thead><tr><th>Kraj</th><th>Kliknięcia</th><th>Wyświetlenia</th><th>CTR</th><th>Pozycja</th></tr></thead><tbody id="google-countries-rows"></tbody></table></div>
+          </div>
+        </section>
+        <section class="seo-google-charts" aria-labelledby="google-charts-title">
+          <h3 id="google-charts-title">Wykres rozwoju SEO · dane ostateczne</h3>
+          <div class="seo-google-options">
+            <label for="google-chart-days">Okres
+              <select id="google-chart-days">
+                <option value="7">7 dni</option><option value="28" selected>28 dni</option><option value="90">90 dni</option>
+              </select>
+            </label>
+            <label for="google-chart-metric">Wskaźnik
+              <select id="google-chart-metric">
+                <option value="clicks">Kliknięcia</option><option value="impressions" selected>Wyświetlenia</option>
+                <option value="ctr">CTR</option><option value="position">Średnia pozycja</option>
+              </select>
+            </label>
+          </div>
+          <p id="google-chart-info" class="muted">Wykres pokazuje tylko daty z rzeczywistymi wierszami Google. Brakujące dni nie są uzupełniane zerami.</p>
+          <div class="seo-google-chart-scroller">
+            <svg id="google-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" role="img" aria-label="Wykres zmian widoczności w Google Search Console"></svg>
+          </div>
+          <p id="google-chart-summary" class="muted">Oczekiwanie na dane.</p>
+        </section>
+        <section class="seo-google-alerts" aria-labelledby="google-alerts-title">
+          <h3 id="google-alerts-title">Alerty zmian widoczności</h3>
+          <p class="muted">Ostrzeżenia są liczone wyłącznie z zakończonych okresów. Nie potwierdzają przyczyny spadku ani kar Google.</p>
+          <ul id="google-alert-list" aria-live="polite"><li>Oczekiwanie na dane…</li></ul>
+        </section>
+      </div>
+      <div class="table-wrap seo-daily-trend">
+        <h3>Trendy dzienne Google (ostatnie 28 dni)</h3>
+        <table><thead><tr><th>Dzień</th><th>Kliknięcia</th><th>Wyświetlenia</th><th>CTR</th></tr></thead>
+        <tbody id="google-days"></tbody></table>
+      </div>
+      <div class="seo-tables">
+        <div class="table-wrap"><h3>Najczęstsze zapytania</h3>
+          <table><thead><tr><th>Fraza</th><th>Kliknięcia</th><th>Pozycja</th></tr></thead>
+          <tbody id="google-queries"></tbody></table>
+        </div>
+        <div class="table-wrap"><h3>Najpopularniejsze podstrony</h3>
+          <table><thead><tr><th>URL</th><th>Kliknięcia</th><th>Pozycja</th></tr></thead>
+          <tbody id="google-pages"></tbody></table>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="seo-inspect" aria-labelledby="seo-inspect-title">
+      <h2 id="seo-inspect-title">Kontrola indeksacji w Google</h2>
+      <p class="muted">Sprawdza zapisany stan indeksu Google, nie testuje aktualnie działającej strony.</p>
+      <form id="seo-inspect-form">
+        <div><label for="seo-inspect-url">Podstrona z mapy witryny</label>
+          <select id="seo-inspect-url" required><option value="">Wybierz podstronę</option></select></div>
+        <button type="submit">Sprawdź w Google</button>
+      </form>
+      <p id="seo-inspect-state" role="status" class="muted">Wybierz stronę, aby rozpocząć sprawdzenie.</p>
+      <dl class="seo-details" id="seo-inspect-details" hidden>
+        <dt>Ocena Google</dt><dd id="inspect-verdict">—</dd>
+        <dt>Stan indeksu</dt><dd id="inspect-coverage">—</dd>
+        <dt>Reguły indeksowania</dt><dd id="inspect-rules">—</dd>
+        <dt>Canonical Google</dt><dd id="inspect-canonical">—</dd>
+        <dt>Ostatnie pobranie Googlebota</dt><dd id="inspect-crawl">—</dd>
+      </dl>
+      <section class="seo-inspect-all" aria-labelledby="seo-inspect-all-title">
+        <div class="section-title">
+          <h3 id="seo-inspect-all-title">Indeksacja wszystkich podstron z sitemap</h3>
+          <button type="button" id="seo-inspect-all-button">Sprawdź wszystkie podstrony w Google</button>
+        </div>
+        <p class="muted">Sprawdzenie korzysta z rzeczywistych wyników Google URL Inspection API. Strony wybrane są automatycznie z aktualnej mapy witryny gracz.pl. To stan znany Google, nie test wersji LIVE; ponowne odczyty mogą korzystać z 12-godzinnej pamięci.</p>
+        <p id="seo-inspect-all-status" class="muted" role="status" aria-live="polite">Uruchom kontrolę, aby poznać liczbę stron w indeksie Google.</p>
+        <div class="cards" aria-label="Wynik kontroli indeksacji">
+          <article><p>Sprawdzone adresy</p><strong id="seo-all-total">—</strong><small>Aktualna sitemap</small></article>
+          <article><p>Zaindeksowane</p><strong id="seo-all-indexed">—</strong><small>Potwierdzone przez Google</small></article>
+          <article><p>Niezaindeksowane</p><strong id="seo-all-not-indexed">—</strong><small>Wykluczone lub z błędem</small></article>
+          <article><p>Nieustalone</p><strong id="seo-all-unknown">—</strong><small>Brak pełnego odczytu Google</small></article>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Adres podstrony</th><th>Status indeksacji</th><th>Powód / stan Google</th><th>Ostatni Googlebot</th><th>Canonical wybrany przez Google</th></tr></thead>
+            <tbody id="seo-inspect-all-rows"></tbody>
+          </table>
+        </div>
+        <p id="seo-inspect-all-time" class="muted">Kontrola nie została jeszcze uruchomiona.</p>
+      </section>
+    </section>
+    <section class="panel" id="seo-speed" aria-labelledby="seo-speed-title">
+      <div class="section-title"><h2 id="seo-speed-title">PageSpeed · strona główna</h2>
+        <button id="seo-speed-refresh" type="button">Sprawdź PageSpeed</button></div>
+      <p id="seo-speed-state" role="status" class="muted">Dane szybkości nie zostały jeszcze pobrane.</p>
+      <div class="cards">
+        <article><p>Lighthouse mobile</p><strong id="speed-score">—</strong><small>Ocena 0–100</small></article>
+        <article><p>LCP</p><strong id="speed-lcp">—</strong><small>Milisekundy, pomiar laboratoryjny</small></article>
+        <article><p>CLS</p><strong id="speed-cls">—</strong><small>Przesunięcia układu</small></article>
+        <article><p>INP</p><strong id="speed-inp">—</strong><small id="speed-inp-source">Brak danych terenowych · ms</small></article>
+        <article><p>TBT · laboratorium</p><strong id="speed-tbt">—</strong><small>Milisekundy · Lighthouse; nie jest to INP</small></article>
+      </div>
+      <p id="seo-speed-provenance" class="muted">Źródło: Google PageSpeed Insights API → Lighthouse (laboratorium). Data pomiaru: oczekiwanie na raport.</p>
+    </section>
+    <section class="panel" id="seo-history" aria-labelledby="seo-history-title">
+      <h2 id="seo-history-title">Historia kontroli i alerty</h2>
+      <p class="muted">Ostatnie odczyty panelu w pamięci serwera. Historia jest tymczasowa i znika po restarcie; harmonogram GitHub Actions prowadzi własne logi kontroli.</p>
+      <div class="table-wrap"><table><thead><tr><th>Data</th><th>Stan</th><th>Problemy</th></tr></thead>
+        <tbody id="seo-history-rows"></tbody></table></div>
+    </section>
+    <section class="panel" id="seo-advisor" aria-labelledby="seo-advisor-title">
+      <h2 id="seo-advisor-title">SEO Advisor · zalecane działania</h2>
+      <p class="muted">Wskazówki na podstawie aktualnie wykrytych problemów. Bez automatycznego modyfikowania strony.</p>
+      <ul id="seo-recommendations"><li>Analiza uruchomi się po odczycie LIVE.</li></ul>
+    </section>
+    <footer>Panel właściciela gracz.pl · SEO R3 · Bez automatycznej zmiany treści serwisu.</footer>
+  </main>
+</div>
+</body>
+</html>

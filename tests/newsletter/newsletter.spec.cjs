@@ -33,6 +33,35 @@ async function mock(page, handler = () => ({ok:true,state:'request_received'})) 
   });
   return requests;
 }
+// Owner-approved layout: withdrawal and status self-service live in disclosures
+// below the hero, so only the subscribe e-mail field is visible by default.
+async function openPanel(page,id){
+  const panel=page.locator('#'+id);
+  if(!(await panel.evaluate(node=>node.open)))await panel.locator('summary').click();
+  await expect(panel).toHaveAttribute('open','');
+}
+test('approved layout shows one e-mail field, no duplicate signup and opens linked panels',async({page})=>{
+  const posts=[];
+  page.on('request',r=>{if(r.method()==='POST')posts.push(r.url());});
+  await page.goto('/newsletter/');
+  await expect(page.locator('input[type="email"]:visible')).toHaveCount(1);
+  await expect(page.locator('#nl-email')).toBeVisible();
+  await expect(page.locator('#nl-form input[name="name"]')).toHaveAttribute('type','hidden');
+  const nav=page.locator('.site-header .nl-nav-current');
+  await expect(nav).toHaveAttribute('aria-current','page');
+  await expect(nav).toHaveAttribute('href','/newsletter/');
+  await expect(page.locator('.site-header [data-newsletter-open]')).toHaveCount(0);
+  await expect(page.locator('#newsletter-signup-modal')).toHaveCount(0);
+  await expect(page.locator('form[data-newsletter]')).toHaveCount(0);
+  await expect(page.locator('#nl-maintenance-notice')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(()=>{location.hash='nl-status-panel';});
+  await expect(page.locator('#nl-status-panel')).toHaveAttribute('open','');
+  await expect(page.locator('#nl-check-email')).toBeVisible();
+  await page.goto('/newsletter/#nl-withdrawal-panel');
+  await expect(page.locator('#nl-withdrawal-panel')).toHaveAttribute('open','');
+  expect(posts).toEqual([]);
+});
 test('#283 withdrawal-only flow: readiness, neutral request and manual fragment proof confirm',{timeout:45000},async({page})=>{
   const requests=[];
   await page.route('**/*',async route=>{
@@ -59,6 +88,7 @@ test('#283 withdrawal-only flow: readiness, neutral request and manual fragment 
   )).toBe(true);
   await expect(page.locator('#nl-withdrawal-submit')).toBeEnabled();
   await expect(page.locator('#nl-submit')).toBeDisabled();
+  await openPanel(page,'nl-withdrawal-panel');
   await page.locator('#nl-withdrawal-email').fill('synthetic@example.test');
   await page.locator('#nl-withdrawal-submit').click();
   await expect(page.locator('#nl-withdrawal-status')).toContainText(/sprawdź skrzynkę/i);
@@ -184,6 +214,7 @@ test('inline validation, keyboard focus, clearing and voluntary status request',
   await expect(modal.locator('#nl-result-check')).toBeVisible();
   await modal.locator('#nl-result-close').click();
   await expect(modal).toBeHidden();
+  await openPanel(page,'nl-status-panel');
   await page.locator('#nl-check-email').fill('owner@example.com');
   await expect(page.locator('#nl-request-button')).toBeEnabled();
   await page.locator('#nl-request-button').click();
@@ -204,20 +235,18 @@ for (const state of ['active','pending','inactive']) {
     await page.goto('/newsletter/#status=secret-proof');
     const csp=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     expect(csp.split(';').map(value=>value.trim()).find(value=>value.startsWith('script-src '))).toBe("script-src 'self'");
-    await expect(page.locator('#nl-action-button')).toHaveText('Sprawdź status');
+    await expect(page.locator('#nl-action-button')).toBeHidden();
     expect(page.url()).not.toContain('secret-proof');
-    expect(requests).toHaveLength(0);
     expect(await page.evaluate(()=>JSON.stringify(history.state))).not.toContain('secret-proof');
-    await page.locator('#nl-action-button').click();
+    await expect.poll(()=>requests.length).toBe(1);
     await expect(page.locator('#nl-action-status')).toContainText({active:'Newsletter aktywny',pending:'Oczekuje na potwierdzenie',inactive:'Newsletter nieaktywny'}[state]);
     await expect(page.locator('#nl-action-status')).toHaveAttribute('aria-live','polite');
     if(state==='active'){
-      const modal=page.locator('#nl-result-dialog');
-      await expect(modal).toBeVisible();
-      await expect(modal.locator('#nl-result-title')).toHaveText('Ten adres już jest w naszym newsletterze');
-      await expect(modal).toContainText('sprawdzono aktualny stan bazy');
-      await modal.locator('#nl-result-close').click();
-      await expect(modal).toBeHidden();
+      await expect(page.locator('#nl-action-panel')).toHaveClass(/nl-action-dialog--active/);
+      await expect(page.locator('#nl-action-status strong')).toHaveText('Newsletter aktywny');
+      await expect(page.locator('#nl-action-status span')).toHaveText('Ten adres jest już aktywny w newsletterze gracz.pl. Nie musisz zapisywać się ponownie.');
+      await expect(page.locator('#nl-result-dialog')).toBeHidden();
+      await expect(page.locator('#nl-status-followup-link')).toHaveText('Wypisz się z newslettera');
     }else await expect(page.locator('#nl-action-status')).toBeFocused();
     expect(requests).toEqual([{path:'/newsletter/status-check',payload:{token:'secret-proof'}}]);
     await expect(page.locator('#nl-action-title')).toHaveText({active:'Newsletter aktywny',pending:'Oczekuje na potwierdzenie',inactive:'Newsletter nieaktywny'}[state]);
@@ -232,9 +261,8 @@ test('verified status offers correct self-service action without implicit consen
     const requests=await mock(page,()=>({ok:true,state}));
     await page.goto('/newsletter/#status=synthetic-proof-'+state);
     const followup=page.locator('#nl-status-followup');
-    await expect(followup).toBeHidden();
-    await page.locator('#nl-action-button').click();
     await expect(followup).toBeVisible();
+    await expect(page.locator('#nl-action-button')).toBeHidden();
     const link=page.locator('#nl-status-followup-link');
     const expected={
       active:['Wypisz się z newslettera','#nl-withdrawal-panel'],
@@ -243,12 +271,7 @@ test('verified status offers correct self-service action without implicit consen
     }[state];
     await expect(link).toHaveText(expected[0]);
     await expect(link).toHaveAttribute('href',expected[1]);
-    if(state==='active'){
-      const dialog=page.locator('#nl-result-dialog');
-      await expect(dialog.locator('#nl-result-check')).toHaveText(expected[0]);
-      await expect(dialog.locator('#nl-result-check')).toHaveAttribute('href',expected[1]);
-      await dialog.locator('#nl-result-close').click();
-    }
+    if(state==='active')await expect(page.locator('#nl-result-dialog')).toBeHidden();
     // Opening a destination form never requests withdrawal or opt-in.
     await link.click();
     await expect(page.locator('#nl-status-followup')).toBeHidden();
@@ -269,8 +292,7 @@ test('same tab hashes, back/forward, stale completion, and confirm/unsubscribe',
   });
   await page.goto('/newsletter/');
   await page.evaluate(()=>{location.hash='status=first-secret';});
-  await expect(page.locator('#nl-action-button')).toHaveText('Sprawdź status');
-  await page.locator('#nl-action-button').click();
+  await expect(page.locator('#nl-action-button')).toBeHidden();
   await expect.poll(()=>requests.length).toBe(1);
   await page.evaluate(()=>{location.hash='confirm=second-secret';});
   await expect(page.locator('#nl-action-button')).toHaveText('Potwierdź zapis');
@@ -299,7 +321,6 @@ test('replay, invalid links and unavailable use generic errors',async({page})=>{
   });
   for(const [index,token] of ['once','once','invalid','unavailable'].entries()) {
     await page.goto('/newsletter/#status='+token);
-    await page.locator('#nl-action-button').click();
     if(index===0)await expect(page.locator('#nl-action-status')).toContainText('Newsletter nieaktywny');
     else await expect(page.locator('#nl-action-status')).toContainText(
       token==='unavailable'?'Chwilowy problem':'Poproś o nowy link');
@@ -317,6 +338,7 @@ test('bounded timeout is ambiguous, no concurrent duplicate request',async({page
   await page.clock.install();
   const requests=await mock(page,()=>new Promise(()=>{}));
   await page.goto('/newsletter/');
+  await openPanel(page,'nl-status-panel');
   await page.locator('#nl-check-email').fill('owner@example.com');
   await page.locator('#nl-request-button').click();
   await page.locator('#nl-status-form').evaluate(form=>{form.dispatchEvent(new Event('submit',{cancelable:true}));});
@@ -383,12 +405,13 @@ test('active email immediately shows the correct Premium dialog on newsletter pa
 test('malformed email blocks request and leaving page discards bearer action',async({page})=>{
   const requests=await mock(page);
   await page.goto('/newsletter/');
+  await openPanel(page,'nl-status-panel');
   await page.locator('#nl-check-email').fill('broken-address');
   await page.locator('#nl-request-button').click();
   await expect(page.locator('#nl-check-email')).toBeFocused();
   await expect(page.locator('#nl-check-email-error')).toContainText('poprawny adres');
   expect(requests).toHaveLength(0);
-  await page.goto('/newsletter/#status=leave-secret');
+  await page.goto('/newsletter/#confirm=leave-secret');
   await expect(page.locator('#nl-action-button')).toBeVisible();
   await page.goto('/polityka-prywatnosci/');
   await page.goBack();
@@ -441,7 +464,7 @@ for(const mode of ['confirm','unsubscribe','status']) {
   test(`${mode} network failure keeps consent fail-closed and retries only read-only status`,async({page})=>{
     const requests=await mock(page,()=>({network:true}));
     await page.goto('/newsletter/#'+mode+'=synthetic-network');
-    await page.locator('#nl-action-button').click();
+    if(mode!=='status')await page.locator('#nl-action-button').click();
     await expect(page.locator('#nl-action-title')).toHaveText(
       mode==='status'?'Nie udało się odczytać statusu':'Nie potwierdzono operacji');
     await expect(page.locator('#nl-action-copy')).not.toContainText('Kliknij');
@@ -489,3 +512,63 @@ for(const [mode,state] of [['confirm','already_subscribed'],['confirm','resubscr
     expect(requests).toHaveLength(1);
   });
 }
+
+
+test('DOI email link opens centered Premium confirmation, with one explicit consent POST',async({page})=>{
+  const calls=[];
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/ready',route=>
+    route.fulfill({status:200,contentType:'application/json',
+      headers:{'access-control-allow-origin':'*'},
+      body:JSON.stringify({ready:true,configured:true,intakePaused:false,schemaReady:true,newOnly:true})}));
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/confirm',route=>{
+    calls.push(route.request().postDataJSON());
+    return route.fulfill({status:200,contentType:'application/json',
+      headers:{'access-control-allow-origin':'*'},
+      body:JSON.stringify({ok:true,state:'subscribed'})});
+  });
+  const proof='ni3.912cabea-71cc-4c26-9201-3bd421333333.'+'b'.repeat(43);
+  await page.goto('/newsletter/#confirm='+proof);
+  const dialog=page.locator('#nl-action-panel');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('open','');
+  await expect(dialog.locator('#nl-action-title')).toHaveText('Potwierdź zapis do newslettera');
+  await expect(dialog.locator('#nl-action-button')).toBeFocused();
+  const bounds=await dialog.boundingBox(),viewport=page.viewportSize();
+  expect(bounds).not.toBeNull();
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.y+bounds.height).toBeLessThanOrEqual(viewport.height+1);
+  expect(Math.abs(bounds.y+bounds.height/2-viewport.height/2)).toBeLessThan(3);
+  expect(await page.evaluate(()=>scrollY)).toBe(0);
+  expect(page.url()).not.toContain(proof);
+  expect(calls).toHaveLength(0);
+  await dialog.locator('#nl-action-button').click();
+  await expect(dialog.locator('#nl-action-title')).toHaveText('Newsletter aktywny');
+  await expect(dialog.locator('#nl-action-status')).toContainText('Newsletter aktywny');
+  await expect(dialog).toHaveClass(/nl-action-dialog--active/);
+  await expect(dialog.locator('#nl-action-status strong')).toHaveText('Newsletter aktywny');
+  await expect(dialog.locator('#nl-action-close')).toHaveText('Zrozumiałem');
+  expect(calls).toEqual([{token:proof}]);
+  await dialog.locator('#nl-action-close').click();
+  await expect(dialog).toBeHidden();
+});
+
+test('closing DOI window never confirms consent and does not retain the bearer link',async({page})=>{
+  const posts=[];
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/ready',route=>
+    route.fulfill({status:503,contentType:'application/json',
+      headers:{'access-control-allow-origin':'*'},body:'{}'}));
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/confirm',route=>{
+    posts.push(route.request().postDataJSON());return route.abort();
+  });
+  const proof='ni3.912cabea-71cc-4c26-9201-3bd421333333.'+'c'.repeat(43);
+  await page.goto('/newsletter/#confirm='+proof);
+  const dialog=page.locator('#nl-action-panel');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('#nl-action-close').click();
+  await expect(dialog).toBeHidden();
+  expect(posts).toEqual([]);
+  expect(page.url()).not.toContain(proof);
+  await page.reload();
+  await expect(dialog).toBeHidden();
+  expect(posts).toEqual([]);
+});

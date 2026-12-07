@@ -31,6 +31,8 @@ jobs:
         run: npm run check
       - name: Tests
         run: npm test
+      - name: Warcaby viewport layout (real Chromium)
+        run: node e2e/warcaby-layout.browser.mjs
       - name: Block high/critical production CVEs
         run: npm audit --omit=dev --audit-level=high
 
@@ -46,6 +48,8 @@ jobs:
         run: npm --prefix contact-api ci --ignore-scripts --no-fund --no-audit
       - name: Block high/critical backend production CVEs
         run: npm --prefix contact-api audit --omit=dev --audit-level=high
+      - name: Verify all 15 Warcaby console configurator options
+        run: node --test contact-api/test/checkers-config-options.test.mjs
 
   secrets:
     runs-on: ubuntu-latest

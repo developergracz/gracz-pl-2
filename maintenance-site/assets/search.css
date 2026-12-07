@@ -2699,3 +2699,337 @@ dialog.gracz-search[data-search-device="phone"] .gracz-search__results-resizer{
     font-size:clamp(17.5px,1.12vw,20px);
   }
 }
+
+/* /szukaj/: the shared site header is the ONLY navigation on the search page.
+   Colors echo the gracz.pl homepage, with the teal/navy premium palette.
+   Scoped to the dedicated search page; dialog search styling is unchanged. */
+body.search-page{
+  background:
+    radial-gradient(ellipse 90% 62% at 50% -8%,rgba(0,112,105,.37),transparent 77%),
+    radial-gradient(ellipse 56% 55% at 95% 60%,rgba(7,79,88,.27),transparent 83%),
+    linear-gradient(165deg,#003a38 0%,#052830 43%,#041623 100%);
+  color:#f7f7ee;
+}
+body.search-page .site-header.shared-global-header{
+  --gh-bg:#071d1a;
+  --gh-teal:#56c8c1;
+  background:#071d1a!important;
+  border-bottom:1px solid rgba(214,175,91,.35)!important;
+  box-shadow:0 5px 18px rgba(0,12,17,.28)!important;
+}
+body.search-page .gracz-search-page{padding-top:20px}
+body.search-page .gracz-search-page__panel{
+  border:1px solid rgba(116,202,191,.31);
+  border-radius:23px;
+  background:
+    radial-gradient(ellipse 74% 42% at 82% 0%,rgba(16,136,130,.21),transparent 84%),
+    linear-gradient(155deg,#064340 0%,#063038 45%,#031c29 100%);
+  box-shadow:0 24px 70px rgba(0,13,23,.45),0 0 27px rgba(30,129,122,.11);
+}
+body.search-page .gracz-search-page__panel .gracz-search__head{
+  padding-top:23px;
+}
+body.search-page .gracz-search-page__panel .gracz-search__head-copy p{
+  color:#d1e6df;
+}
+body.search-page .gracz-search-page__panel .gracz-search__box{
+  border:1px solid rgba(104,213,202,.55);
+  background:linear-gradient(130deg,rgba(8,72,73,.89),rgba(5,42,56,.96));
+  box-shadow:inset 0 1px 0 rgba(199,255,236,.09),0 9px 28px rgba(0,10,19,.3);
+}
+body.search-page .gracz-search-page__panel .gracz-search__box:focus-within{
+  border-color:#75e0d3;
+  box-shadow:0 0 0 3px rgba(86,200,193,.16),0 9px 28px rgba(0,10,19,.35);
+}
+body.search-page .gracz-search-page__panel .gracz-search__result{
+  border-color:rgba(127,209,196,.14);
+  background:rgba(6,51,58,.58);
+}
+body.search-page .gracz-search-page__panel .gracz-search__result:hover,
+body.search-page .gracz-search-page__panel .gracz-search__result:focus-visible{
+  border-color:rgba(117,224,211,.4);
+  background:rgba(24,103,99,.36);
+}
+@media(max-width:720px){
+  body.search-page .gracz-search-page{padding-top:0}
+  body.search-page .gracz-search-page__panel{
+    border-radius:0;border-left:0;border-right:0;
+  }
+  body.search-page .gracz-search-page__panel .gracz-search__head{padding-top:17px}
+}
+
+/* SEARCH HOMEPAGE HEADER PARITY R2 — exact contemporary gracz.pl menu order,
+   teal/navy header, warm gold accents. Dedicated /szukaj/ page only. */
+body.search-page .site-header.shared-global-header{
+  --gh-gold:#f4c65f;
+  --gh-gold-hi:#ffe49c;
+  --gh-teal:#56c8c1;
+  --gh-bg:#003436;
+  position:sticky!important;
+  top:0!important;
+  z-index:100!important;
+  height:80px!important;
+  min-height:80px!important;
+  background:linear-gradient(110deg,#002c30 0%,#003c3d 49%,#002b31 100%)!important;
+  border:0!important;
+  border-bottom:1px solid rgba(244,198,95,.65)!important;
+  box-shadow:0 6px 28px rgba(0,0,0,.28),inset 0 -1px 16px rgba(235,177,68,.12)!important;
+  backdrop-filter:none!important;
+}
+body.search-page .site-header .header-inner{
+  width:calc(100% - 96px)!important;
+  max-width:none!important;
+  gap:14px!important;
+}
+body.search-page .site-header .logo{
+  font-size:39px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  letter-spacing:-.06em!important;
+}
+body.search-page .site-header .main-nav{
+  margin-left:clamp(16px,2.5vw,48px)!important;
+}
+body.search-page .site-header .nav-list{
+  gap:clamp(16px,1.5vw,27px)!important;
+}
+body.search-page .site-header .nav-link{
+  height:80px!important;
+  color:#fff5e5!important;
+  font-size:16px!important;
+  font-weight:650!important;
+}
+body.search-page .site-header .nav-link:hover,
+body.search-page .site-header .nav-link:focus-visible,
+body.search-page .site-header .has-menu.is-open>.nav-link{
+  color:#ffe29c!important;
+}
+body.search-page .site-header .menu-toggle{
+  width:22px!important;
+  margin-left:0!important;
+  color:#fff5e5!important;
+}
+body.search-page .site-header .nav-link.newsletter-trigger{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  color:#ffd36c!important;
+  box-shadow:none!important;
+  font-weight:800!important;
+  padding:0!important;
+  text-decoration:none!important;
+}
+body.search-page .site-header .nav-link.newsletter-trigger:hover{
+  color:#ffe9ad!important;
+}
+body.search-page .site-header .header-actions{
+  gap:12px!important;
+}
+body.search-page .site-header .head-icon.head-search,
+body.search-page .site-header .head-icon.head-search-mobile{
+  border:0!important;
+  background:transparent!important;
+  color:#fff!important;
+  box-shadow:none!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+}
+body.search-page .site-header .head-btn{
+  height:48px!important;
+  min-height:48px!important;
+  padding:0 22px!important;
+  border-radius:13px!important;
+  text-decoration:none!important;
+  font-size:16px!important;
+  font-weight:800!important;
+}
+body.search-page .site-header .head-btn--outline{
+  min-width:160px!important;
+  color:#fff8e8!important;
+  border:1.5px solid #e6b650!important;
+  background:rgba(1,28,32,.82)!important;
+  box-shadow:0 0 14px rgba(223,174,72,.1)!important;
+}
+body.search-page .site-header .head-btn--gold{
+  min-width:185px!important;
+  border:1px solid #ffe19b!important;
+  background:linear-gradient(180deg,#ffe9a0 0%,#ffd766 33%,#eba72c 100%)!important;
+  color:#1b170d!important;
+  box-shadow:0 0 17px rgba(223,174,72,.14),inset 0 1px rgba(255,255,255,.35)!important;
+}
+body.search-page .site-header .head-btn:hover,
+body.search-page .site-header .head-btn:focus-visible{
+  filter:brightness(1.08);
+}
+body.search-page .site-header .dropdown{
+  top:70px!important;
+  background:linear-gradient(145deg,#073f41,#031c28)!important;
+  border:1px solid rgba(244,198,95,.28)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.5)!important;
+}
+@media(min-width:1181px) and (max-width:1500px){
+  body.search-page .site-header .header-inner{
+    width:calc(100% - 40px)!important;
+    gap:12px!important;
+  }
+  body.search-page .site-header .logo{font-size:34px!important}
+  body.search-page .site-header .main-nav{margin-left:12px!important}
+  body.search-page .site-header .nav-list{gap:12px!important}
+  body.search-page .site-header .nav-link{font-size:14px!important}
+  body.search-page .site-header .header-actions{gap:9px!important}
+  body.search-page .site-header .head-btn{
+    font-size:14px!important;
+    height:44px!important;
+    min-height:44px!important;
+    padding:0 14px!important;
+  }
+  body.search-page .site-header .head-btn--outline{min-width:130px!important}
+  body.search-page .site-header .head-btn--gold{min-width:152px!important}
+}
+@media(max-width:1180px){
+  body.search-page .site-header.shared-global-header{
+    height:66px!important;
+    min-height:66px!important;
+  }
+  body.search-page .site-header .header-inner{
+    width:calc(100% - 32px)!important;
+    gap:10px!important;
+  }
+  body.search-page .site-header .logo{font-size:34px!important}
+  body.search-page .site-header .menu-panel{
+    background:linear-gradient(165deg,#033d3e 0%,#031d2a 100%)!important;
+    border-bottom:1px solid rgba(244,198,95,.4)!important;
+  }
+  body.search-page .site-header .main-nav{margin:0!important}
+  body.search-page .site-header .nav-list{gap:0!important}
+  body.search-page .site-header .nav-link{
+    height:48px!important;
+    font-size:15px!important;
+    justify-content:flex-start!important;
+  }
+  body.search-page .site-header .head-btn{
+    width:100%!important;
+    min-width:0!important;
+    height:46px!important;
+    min-height:46px!important;
+  }
+  body.search-page .site-header .head-icon.head-search-mobile{
+    margin-left:auto!important;
+  }
+  body.search-page .site-header .dropdown{
+    background:#052a31!important;
+  }
+}
+@media(max-width:560px){
+  body.search-page .site-header .header-inner{width:calc(100% - 20px)!important}
+}
+
+
+/* SEARCH FULL MAX PREMIUM FRAME R1 — dedicated /szukaj/ only. */
+body.search-page .gracz-search-page__panel{
+  position:relative;
+  isolation:isolate;
+  border:2px solid rgba(240,193,102,.9);
+  border-radius:25px;
+  background:
+    radial-gradient(ellipse 68% 30% at 56% 0%,rgba(13,117,114,.3),transparent 86%),
+    radial-gradient(ellipse 90% 68% at 95% 55%,rgba(4,93,89,.18),transparent 84%),
+    linear-gradient(155deg,#063f40 0%,#042d35 49%,#031e2b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,238,173,.43),
+    inset 0 0 34px rgba(1,17,19,.16),
+    0 0 0 1px rgba(255,216,131,.23),
+    0 0 0 6px rgba(2,49,51,.43),
+    0 19px 65px rgba(0,13,18,.52),
+    0 0 35px rgba(230,177,72,.16);
+}
+body.search-page .gracz-search-page__panel::before{
+  content:"";
+  position:absolute;
+  inset:7px;
+  border:1px solid rgba(252,218,146,.22);
+  border-radius:17px;
+  pointer-events:none;
+  z-index:1;
+}
+body.search-page .gracz-search-page__panel::after{
+  content:"";
+  position:absolute;
+  top:0;left:19%;right:19%;height:3px;
+  border-radius:0 0 100% 100%;
+  background:linear-gradient(90deg,transparent,rgba(255,217,128,.85) 28%,#fff1bb 50%,rgba(255,217,128,.85) 72%,transparent);
+  box-shadow:0 0 18px rgba(247,191,82,.38);
+  pointer-events:none;
+}
+body.search-page .gracz-search-page__panel .gracz-search__head{
+  position:relative;
+  background:linear-gradient(180deg,rgba(1,43,44,.26),transparent);
+}
+body.search-page .gracz-search-page__panel .gracz-search__box{
+  border:2px solid rgba(231,189,102,.85);
+  border-radius:19px;
+  background:linear-gradient(135deg,rgba(6,65,69,.96),rgba(4,35,48,.98));
+  box-shadow:
+    inset 0 1px 0 rgba(254,233,181,.24),
+    0 0 0 3px rgba(16,111,109,.38),
+    0 8px 28px rgba(0,11,20,.34),
+    0 0 18px rgba(229,181,82,.09);
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+body.search-page .gracz-search-page__panel .gracz-search__box:focus-within{
+  border-color:#ffe4a0;
+  box-shadow:
+    inset 0 1px 0 rgba(255,246,215,.35),
+    0 0 0 3px rgba(88,211,200,.35),
+    0 0 0 5px rgba(244,194,93,.16),
+    0 8px 30px rgba(0,10,19,.45),
+    0 0 26px rgba(252,207,113,.22);
+}
+body.search-page .gracz-search-page__panel .gracz-search__box>svg{
+  color:#f9d58d;
+}
+body.search-page .gracz-search-page__panel .gracz-search__learn-more,
+body.search-page .gracz-search-page__panel .gracz-search__home{
+  border:1px solid rgba(231,188,97,.43);
+  background:linear-gradient(150deg,rgba(24,95,92,.5),rgba(5,52,60,.76));
+  color:#f7dfac;
+  box-shadow:inset 0 1px 0 rgba(255,236,179,.11);
+}
+body.search-page .gracz-search-page__panel .gracz-search__learn-more:hover,
+body.search-page .gracz-search-page__panel .gracz-search__learn-more:focus-visible,
+body.search-page .gracz-search-page__panel .gracz-search__home:hover,
+body.search-page .gracz-search-page__panel .gracz-search__home:focus-visible{
+  border-color:rgba(255,220,150,.85);
+  color:#fff5d5;
+  box-shadow:0 0 14px rgba(235,184,89,.22),inset 0 1px 0 rgba(255,236,179,.16);
+}
+body.search-page .gracz-search-page__panel .gracz-search__filter.is-active{
+  border-color:rgba(244,198,95,.64);
+  background:linear-gradient(180deg,rgba(42,134,128,.3),rgba(16,82,83,.33));
+  color:#fff1c2;
+  box-shadow:inset 0 1px 0 rgba(255,235,169,.13);
+}
+body.search-page .gracz-search-page__panel .gracz-search__result:hover,
+body.search-page .gracz-search-page__panel .gracz-search__result:focus-visible{
+  border-color:rgba(237,190,94,.49);
+  background:linear-gradient(110deg,rgba(35,117,111,.29),rgba(9,65,72,.48));
+}
+@media(max-width:720px){
+  body.search-page .gracz-search-page__panel{
+    border-left:0;border-right:0;border-radius:0;
+    box-shadow:inset 0 2px 0 rgba(244,198,95,.56);
+  }
+  body.search-page .gracz-search-page__panel::before{
+    inset:5px 7px;
+    border-left:0;border-right:0;
+    border-radius:10px;
+  }
+  body.search-page .gracz-search-page__panel .gracz-search__box{
+    border-width:1.5px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.search-page .gracz-search-page__panel .gracz-search__box{transition:none}
+}

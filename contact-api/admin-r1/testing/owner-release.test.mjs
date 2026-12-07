@@ -25,7 +25,7 @@ test('OWNER premium sent confirmation names one recipient and never claims deliv
   assert.match(js,/selectedRecipientEmails=items\.map\(x=>x\.email\)/);
   assert.match(js,/result\?\.state==="finished"&&Number\.isSafeInteger\(accepted\)&&accepted>0/);
   assert.match(js,/selectedRecipientEmails\.length===1&&accepted===1&&suppressed===0/);
-  assert.match(js,/"Wiadomość została wysłana do "\+selectedRecipientEmails\[0\]/);
+  assert.match(js,/"Wiadomość została wysłana na adres "\+selectedRecipientEmails\[0\]/);
   assert.match(js,/targetedDialog\.close\(\);\s*targetedSuccessDialog\.showModal\(\)/);
   assert.match(js,/targetedSuccessDialog\.close\(\)/);
   assert.match(js,/To nie jest jeszcze potwierdzenie jej doręczenia/);
@@ -35,40 +35,75 @@ test('OWNER premium sent confirmation names one recipient and never claims deliv
   assert.match(css,/#targeted-success-dialog::backdrop/);
 });
 
-test('OWNER date filters and scoped premium messaging preserve explicit send confirmation',async()=>{
+test('OWNER one-click Premium send preserves recipient consent and durable dispatch guards',async()=>{
   const html=await readFile(new URL('../ui/index.html',import.meta.url),'utf8');
   const ui=await readFile(new URL('../ui/owner-dashboard.js',import.meta.url),'utf8');
   const css=await readFile(new URL('../ui/admin.css',import.meta.url),'utf8');
   const router=await readFile(new URL('../owner-router.mjs',import.meta.url),'utf8');
   const sender=await readFile(new URL('../../campaigns/owner-send.mjs',import.meta.url),'utf8');
   for(const id of ['date-from','date-to','last-month','send-found','targeted-dialog',
-    'targeted-subject','targeted-body','targeted-approval','targeted-confirmation'])
-    assert.match(html,new RegExp('id="'+id+'"'));
-  assert.match(html,/Wyślij wyłącznie do wybranych/);
+    'targeted-subject','targeted-body','targeted-send','targeted-compose-close'])
+    assert.ok(html.includes('id="'+id+'"'),'missing '+id);
+  assert.match(html,/<button type="submit" id="targeted-send"><span aria-hidden="true">➤<\/span> Wyślij wiadomość<\/button>/);
+  assert.match(html,/role="toolbar" aria-label="Formatowanie treści wiadomości"/);
+  assert.match(html,/data-targeted-format="bold"/);
+  assert.match(html,/id="targeted-preview-body"/);
+  assert.match(html,/id="targeted-attachment"/);
+  assert.match(html,/id="targeted-attachment-remove"/);
+  assert.match(html,/Skan antywirusowy: niedostępny/);
+  assert.match(ui,/if\(targetedAttachment.files\?\.length\)\{/);
+  assert.match(ui,/nie jest skonfigurowany; wysyłka z załącznikiem jest zablokowana/);
+  assert.match(css,/#targeted-dialog \.targeted-preview-heading/);
+  assert.match(css,/#targeted-dialog \.targeted-editor:focus-within\{/);
+  assert.match(ui,/campaignRenderPreview\(targetedBody.value,\$\("targeted-preview-body"\)\)/);
+  assert.match(sender,/markdown:targeted/);
+  assert.match(css,/#targeted-dialog \.targeted-compose-actions button\{flex:0 0 auto!important;width:auto!important/);
+  assert.doesNotMatch(html,/id="targeted-approval"|id="targeted-confirmation"|id="targeted-final"/);
   assert.match(ui,/send\.textContent="Wyślij wiadomość"/);
   assert.match(ui,/send\.disabled=!targetedReady\|\|item\.state!=="active"/);
   assert.match(ui,/targetedReady=data\.targetedSendEnabled===true/);
-  assert.match(ui,/if\(targetedBusy\|\|!targetedApproved\|\|targetedStarted\|\|!targetedId\)return/);
+  assert.match(ui,/if\(targetedBusy\|\|targetedStarted\|\|!targetedReady\|\|!selectedHandles\.length\)return/);
   assert.match(ui,/targetedStarted=true/);
-  assert.match(ui,/WYSYŁAM DO WYBRANYCH/);
+  assert.match(ui,/targetedDialog\.addEventListener\("cancel",event=>\{/);
+  const submit=ui.slice(ui.indexOf('$("targeted-compose").addEventListener("submit",async event=>{'),
+                        ui.indexOf('$("last-month").addEventListener("click"'));
+  assert.ok(submit.includes('reportValidity()'));
+  assert.ok(submit.includes('campaign-targeted/save'));
+  assert.ok(submit.includes('campaign-drafts/approve'));
+  assert.ok(submit.includes('campaign-targeted/send'));
+  assert.ok(submit.indexOf('campaign-targeted/save')<submit.indexOf('campaign-drafts/approve'));
+  assert.ok(submit.indexOf('campaign-drafts/approve')<submit.indexOf('campaign-targeted/send'));
+  assert.match(ui,/confirmation:"ZATWIERDZAM TREŚĆ"/);
+  assert.match(ui,/confirmation:"WYSYŁAM DO WYBRANYCH"/);
   assert.match(router,/resolveTargetHandles\(data\.handles\)/);
   assert.match(router,/auth\.checkCsrf\(session,req\.headers\['x-owner-csrf'\]\)/);
   assert.match(sender,/if\(!targeted\)throw deny\(\)/);
   assert.match(css,/#targeted-dialog\{box-sizing:border-box;position:fixed;inset:0;margin:auto/);
   assert.match(css,/max-height:calc\(100dvh - 24px\)/);
-  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css,/"body-label preview"\s+"body preview"/);
-  assert.match(css,/\.targeted-preview\{grid-area:preview;[^}]*max-height:280px;box-sizing:border-box;\s*overflow:auto/s);
-  assert.match(css,/width:min\(940px,calc\(100vw - 24px\)\);max-width:940px/);
-  assert.match(css,/height:220px;min-height:190px;max-height:280px;resize:vertical/);
-  assert.match(css,/"actions actions"/);
-  assert.match(css,/\.targeted-compose-actions\{grid-area:actions;\s*display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css,/#targeted-dialog #targeted-body\{height:174px;min-height:150px;max-height:210px/);
-  assert.match(html,/<div class="targeted-compose-actions">\s*<button type="button" id="targeted-approve">Zapisz i zatwierdź treść<\/button>\s*<button type="button" id="targeted-compose-close">Zamknij<\/button>\s*<\/div>/);
-  assert.match(html,/<button type="button" id="targeted-close" hidden>Zamknij<\/button>/);
-  assert.match(ui,/\$\("targeted-compose-close"\)\.addEventListener\("click",\(\)=>targetedDialog\.close\(\)\)/);
-  assert.match(ui,/\$\("targeted-close"\)\.hidden=true/);
-  assert.match(ui,/\$\("targeted-close"\)\.hidden=false/);
+  assert.match(css,/#targeted-dialog \.targeted-compose-actions\{grid-area:actions;/);
+  // The modal itself never scrolls the send/close controls out of sight.
+  assert.match(html,/<form id="targeted-compose">\s*<div class="targeted-compose-fields">/);
+  assert.match(html,/<\/div>\s*<div class="targeted-compose-actions">\s*<p id="targeted-status" role="status" aria-live="polite"><\/p>\s*<button type="submit" id="targeted-send">/);
+  assert.doesNotMatch(html,/<\/form>\s*<p id="targeted-status"/);
+  assert.match(css,/#targeted-dialog #targeted-status:empty\{display:none;\}/);
+  assert.match(css,/#targeted-dialog \.targeted-compose-actions\{[^}]*margin-top:4px;[^}]*padding:7px 0 1px;/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-actions button\{[^}]*height:42px;[^}]*min-height:42px;/s);
+  assert.match(css,/#targeted-dialog \.targeted-attachments\{[^}]*padding:7px 8px;[^}]*gap:5px;/s);
+  assert.match(css,/#targeted-dialog \.targeted-editor #targeted-body\{[^}]*min-height:205px;/s);
+  assert.match(css,/#targeted-dialog\[open\]\{[^}]*height:min\(860px,calc\(100dvh - 24px\)\);[^}]*overflow:hidden;/s);
+  assert.match(css,/#targeted-dialog #targeted-compose\{[^}]*display:flex;[^}]*overflow:hidden;/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-fields\{[^}]*overflow-y:auto;/s);
+  assert.match(css,/#targeted-dialog \.targeted-editor #targeted-body\{[^}]*display:block;[^}]*height:clamp\(205px,25dvh,250px\);[^}]*min-height:205px;/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-fields\{[^}]*grid-template-rows:repeat\(5,max-content\);/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-fields \.targeted-editor\{[^}]*height:max-content;[^}]*min-height:290px;/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-fields \.targeted-preview\{[^}]*height:auto;[^}]*min-height:290px;/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-fields\{[^}]*grid-template-rows:repeat\(6,max-content\);/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-actions\{[^}]*flex:0 0 auto;/s);
+  assert.match(css,/#targeted-dialog \.targeted-compose-actions\{[^}]*flex:0 0 auto;[^}]*border-top:/s);
+  assert.match(css,/#targeted-dialog #targeted-send\{[^}]*background:linear-gradient\(115deg,/s);
+  assert.match(css,/#targeted-dialog #targeted-compose-close\{[^}]*background:linear-gradient\(135deg,/s);
+  assert.match(css,/@media\(max-width:650px\)\{\s*#targeted-dialog\[open\]/);
+  assert.match(css,/"body-label preview"\s+"body preview"\s+"actions actions"/);
   assert.match(css,/@media\(max-height:760px\)/);
   assert.match(css,/@media\(max-width:650px\)/);
 });
@@ -208,6 +243,36 @@ test('OWNER session: password, one-use TOTP, lockout, durable token, idle expira
   assert.ok((await db.query('SELECT count(*)::int AS n FROM newsletter_owner.audit')).rows[0].n>=7);
 });
 
+test('OWNER login uses compact Premium field warnings and one aligned action row',async()=>{
+  const [router,login,css]=await Promise.all([
+    readFile(new URL('../owner-router.mjs',import.meta.url),'utf8'),
+    readFile(new URL('../ui/login.js',import.meta.url),'utf8'),
+    readFile(new URL('../ui/admin.css',import.meta.url),'utf8')
+  ]);
+  assert.match(router,/minlength="3" maxlength="32" required>/);
+  assert.match(router,/id="login-nick-validation"[^>]+role="alert" hidden/);
+  assert.match(router,/id="login-password-validation"[^>]+role="alert" hidden/);
+  assert.match(router,/id="login-password-validation-message"/);
+  assert.match(router,/<div class="owner-login-actions">/);
+  assert.match(router,/<button id="login-button" type="submit">Zaloguj się<\/button>/);
+  assert.match(router,/passwordOnly&&recoveryReady\?'<button id="forgot-open" type="button">Zapomniałem hasła\?<\/button>'/);
+  assert.match(router,/passwordOnly&&recoveryReady\?`<dialog id="forgot-dialog"/);
+  assert.match(login,/nickname\.addEventListener\('invalid',event=>\{\s*event\.preventDefault\(\)/);
+  assert.match(login,/nickNotice\.hidden=false/);
+  assert.match(login,/nickname\.addEventListener\('input'/);
+  assert.match(login,/if\(nickname\.validity\.valid\)hideNotice\(\)/);
+  assert.match(login,/Wydłuż ten tekst do co najmniej 3 znaków/);
+  assert.match(login,/passwordInput\.addEventListener\('invalid',event=>\{\s*event\.preventDefault\(\)/);
+  assert.match(login,/passwordNotice\.hidden=false/);
+  assert.match(login,/Wpisz hasło\./);
+  assert.match(login,/if\(passwordInput\.validity\.valid\)hidePasswordNotice\(\)/);
+  assert.match(css,/width:max-content;max-width:100%/);
+  assert.match(css,/#login-nick-validation\[hidden\],[\s\S]*?#login-password-validation\[hidden\]\{display:none;\}/);
+  assert.match(css,/#login-form \.owner-login-actions\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css,/#login-form #login-button\{/);
+  assert.match(css,/#login-form #forgot-open\{/);
+});
+
 test('phone-free OWNER login requires valid nick, locks out guessing and rotates session',async(t)=>{
   await db.query('UPDATE newsletter_owner.guard SET failures=0,locked_until=NULL WHERE id=1');
   await db.query('DELETE FROM newsletter_owner.sessions');
@@ -265,6 +330,17 @@ test('phone-free OWNER login requires valid nick, locks out guessing and rotates
     assert.doesNotMatch(loginPage.body,/id="code"/);
     assert.doesNotMatch(loginPage.body,/id="forgot-open"/,
       'Recovery is not visible before the dedicated schema and feature flag are enabled');
+    assert.match(loginPage.body,/<h1>Panel Admin <span>gracz\.pl<\/span><\/h1>/);
+    assert.match(loginPage.body,/id="owner-login-center-title">Centrum administracyjne<\/h2>/);
+    assert.match(loginPage.body,/GRACZ\.PL · FULL MAX PREMIUM/);
+    assert.ok(loginPage.body.indexOf('id="owner-login-center-title"')<
+      loginPage.body.indexOf('id="login-form"'),
+      'The Centrum intro renders above the unchanged sign-in form');
+    assert.doesNotMatch(loginPage.body,/class="systemadmin-tile" href=/,
+      'Private system chooser must remain protected until successful login');
+    assert.match(loginPage.body,/class="owner-premium-login-footer"/);
+    assert.match(loginPage.body,/class="owner-login-security-note"/);
+    assert.match(loginPage.body,/id="login-password-validation"/);
     // A ChatGPT-added attribution must not lock the OWNER out of the entry
     // page. Redirect without cookies or credentials; keep private APIs strict.
     const probe=(path,method='GET',headers={})=>new Promise((resolve,reject)=>{
@@ -288,8 +364,52 @@ test('phone-free OWNER login requires valid nick, locks out guessing and rotates
     assert.equal(loginRedirect.headers.location,'/owner/newsletter/login');
     assert.equal(loginRedirect.headers['set-cookie'],undefined);
     assert.equal(loginRedirect.headers['cache-control'],'no-store');
+    const seoRedirect=await probe('/owner/newsletter/seo?utm_source=chatgpt.com');
+    assert.equal(seoRedirect.status,302);
+    assert.equal(seoRedirect.headers.location,'/owner/newsletter/seo');
+    assert.equal(seoRedirect.headers['cache-control'],'no-store');
+    assert.equal(seoRedirect.headers['set-cookie'],undefined);
+    for(const protectedPath of [
+      '/owner/newsletter/performance/report',
+      '/owner/newsletter/performance.js',
+      '/owner/newsletter/performance.css'
+    ]) {
+      const denial=await probe(protectedPath);
+      assert.equal(denial.status,401,'private Performance Guardian endpoint must reject anonymous readers');
+      assert.equal(denial.headers['cache-control'],'no-store');
+    }
+    const performanceUnauthenticated=await probe('/owner/newsletter/performance');
+    assert.equal(performanceUnauthenticated.status,302);
+    assert.equal(performanceUnauthenticated.headers.location,'/owner/newsletter/login');
+    assert.equal((await probe('/owner/newsletter/performance?utm_source=unsafe')).status,403);
+    const seoUnauthenticated=await probe('/owner/newsletter/seo');
+    assert.equal(seoUnauthenticated.status,302);
+    assert.equal(seoUnauthenticated.headers.location,'/owner/newsletter/login');
+    assert.equal((await probe('/owner/newsletter/seo?utm_source=unknown')).status,403);
+    assert.equal((await probe('/owner/newsletter/seo?utm_source=chatgpt.com','POST')).status,403);
+    assert.equal((await probe('/owner/newsletter/seo/status?utm_source=chatgpt.com')).status,403);
     assert.equal((await probe('/owner/newsletter/login?utm_source=unknown')).status,403);
     assert.equal((await probe('/owner/newsletter/login?utm_source=chatgpt.com','POST')).status,403);
+    const hubTracking=await probe('/owner/newsletter/systemadmin?utm_source=chatgpt.com');
+    assert.equal(hubTracking.status,302);
+    assert.equal(hubTracking.headers.location,'/owner/newsletter/systemadmin');
+    assert.equal(hubTracking.headers['set-cookie'],undefined);
+    const anonymousHub=await probe('/owner/newsletter/systemadmin');
+    assert.equal(anonymousHub.status,302);
+    assert.equal(anonymousHub.headers.location,'/owner/newsletter/login/systemadmin');
+    const anonymousHubLogin=await probe('/owner/newsletter/login/systemadmin');
+    assert.equal(anonymousHubLogin.status,200);
+
+    // Both public premium screens are readable without a session, but private
+    // dashboards remain guarded. No separate credentials are introduced.
+    assert.equal((await probe('/owner/newsletter/login/visual')).status,200);
+    assert.equal((await probe('/owner/newsletter/login/visual/paneladmin')).status,200);
+    assert.equal((await probe('/owner/newsletter/login/visual/paneladmin?next=https://evil.example')).status,403);
+    assert.equal((await probe('/owner/newsletter/login/visual/paneladmin','POST')).status,401);
+
+    assert.equal((await probe('/owner/newsletter/systemadmin.css')).status,401);
+    assert.equal((await probe('/owner/newsletter/systemadmin?utm_source=other')).status,403);
+    assert.equal((await probe('/owner/newsletter/systemadmin?utm_source=chatgpt.com','POST')).status,403);
     const anonymous=await probe('/owner/newsletter/');
     assert.equal(anonymous.status,302);
     assert.equal(anonymous.headers.location,'/owner/newsletter/login');
@@ -421,6 +541,80 @@ test('M5 account settings: password and nickname rotation survive auth recreatio
     assert.equal(changed.body.relogin,true);
     assert.match(changed.cookie,/Max-Age=0/);
     assert.equal((await send('/owner/newsletter/settings',{cookie,csrf})).status,401);
+    // Browser form is a top-level HTTPS navigation from gracz.pl to
+    // onrender.com; never a credentialed cross-site XHR or iframe.
+    const formPost=({origin='https://gracz.pl',body,contentType='application/x-www-form-urlencoded'}={})=>
+      new Promise((resolve,reject)=>{
+        const formBody=body??new URLSearchParams({
+          username:'changedowner',password:updatedPassword
+        }).toString();
+        const request=httpRequest({
+          hostname:'127.0.0.1',port:server.address().port,
+          path:'/owner/newsletter/login/public-form',method:'POST',
+          headers:{
+            host:'gracz-contact-api.onrender.com',
+            'x-forwarded-proto':'https',
+            origin,'sec-fetch-site':'cross-site',
+            'sec-fetch-mode':'navigate','sec-fetch-dest':'document',
+            'content-type':contentType
+          }
+        },response=>{
+          let html='';
+          response.on('data',chunk=>html+=chunk);
+          response.on('end',()=>resolve({status:response.statusCode,html,
+            cookie:response.headers['set-cookie']?.[0]||'',
+            headers:response.headers}));
+          response.on('error',reject);
+        });
+        request.on('error',reject);
+        request.end(formBody);
+      });
+    assert.equal((await formPost({origin:'https://untrusted.example'})).status,403,
+      'untrusted form origins are rejected');
+    assert.equal((await formPost({contentType:'application/json'})).status,400,
+      'the public form never accepts JSON');
+    assert.equal((await formPost({body:'username=x&username=y&password=anything'})).status,400,
+      'duplicate form fields are rejected without password verification');
+    const premium=await formPost();
+    assert.equal(premium.status,200);
+    assert.match(premium.cookie,/^__Host-gracz_owner=/);
+    assert.match(premium.cookie,/Secure; HttpOnly; SameSite=Strict/);
+    // Successful cross-site login must render the final panel immediately.
+    // A forced refresh/redirect can lose a Strict cookie before first navigation.
+    assert.match(premium.html,/SEO Control Center/);
+    assert.match(premium.html,/Panel administracyjny Newslettera/);
+    assert.match(premium.html,/href="\/owner\/newsletter\/seo"/);
+    assert.match(premium.html,/href="\/owner\/newsletter\/"/);
+    assert.doesNotMatch(premium.html,/http-equiv="refresh"/);
+    assert.match(premium.headers['content-security-policy'],/form-action 'none'/);
+    assert.equal(premium.headers['cache-control'],'no-store');
+    const authenticated=await new Promise((resolve,reject)=>{
+      const request=httpRequest({
+        hostname:'127.0.0.1',port:server.address().port,
+        path:'/owner/newsletter/systemadmin',
+        headers:{host:'gracz-contact-api.onrender.com',
+          'x-forwarded-proto':'https',
+          cookie:premium.cookie.split(';')[0]}
+      },res=>{
+        let html='';
+        res.on('data',chunk=>html+=chunk);
+        res.on('end',()=>resolve({status:res.statusCode,html}));
+        res.on('error',reject);
+      });
+      request.on('error',reject);request.end();
+    });
+    assert.equal(authenticated.status,200);
+    assert.match(authenticated.html,/SEO Control Center/);
+    assert.match(authenticated.html,/Panel administracyjny Newslettera/);
+    // Failed credentials must NEVER open a second OWNER login screen at Render.
+    // Fixed redirect keeps the only credential form on gracz.pl/systemadmin.
+    const failed=await formPost({body:new URLSearchParams({
+      username:'changedowner',password:'wrong-owner-password-test'
+    }).toString()});
+    assert.equal(failed.status,303);
+    assert.equal(failed.headers.location,'https://gracz.pl/systemadmin/#login-failed');
+    assert.equal(failed.cookie,'');
+    assert.doesNotMatch(failed.html,/Logowanie właściciela|password|changedowner/);
   } finally {await new Promise(resolve=>server.close(resolve));}
   // Disposable test database only; restore environment bootstrap for other tests.
   await db.query('DELETE FROM newsletter_owner.credentials');
@@ -428,6 +622,33 @@ test('M5 account settings: password and nickname rotation survive auth recreatio
 });
 
 
+
+test('OWNER recovery uses one click and stored encrypted recovery mailbox',async()=>{
+  const [router,script,css,auth]=await Promise.all([
+    readFile(new URL('../owner-router.mjs',import.meta.url),'utf8'),
+    readFile(new URL('../ui/login.js',import.meta.url),'utf8'),
+    readFile(new URL('../ui/admin.css',import.meta.url),'utf8'),
+    readFile(new URL('../owner-auth.mjs',import.meta.url),'utf8')
+  ]);
+  assert.ok(router.includes('id="forgot-dialog" class="owner-recovery-premium"'));
+  assert.ok(router.includes('id="forgot-request-form"'));
+  assert.ok(router.includes('id="forgot-mailbox-note"'));
+  assert.ok(router.includes('Wyślij kod odzyskiwania'));
+  assert.ok(router.includes('id="forgot-complete-form"'));
+  assert.ok(router.includes('id="forgot-code"'));
+  assert.ok(!router.includes('id="forgot-email"'));
+  assert.ok(router.includes('await auth.requestPasswordRecovery()'));
+  assert.ok(script.includes('body:JSON.stringify({})'));
+  assert.ok(!script.includes("getElementById('forgot-email')"));
+  assert.ok(script.includes("requestStatus.setAttribute('data-state','processed')"));
+  assert.ok(script.includes('Ten komunikat nie potwierdza doręczenia'));
+  assert.ok(auth.includes('recoveryCrypto.decrypt(row.email_ciphertext'));
+  assert.ok(auth.includes('row.email_tag!==tagEmail(mailbox)'));
+  assert.ok(auth.includes('reset_daily_count>=5'));
+  assert.ok(auth.includes('async function completePasswordRecovery({code,newPassword}={})'));
+  assert.ok(css.includes('#forgot-dialog .forgot-mailbox-note{'));
+  assert.ok(css.includes('#forgot-dialog.owner-recovery-premium{'));
+});
 
 test('M6 recovery mailer sends transactional code only to the verified mailbox',async()=>{
   const captured=[];
@@ -440,7 +661,7 @@ test('M6 recovery mailer sends transactional code only to the verified mailbox',
     }
   });
   assert.ok(mailer);
-  const email='mailbox-recovery@example.test',code='X'.repeat(24);
+  const email='mailbox-recovery@example.test',code='AbCdEfGhIj';
   await mailer.send({email,code,purpose:'reset'});
   assert.equal(captured.length,1);
   assert.equal(captured[0].url,'https://api.resend.com/emails');
@@ -448,6 +669,8 @@ test('M6 recovery mailer sends transactional code only to the verified mailbox',
   assert.deepEqual(body.to,[email]);
   assert.match(body.text,/Hasło tymczasowe/);
   assert.ok(body.text.includes(code));
+  await mailer.send({email,code:'X'.repeat(24),purpose:'verify'});
+  assert.equal(captured.length,2,'24-character mailbox verification remains supported');
   assert.equal(Object.hasOwn(body,'reply_to'),false);
   assert.equal(createOwnerRecoveryMailer({apiKey:'',emailFrom:'kontakt@gracz.pl'}),null);
   await assert.rejects(mailer.send({email,code:'invalid',purpose:'reset'}));
@@ -479,9 +702,11 @@ test('M6 recovery: verified mailbox, private temporary code, one-use reset, repl
   assert.equal(await auth.beginRecoveryEmail(initial.token,{email:mailbox,password}),true);
   assert.equal(sent.length,1);
   assert.equal(sent[0].purpose,'verify');
-  assert.equal(sent[0].code.length,24);
+  assert.equal(sent[0].code.length,24,'mailbox ownership proof unchanged');
   assert.equal((await auth.settings(initial.token)).recoveryEmailMasked,null,
     'Email is inactive until mailbox proof succeeds');
+  assert.equal(await auth.requestPasswordRecovery(),true);
+  assert.equal(sent.length,1,'No reset mail is sent before mailbox confirmation');
   assert.equal(await auth.confirmRecoveryEmail(initial.token,'A'.repeat(24)),false);
   assert.equal(await auth.confirmRecoveryEmail(initial.token,sent[0].code),true);
   assert.equal(await auth.confirmRecoveryEmail(initial.token,sent[0].code),false,
@@ -491,26 +716,38 @@ test('M6 recovery: verified mailbox, private temporary code, one-use reset, repl
   assert.ok(row.rows[0].email_ciphertext.startsWith('c1.'));
   assert.ok(!JSON.stringify(row.rows[0]).includes(mailbox),
     'Recovery address encrypted at rest');
-  assert.equal(await auth.requestPasswordRecovery('unknown-owner@example.test'),true);
-  assert.equal(sent.length,1,'Unknown email must not trigger outbound email');
-  assert.equal(await auth.requestPasswordRecovery(mailbox),true);
-  assert.equal(sent.length,2);
+  assert.equal(await auth.requestPasswordRecovery(),true);
+  assert.equal(sent.length,2,'Stored verified mailbox receives reset without user input');
   assert.equal(sent[1].purpose,'reset');
   assert.equal(sent[1].email,mailbox);
-  assert.equal(await auth.requestPasswordRecovery(mailbox),true);
+  assert.match(sent[1].code,/^[A-Za-z]{10}$/,'10 cryptographically random letters for recovery');
+  assert.equal(await auth.requestPasswordRecovery(),true);
   assert.equal(sent.length,2,'Durable recovery request throttled');
+  // A previously locked account must not remain locked AFTER the owner
+  // proves mailbox possession and completes password recovery.
+  await db.query("UPDATE newsletter_owner.guard SET failures=4,locked_until=clock_timestamp() + interval '15 minutes' WHERE id=1");
+  assert.equal(await auth.login({username:'graczowner',password}),null,
+    'An existing lockout still blocks login before recovery');
   assert.equal(await auth.completePasswordRecovery({
-    email:mailbox,code:'B'.repeat(24),newPassword:'NineChar9'
+    code:'B'.repeat(24),newPassword:'NineChar9'
   }),false);
+  let lock=await db.query('SELECT failures,locked_until FROM newsletter_owner.guard WHERE id=1');
+  assert.equal(Number(lock.rows[0].failures),4,
+    'An invalid recovery code must not clear failed-login counters');
+  assert.ok(new Date(lock.rows[0].locked_until).getTime()>Date.now(),
+    'An invalid recovery code must not clear a lockout');
   assert.equal(await auth.completePasswordRecovery({
-    email:mailbox,code:sent[1].code,newPassword:'Eight888'
+    code:sent[1].code,newPassword:'Eight888'
   }),false,'Eight-character passwords are rejected');
   assert.equal(await auth.completePasswordRecovery({
-    email:mailbox,code:sent[1].code,newPassword:'NineChar9'
+    code:sent[1].code,newPassword:'NineChar9'
   }),true);
+  lock=await db.query('SELECT failures,locked_until FROM newsletter_owner.guard WHERE id=1');
+  assert.equal(Number(lock.rows[0].failures),0,'Verified recovery clears prior failures');
+  assert.equal(lock.rows[0].locked_until,null,'Verified recovery clears prior lockout');
   assert.equal(await auth.session(initial.token),null,'Password recovery invalidates prior sessions');
   assert.equal(await auth.completePasswordRecovery({
-    email:mailbox,code:sent[1].code,newPassword:'Another99'
+    code:sent[1].code,newPassword:'Another99'
   }),false,'Temporary password cannot be reused');
   const afterRestart=createOwnerAuth(config);
   const restored=await afterRestart.login({username:'graczowner',password:'NineChar9'});
@@ -590,6 +827,20 @@ test('protected HTTP exposes no subscriber data before OWNER login and CSRF',asy
   assert.match(cookie,/__Host-gracz_owner=/);
   assert.match(cookie,/Secure; HttpOnly; SameSite=Strict/);
   assert.equal(typeof login.csrf,'string');
+  result=await call('/owner/newsletter/systemadmin',{cookie});
+  assert.equal(result.status,200);
+  assert.match(await result.text(),/SEO Control Center/);
+  assert.match(await result.text(),/Panel administracyjny Newslettera/);
+  assert.equal(result.headers.get('x-robots-tag'),'noindex, nofollow');
+  result=await call('/owner/newsletter/seo',{cookie});
+  assert.equal(result.status,200);
+  assert.match(await result.text(),/Przełączanie paneli administracyjnych/);
+  result=await call('/owner/newsletter/',{cookie});
+  assert.equal(result.status,200);
+  assert.match(await result.text(),/Przełączanie paneli administracyjnych/);
+  result=await call('/owner/newsletter/systemadmin.css',{cookie});
+  assert.equal(result.status,200);
+  assert.match(result.headers.get('content-type'),/text\/css/);
   result=await call('/owner/newsletter/list',{method:'POST',cookie,data:{}});
   assert.equal(result.status,403);
   result=await call('/owner/newsletter/summary',{method:'POST',cookie,data:{}});
@@ -794,8 +1045,53 @@ test('protected HTTP exposes no subscriber data before OWNER login and CSRF',asy
   assert.match(dashboardJs,/\$\("recent-show"\)\.addEventListener\("click",openRecentSubscribers\)/);
   assert.match(dashboardJs,/\$\("recent-check"\)\.addEventListener\("click",openRecentSubscribers\)/);
 
+  // The existing secured topbar is present on every OWNER system page.
+  for(const page of ['/owner/newsletter/systemadmin','/owner/newsletter/seo',
+    '/owner/newsletter/performance','/owner/newsletter/']){
+    const response=await call(page,{cookie});
+    assert.equal(response.status,200);
+    const markup=await response.text();
+    assert.equal((markup.match(/id="systemadmin-logout"/g)||[]).length,1,
+      'Each OWNER page has exactly one shared logout button');
+    assert.equal((markup.match(/class="owner-premium-identity"/g)||[]).length,1,
+      'Each OWNER page has exactly one shared Premium heading');
+    assert.equal((markup.match(/class="owner-premium-footer"/g)||[]).length,1,
+      'Each OWNER page has exactly one common footer');
+    if(page==='/owner/newsletter/systemadmin'){
+      assert.match(markup,/<body class="owner-admin-layout owner-admin-hub-layout">/);
+      assert.equal((markup.match(/class="systemadmin-tile" href=/g)||[]).length,3);
+      assert.match(markup,/Przejdź do panelu SEO/);
+       assert.match(markup,/Przejdź do Performance/);
+      assert.match(markup,/Przejdź do Newslettera/);
+      assert.match(markup,/class="systemadmin-secure-note"/);
+    }else{
+      assert.match(markup,/<body class="owner-admin-layout">/);
+      assert.doesNotMatch(markup,/owner-admin-hub-layout/,
+        'Compact hub rules must not affect other OWNER modules');
+    }
+    assert.match(markup,/class="owner-premium-heading">Panel Admin gracz\.<span>pl<\/span>/);
+    assert.match(markup,/id="systemadmin-logout" class="systemadmin-logout">Wyloguj<\/button>/);
+    assert.match(markup,/src="\/owner\/newsletter\/systemadmin-logout\.js" defer/);
+    assert.match(markup,/href="\/owner\/newsletter\/seo"/);
+    assert.match(markup,/href="\/owner\/newsletter\/performance"/);
+    assert.match(markup,/href="\/owner\/newsletter\/"/);
+  }
+  for(const path of ['/owner/newsletter/performance.js','/owner/newsletter/performance.css']){
+    const asset=await call(path,{cookie});
+    assert.equal(asset.status,200,'authenticated OWNER reads its private Performance assets');
+  }
+  result=await call('/owner/newsletter/performance/report',{cookie});
+  assert.equal(result.status,200,'authenticated OWNER can read the Performance endpoint');
+  assert.equal((await result.json()).source,'github_actions_private');
+  result=await call('/owner/newsletter/systemadmin-logout.js',{cookie});
+  assert.equal(result.status,200,'Shared logout handler is served to authenticated OWNER');
+  assert.match(await result.text(),/X-Owner-CSRF/);
+  result=await call('/owner/newsletter/logout',{method:'POST',cookie});
+  assert.equal(result.status,403,'Logout without CSRF must be rejected');
   result=await call('/owner/newsletter/logout',{method:'POST',cookie,csrf:login.csrf});
   assert.equal(result.status,200);
+  result=await call('/owner/newsletter/systemadmin-logout.js',{cookie});
+  assert.equal(result.status,401,'Logged-out session cannot fetch logout handler');
   result=await call('/owner/newsletter/list',{method:'POST',cookie,csrf:login.csrf,data:{}});
   assert.equal(result.status,401);
   result=await call('/owner/newsletter/summary',{method:'POST',cookie,csrf:login.csrf,data:{}});

@@ -26,7 +26,9 @@
           <a class="nav-sub" href="#subscriber-overview">Podsumowanie listy</a>
           <a class="nav-sub" href="#filters">Filtry i wyszukiwarka</a>
           <a href="#campaign-drafts">◇ Kampanie newslettera</a>
+          <a href="#owner-limits">◇ Blokady i limity</a>
           <a href="#quality">◇ Jakość danych</a>
+          <a href="/owner/newsletter/seo">◇ SEO Control Center</a>
           <a id="account-settings-link" href="#account-settings" hidden>◇ Ustawienia konta</a>
           <div id="owner-account-nav" class="nav-subgroup" hidden>
             <a class="nav-sub" href="#owner-change-password">Zmiana hasła</a>
@@ -317,7 +319,7 @@
               </div>
             </div>
             <p class="campaign-audience muted">Podgląd formatuje wersję roboczą; w bazie zapisujemy tekst ze znacznikami. Wysyłka wiadomości HTML wymaga oddzielnego wdrożenia i jest obecnie wyłączona.</p>
-            <p class="campaign-audience muted">Docelowi odbiorcy: wyłącznie aktywne subskrypcje z potwierdzoną zgodą. W tym etapie nie wykonuje się wysyłki.</p>
+            <p class="campaign-audience muted">Odbiorcy: tylko aktywne subskrypcje z potwierdzoną zgodą. Wysyłanie jednym kliknięciem działa wyłącznie przy aktywnej usłudze wysyłki; wymagane blokady bezpieczeństwa pozostają włączone.</p>
             <p id="campaign-consent-evidence" class="muted" role="status" aria-live="polite">Dowody zgody: jeszcze nie sprawdzono. To informacja orientacyjna, a nie zgoda na wysłanie kampanii.</p>
             <p id="campaign-withdrawal-readiness" class="muted" role="status" aria-live="polite">Obsługa wypisania: jeszcze nie sprawdzono. Wysyłka kampanii jest wyłączona.</p>
             <p id="campaign-egress-readiness" class="muted" role="status" aria-live="polite">Globalna blokada marketingowa: niezweryfikowana. Wysyłka kampanii jest wyłączona.</p>
@@ -328,6 +330,7 @@
               <button type="button" id="campaign-refresh-drafts" disabled>Odśwież zapisane</button>
               <button type="button" id="campaign-send-test" disabled>Wyślij test do administratora</button>
               <button type="button" id="campaign-approve-content" disabled>Zatwierdź treść (bez wysyłki)</button>
+              <button type="button" id="campaign-send-now" disabled>Wyślij do subskrybentów</button>
             </div>
           </form>
           <p id="campaign-preview-status" role="status" aria-live="polite"></p>
@@ -352,6 +355,57 @@
               <h3>Zatwierdzone treści — oczekują na osobną decyzję o wysyłce</h3>
               <ul id="campaign-approved-list" aria-label="Zatwierdzone kampanie, bez wysyłania"></ul>
             </div>
+          </div>
+        </section>
+        
+        <section class="panel owner-limit-panel" id="owner-limits" aria-labelledby="limit-title">
+          <p class="eyebrow">BEZPIECZEŃSTWO / FULL MAX PREMIUM</p>
+          <h2 id="limit-title">Blokady i limity newslettera</h2>
+          <p class="muted">Zarządzanie ograniczeniem żądań sprawdzenia statusu dla pojedynczego adresu.</p>
+          <form id="limit-form">
+            <label for="limit-email">Adres e-mail</label>
+            <div class="limit-form-row">
+              <input id="limit-email" type="email" maxlength="254" placeholder="adres@example.com" required autocomplete="off" />
+              <button id="limit-inspect" type="submit">Sprawdź blokadę</button>
+            </div>
+          </form>
+          <div id="limit-result" class="limit-result" hidden>
+            <strong id="limit-state">—</strong>
+            <p id="limit-count">—</p>
+            <p id="limit-expiry">—</p>
+            <button id="limit-clear" type="button" disabled>Odblokuj adres</button>
+          </div>
+          <p id="limit-message" class="muted" role="status" aria-live="polite"></p>
+          <p class="muted">Limit: 4 żądania/60 minut. Odblokowanie nie zmienia limitów IP, wspólnego budżetu wysyłek, blokad Resend ani zgód.</p>
+          <div class="limit-history" aria-labelledby="limit-active-title">
+            <div class="section-title">
+              <h3 id="limit-active-title">Aktualnie zablokowane adresy</h3>
+              <button type="button" id="limit-active-refresh">Odśwież listę</button>
+            </div>
+            <p class="muted" id="limit-active-info" role="status" aria-live="polite">Lista blokad tej instancji API.</p>
+            <div class="limit-table-wrap">
+              <table class="limit-active-table" aria-label="Aktywne blokady sprawdzania statusu newslettera">
+                <thead><tr>
+                  <th scope="col">Adres e-mail</th>
+                  <th scope="col">Początek okna</th>
+                  <th scope="col">Zablokowano</th>
+                  <th scope="col">Odblokowanie automatyczne</th>
+                  <th scope="col">Liczba prób</th>
+                  <th scope="col">Przyczyna</th>
+                  <th scope="col">Działanie</th>
+                </tr></thead>
+                <tbody id="limit-active-rows"></tbody>
+              </table>
+            </div>
+            <p class="muted">Lista dotyczy limitu sprawdzania statusu dla adresów e-mail. Nie obejmuje blokad IP ani Resend. Wpisy są dostępne tylko do ponownego uruchomienia API i po upływie limitu znikają.</p>
+          </div>
+          <div class="limit-history">
+            <div class="section-title">
+              <h3>Historia odblokowań</h3>
+              <button type="button" id="limit-history-refresh">Odśwież historię</button>
+            </div>
+            <p class="muted" id="limit-history-info">Historia od uruchomienia tej instancji API.</p>
+            <ul id="limit-history-list"></ul>
           </div>
         </section>
         <section class="panel" id="quality">
@@ -452,29 +506,57 @@
         <p id="targeted-recipients" role="status"></p>
         <p class="muted">System przed wysyłką ponownie sprawdzi DOI, wypisania i blokady doręczeń. Wysłana wiadomość zawiera link wypisania.</p>
         <form id="targeted-compose">
+          <div class="targeted-compose-fields">
           <label for="targeted-subject">Temat wiadomości</label>
           <input id="targeted-subject" type="text" minlength="3" maxlength="160" required autocomplete="off" />
           <label for="targeted-body">Treść wiadomości</label>
-          <textarea id="targeted-body" rows="8" minlength="10" maxlength="20000" required></textarea>
-          <div class="targeted-preview" aria-live="polite">
-            <strong id="targeted-preview-subject">Podgląd tematu</strong>
-            <p id="targeted-preview-body">Podgląd wiadomości</p>
+          <div class="targeted-editor">
+            <div class="targeted-toolbar" role="toolbar" aria-label="Formatowanie treści wiadomości">
+              <button type="button" data-targeted-format="bold" aria-label="Pogrubienie" title="Pogrubienie (Ctrl+B)"><strong>B</strong></button>
+              <button type="button" data-targeted-format="italic" aria-label="Kursywa" title="Kursywa (Ctrl+I)"><em>I</em></button>
+              <button type="button" data-targeted-format="underline" aria-label="Podkreślenie" title="Podkreślenie"><u>U</u></button>
+              <span class="targeted-toolbar-divider" aria-hidden="true"></span>
+              <button type="button" data-targeted-format="bullet" aria-label="Lista punktowana" title="Lista punktowana">☷</button>
+              <button type="button" data-targeted-format="number" aria-label="Lista numerowana" title="Lista numerowana">1.</button>
+              <button type="button" data-targeted-format="link" aria-label="Wstaw link HTTPS" title="Wstaw link HTTPS">↗</button>
+            </div>
+            <textarea id="targeted-body" rows="8" minlength="10" maxlength="20000" spellcheck="true" aria-describedby="targeted-editor-help" required></textarea>
+            <div class="targeted-editor-footer">
+              <span id="targeted-editor-help">Zaznacz tekst i wybierz formatowanie. Podgląd aktualizuje się na bieżąco.</span>
+              <span id="targeted-body-count" aria-live="off">0 / 20 000 znaków</span>
+            </div>
           </div>
-          <label for="targeted-approval">Aby zatwierdzić treść, wpisz: ZATWIERDZAM TREŚĆ</label>
-          <input id="targeted-approval" type="text" autocomplete="off" />
+          <div class="targeted-attachments">
+            <div class="targeted-attachment-picker">
+              <label for="targeted-attachment" class="targeted-attachment-button">♢ Dodaj załącznik</label>
+              <input id="targeted-attachment" name="attachment" type="file" accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg,.zip" aria-describedby="targeted-attachment-status" />
+              <span class="targeted-attachment-limit">Maks. 10 MB · PDF, DOCX, XLSX, PNG, JPG, ZIP</span>
+            </div>
+            <p id="targeted-attachment-status" role="status" aria-live="polite">Załączniki wymagają aktywnego skanera antywirusowego. Obecnie wysyłanie plików jest wyłączone.</p>
+            <button type="button" id="targeted-attachment-remove" hidden>Usuń załącznik</button>
+            <div class="targeted-attachment-safety" aria-label="Stan ochrony załączników">
+              <span id="targeted-converter-state">⚙ Konwersja: oczekuje na konfigurację · interfejs przygotowany</span>
+              <span id="targeted-antivirus-state">◇ Skan antywirusowy: niedostępny · interfejs ClamAV przygotowany</span>
+              <span id="targeted-threat-state">◇ Kontrola zagrożeń: niedostępna · wysyłka wyłączona</span>
+            </div>
+          </div>
+          <div class="targeted-preview" aria-live="polite">
+            <div class="targeted-preview-heading">
+              <span class="targeted-preview-label">PODGLĄD WIADOMOŚCI</span>
+              <strong id="targeted-preview-subject">Podgląd tematu</strong>
+              <span class="targeted-preview-hint">Wpisz treść i wybierz „Pokaż podgląd”.</span>
+            </div>
+            <div class="targeted-preview-content">
+              <div id="targeted-preview-body">Podgląd wiadomości będzie widoczny tutaj.</div>
+            </div>
+          </div>
+          </div>
           <div class="targeted-compose-actions">
-            <button type="button" id="targeted-approve">Zapisz i zatwierdź treść</button>
+            <p id="targeted-status" role="status" aria-live="polite"></p>
+            <button type="submit" id="targeted-send"><span aria-hidden="true">➤</span> Wyślij wiadomość</button>
             <button type="button" id="targeted-compose-close">Zamknij</button>
           </div>
         </form>
-        <div id="targeted-final" hidden>
-          <p>Treść i lista odbiorców są zatwierdzone. Aby rozpocząć wysyłkę, wpisz: <strong>WYSYŁAM DO WYBRANYCH</strong></p>
-          <label for="targeted-confirmation">Ostateczne potwierdzenie wysyłki</label>
-          <input id="targeted-confirmation" type="text" autocomplete="off" />
-          <button type="button" id="targeted-send">Wyślij wyłącznie do wybranych</button>
-        </div>
-        <p id="targeted-status" role="status" aria-live="polite"></p>
-        <button type="button" id="targeted-close" hidden>Zamknij</button>
       </section>
     </dialog>
     <dialog id="targeted-success-dialog" aria-labelledby="targeted-success-title" aria-describedby="targeted-success-description">

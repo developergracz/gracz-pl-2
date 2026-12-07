@@ -1,0 +1,122 @@
+/* gracz.pl — approved search access overlay, login-form visual language.
+   Actual search page remains in the DOM as the dimmed background. */
+body.search-access-pending{overflow:hidden!important}
+.search-access-layer{
+ position:fixed;inset:0;z-index:2147481000;
+ display:grid;grid-template-columns:minmax(0,1fr);place-items:center;
+ box-sizing:border-box;
+ padding:clamp(12px,3vh,30px) 16px;
+ overflow-y:auto;
+ background:rgba(0,17,20,.56);
+ -webkit-backdrop-filter:blur(2px);
+ backdrop-filter:blur(2px);
+}
+.search-access-panel{
+ position:relative;
+ box-sizing:border-box;min-width:0;max-width:100%;justify-self:center;
+ width:min(736px,100%);
+ max-height:calc(100dvh - 24px);
+ overflow-y:auto;
+ padding:clamp(25px,4vw,34px) clamp(19px,4vw,36px) clamp(24px,3.8vw,34px);
+ border:2px solid #e7b857;
+ border-radius:24px;
+ color:#fff7e7;
+ background:radial-gradient(ellipse at 46% 16%,#064641 0%,#043a39 42%,#01282c 100%);
+ box-shadow:0 20px 65px rgba(0,0,0,.50);
+ font-family:OpenSans,"Open Sans",Arial,sans-serif;
+ text-align:center;
+}
+.search-access-close{
+ position:absolute;right:18px;top:13px;
+ display:grid;place-items:center;width:43px;height:43px;
+ color:#f0be5c;text-decoration:none;
+ border-radius:10px;font-size:35px;font-weight:500;line-height:1;
+}
+.search-access-close:hover,.search-access-close:focus-visible{
+ background:rgba(255,225,160,.10);outline:2px solid #f1c66c;outline-offset:1px;
+}
+.search-access-crown{display:block;width:66px;height:53px;object-fit:contain;margin:0 auto 22px}
+.search-access-main{
+ display:block;
+ text-align:center;
+}
+.search-access-heading{
+ margin:0 auto;max-width:610px;
+ color:#fff7e7;
+ font:700 clamp(23px,2.5vw,30px)/1.24 Georgia,"Times New Roman",serif;
+ text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.search-access-heading .brand{font-family:Montserrat,Arial,sans-serif;font-weight:800;white-space:nowrap;color:#fff}
+.search-access-heading .brand span,.search-access-join .brand span{color:#ed2240}
+.search-access-rule{
+ display:flex;align-items:center;gap:16px;
+ max-width:580px;margin:25px auto 22px;
+ color:#f2c766;font-size:26px;line-height:1;
+}
+.search-access-rule:before,.search-access-rule:after{
+ content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#d9ad5a);
+}
+.search-access-rule:after{transform:rotate(180deg)}
+.search-access-join{
+ margin:0 0 26px;
+ font-size:clamp(15px,1.7vw,20px);line-height:1.45;
+ color:#fff9ea;
+}
+.search-access-join strong{color:#f3c15d}
+.search-access-join .brand{font-family:Montserrat,Arial,sans-serif;font-weight:800;white-space:nowrap}
+.search-access-actions{display:grid;grid-template-columns:repeat(2,minmax(0,190px));justify-content:center;gap:14px;margin:0 auto;max-width:394px}
+.search-access-action{
+ display:flex;align-items:center;justify-content:center;
+ min-height:46px;padding:7px 12px;border-radius:11px;
+ text-align:center;text-decoration:none;font:800 15px/1.2 Montserrat,Arial,sans-serif;
+ transition:background-color .15s ease,border-color .15s ease;
+}
+.search-access-action:focus-visible{outline:3px solid #fff7e7;outline-offset:3px}
+.search-access-primary{
+ border:1px solid #ffe4a0;background:linear-gradient(180deg,#ffe08b,#f2b83f);
+ color:#09272a;
+}
+.search-access-primary:hover{background:#ffe49a}
+.search-access-secondary{border:2px solid #e9bb63;background:#013235;color:#fff9ea}
+.search-access-secondary:hover{background:#0b4746}
+.search-access-note{font-size:12px;color:#cfdfd9;line-height:1.4;margin:0 0 15px}
+@media(max-width:620px){
+ .search-access-panel{border-radius:19px;padding:28px 19px 24px}
+ .search-access-crown{width:55px;height:43px;margin-bottom:16px}
+ .search-access-heading{font-size:clamp(20px,5vw,26px)}
+ .search-access-rule{margin:17px auto}
+ .search-access-actions{grid-template-columns:minmax(0,260px);max-width:260px;gap:10px}
+ .search-access-action{min-height:48px;font-size:16px}
+ .search-access-join{font-size:16px;margin-bottom:20px}
+ .search-access-close{top:8px;right:9px}
+}
+@media(max-height:650px) and (min-width:621px){
+ .search-access-panel{padding-top:16px;padding-bottom:17px}
+ .search-access-crown{height:35px;margin-bottom:9px}
+ .search-access-rule{margin:13px auto}
+ .search-access-join{margin-bottom:13px}
+ .search-access-action{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){.search-access-action{transition:none}}
+
+/* Noninteractive first-paint search: visible immediately even before deferred JS.
+   The actual search.js replaces this preview in one DOM operation. */
+.search-first-paint{min-height:560px;pointer-events:none;user-select:none}
+.search-first-paint .gracz-search__head{min-height:74px}
+.search-first-paint-link{display:inline-block;border:1px solid rgba(105,208,201,.18);border-radius:9px;padding:9px 13px;color:#b4c6c0;font:700 11px OpenSans,Arial,sans-serif}
+.search-first-paint-query{display:flex;align-items:center;gap:17px;min-height:68px;margin:0 28px;border:2px solid rgba(80,186,177,.40);border-radius:18px;background:#102925;color:#90aaa3;font:700 clamp(16px,2.4vw,25px) OpenSans,Arial,sans-serif;padding:0 20px}
+.search-first-paint-query span:first-child{color:#e3ba66;font-size:34px;font-weight:400}
+.search-first-paint .gracz-search__quick>span:not(:first-child){padding:6px 10px;border-radius:8px;border:1px solid rgba(120,193,185,.14);background:rgba(120,193,185,.05)}
+.search-first-paint-filters{display:flex;gap:8px;flex-wrap:wrap;margin:32px 28px 26px}
+.search-first-paint-filters span{border:1px solid rgba(118,209,199,.18);border-radius:999px;padding:8px 13px;color:#a9bbb5;font:700 12px OpenSans,Arial,sans-serif}
+.search-first-paint-filters span:first-child{color:#e9d49e;background:rgba(96,160,141,.15)}
+.search-first-paint-meta{margin:0 28px 12px;color:#8daaa2;font:700 12px OpenSans,Arial,sans-serif}
+.search-first-paint-results{display:grid;gap:10px;margin:0 28px 24px}
+.search-first-paint-results span{border:1px solid rgba(112,206,200,.15);border-radius:12px;background:rgba(26,90,84,.12);padding:18px 22px;color:#d4e1da;font:700 15px Montserrat,Arial,sans-serif}
+@media(max-width:620px){
+ .search-first-paint{min-height:420px}
+ .search-first-paint-query{margin:0 14px;min-height:56px;padding:0 13px}
+ .search-first-paint-filters{margin:19px 14px;gap:6px}
+ .search-first-paint-meta{margin:0 14px 12px}
+ .search-first-paint-results{margin:0 14px 20px}
+}

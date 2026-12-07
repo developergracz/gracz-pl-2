@@ -1,0 +1,2387 @@
+/* Owner reference: lower homepage (blog / Gracz Next / newsletter / phone).
+   Presentation only; keep existing routes, consent, auth and SEO unchanged. */
+@media (min-width:1181px) {
+  body.homepage-premium-max .r4-homepage .r4-updates {
+    min-height:270px!important;
+    padding-top:19px!important;
+    padding-bottom:18px!important;
+    overflow:visible!important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-updates-main {
+    width:calc(100% - 275px)!important;
+  }
+  body.homepage-premium-max .r4-updates .r4-section-title {
+    margin-bottom:12px!important;
+  }
+  body.homepage-premium-max .r4-updates .r4-section-title h2 {
+    font-size:clamp(29px,2.45vw,38px)!important;
+  }
+  body.homepage-premium-max .r4-updates .r4-section-title p {
+    font-size:clamp(13px,.98vw,16px)!important;
+  }
+  body.homepage-premium-max .r4-updates-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:13px!important;
+  }
+  body.homepage-premium-max .r4-update {
+    height:197px!important;
+    min-height:197px!important;
+    border:1px solid #193649!important;
+    border-radius:11px!important;
+  }
+  body.homepage-premium-max .r4-update-photo {
+    background-position:center 33%!important;
+  }
+  body.homepage-premium-max .r4-update::after {
+    background:linear-gradient(0deg,#041423 0%,rgba(4,20,35,.95) 24%,rgba(4,20,35,.67) 44%,transparent 78%)!important;
+  }
+  body.homepage-premium-max .r4-update-body {
+    padding:12px 14px!important;
+    gap:5px!important;
+  }
+  body.homepage-premium-max .r4-update small {
+    color:#c8d1db!important;
+    font-size:11px!important;
+    font-weight:500!important;
+  }
+  body.homepage-premium-max .r4-update strong {
+    font-size:clamp(14px,1.12vw,18px)!important;
+    line-height:1.22!important;
+  }
+  body.homepage-premium-max .r4-update em {
+    color:#d5e0e8!important;
+    font-size:clamp(11px,.87vw,13px)!important;
+    line-height:1.26!important;
+  }
+  body.homepage-premium-max .r4-update em b {
+    color:#f4c16b!important;
+    font-size:20px!important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-phone {
+    box-sizing:border-box!important;
+    right:0!important;
+    top:6px!important;
+    width:246px!important;
+    min-height:690px!important;
+    padding:14px 12px 17px!important;
+    border:5px solid #57636f!important;
+    outline:2px solid #bda06e!important;
+    border-radius:31px!important;
+    background:#051320!important;
+  }
+  body.homepage-premium-max .r4-phone-top strong {font-size:18px!important}
+  body.homepage-premium-max .r4-phone-title {
+    font-size:24px!important;
+    line-height:1.04!important;
+    margin-top:11px!important;
+    margin-bottom:12px!important;
+  }
+  body.homepage-premium-max .r4-phone>p {
+    font-size:11.5px!important;
+    line-height:1.32!important;
+  }
+  body.homepage-premium-max .r4-phone .r4-card-action {
+    min-height:35px!important;
+    margin:9px 0!important;
+    padding:8px 7px!important;
+    font-size:11px!important;
+  }
+  body.homepage-premium-max .r4-phone-heading {
+    padding-top:10px!important;
+    border-top:1px solid rgba(244,199,112,.12);
+    font-size:17px!important;
+    margin-top:13px!important;
+  }
+  body.homepage-premium-max .r4-phone-image {height:100px!important}
+  body.homepage-premium-max .r4-phone-community {
+    padding:10px 8px!important;
+    font-size:11px!important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-next {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;
+    min-height:174px!important;
+    gap:24px!important;
+    padding:18px 274px 18px 0!important;
+  }
+  body.homepage-premium-max .r4-next h2 {
+    font-size:clamp(28px,2.4vw,37px)!important;
+    margin-bottom:8px!important;
+  }
+  body.homepage-premium-max .r4-next>div:first-child p {
+    max-width:690px!important;
+    font-size:clamp(12px,.96vw,15px)!important;
+    line-height:1.35!important;
+    margin:6px 0!important;
+  }
+  body.homepage-premium-max .r4-next .r4-btn {
+    min-height:42px!important;
+    padding:10px 22px!important;
+    margin-top:6px!important;
+    font-size:14px!important;
+  }
+  body.homepage-premium-max .r4-next-icons {gap:6px!important}
+  body.homepage-premium-max .r4-next-icons>div {
+    padding:0 5px!important;
+    border-right:1px solid rgba(238,193,105,.09);
+  }
+  body.homepage-premium-max .r4-next-icons>div:last-child {border-right:0}
+  body.homepage-premium-max .r4-next-icons svg {
+    width:37px!important;height:37px!important;margin-bottom:9px!important;
+  }
+  body.homepage-premium-max .r4-next-icons strong {font-size:12px!important}
+  body.homepage-premium-max .r4-next-icons small {
+    font-size:11px!important;line-height:1.28!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news {
+    box-sizing:border-box!important;
+    min-height:328px!important;
+    padding:19px 280px 22px 0!important;
+    background-image:
+      linear-gradient(90deg,#041625 0%,rgba(4,22,37,.98) 27%,rgba(4,22,37,.7) 39%,rgba(4,22,37,.10) 57%,transparent 78%),
+      url("/assets/r4-reference-newsletter.webp")!important;
+    background-position:center,right 255px center!important;
+    background-size:100% 100%,auto 73%!important;
+    background-repeat:no-repeat!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news #f-news {
+    font-size:clamp(31px,2.55vw,39px)!important;margin-bottom:6px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news>p {
+    max-width:675px!important;
+    font-size:clamp(16px,1.10vw,18px)!important;
+    line-height:1.5!important;
+    margin-bottom:13px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news form[data-newsletter] {
+    max-width:600px!important;gap:9px 10px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news form[data-newsletter]>input[type=email],
+  body.homepage-premium-max .site-footer .footer-news form[data-newsletter]>button[type=submit] {
+    height:48px!important;min-height:48px!important;font-size:16px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news .footer-newsletter-consent {
+    max-width:620px!important;font-size:14px!important;line-height:1.5!important;
+    color:#eff8f7!important;
+  }
+}
+@media (min-width:1181px) and (max-width:1350px) {
+  body.homepage-premium-max .r4-homepage .r4-updates-main{width:calc(100% - 245px)!important}
+  body.homepage-premium-max .r4-homepage .r4-phone{width:218px!important;min-height:668px!important}
+  body.homepage-premium-max .r4-homepage .r4-next{padding-right:243px!important;gap:14px!important}
+  body.homepage-premium-max .site-footer .footer-news{padding-right:246px!important;background-position:center,right 238px center!important}
+}
+@media (min-width:681px) and (max-width:1180px) {
+  body.homepage-premium-max .r4-homepage .r4-update{height:205px!important;min-height:205px!important}
+  body.homepage-premium-max .r4-homepage .r4-update strong{font-size:14px!important}
+  body.homepage-premium-max .r4-homepage .r4-next{grid-template-columns:1fr!important;padding-right:0!important}
+}
+@media (max-width:680px) {
+  body.homepage-premium-max .r4-homepage .r4-update{height:205px!important;min-height:205px!important}
+  body.homepage-premium-max .r4-homepage .r4-update strong{font-size:17px!important}
+  body.homepage-premium-max .r4-homepage .r4-update small{font-size:11px!important}
+  body.homepage-premium-max .r4-homepage .r4-next{padding-right:0!important}
+  body.homepage-premium-max .site-footer .footer-news{background-size:100% 100%,cover!important}
+}
+/* The analysis article uses its own guide artwork, never the newsletter. */
+body.homepage-premium-max .r4-update-photo.r4-blog-analysis {
+  background-image:url("/assets/poradnik-ksiega-hero-v2.webp")!important;
+  background-position:center 47%!important;
+}
+
+/* R9: the newsletter illustration is an actual <img>, never an oversized
+   CSS background or an artificial text layer on the photographed screen. */
+body.homepage-premium-max .site-footer .footer-news {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background-image:linear-gradient(110deg,#041625,#071a2c)!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+}
+body.homepage-premium-max .site-footer .footer-news > :is(h2,p,form) {
+  position:relative;
+  z-index:1;
+}
+body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+  display:block!important;
+  max-width:100%!important;
+  width:100%;
+  height:auto!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  pointer-events:none;
+  user-select:none;
+}
+@media (min-width:1181px) {
+  body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+    position:absolute!important;
+    width:min(34vw,425px)!important;
+    max-height:calc(100% - 28px)!important;
+    right:255px!important;
+    top:50%!important;
+    transform:translateY(-50%)!important;
+    z-index:0;
+    margin:0!important;
+  }
+}
+@media (min-width:1181px) and (max-width:1350px) {
+  body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+    width:min(33vw,388px)!important;
+    right:238px!important;
+  }
+}
+@media (max-width:1180px) {
+  body.homepage-premium-max .site-footer .footer-news {
+    min-height:0!important;
+    padding-right:16px!important;
+    padding-bottom:20px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+    position:relative!important;
+    width:min(100%,450px)!important;
+    margin:18px 0 0 auto!important;
+    transform:none!important;
+  }
+}
+
+/* Newsletter typography: native, readable text at every viewport width. */
+body.homepage-premium-max .site-footer .footer-news>p {
+  font-size:clamp(16px,1.1vw,18px)!important;
+  line-height:1.5!important;
+  color:#f5f8fb!important;
+  text-shadow:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news .footer-newsletter-consent {
+  font-size:14px!important;
+  line-height:1.5!important;
+  color:#eff8f7!important;
+  text-shadow:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news form[data-newsletter]>input[type=email],
+body.homepage-premium-max .site-footer .footer-news form[data-newsletter]>button[type=submit] {
+  font-size:16px!important;
+}
+
+/* R12 corrective layout: photo and real newsletter form occupy separate grid
+   areas; neither can cover, clip or duplicate text. No changes to signup API. */
+@media (min-width:1181px) {
+  body.homepage-premium-max .site-footer .footer-news {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(300px,42%)!important;
+    grid-template-rows:auto auto auto!important;
+    align-content:center!important;
+    column-gap:clamp(24px,3vw,48px)!important;
+    min-height:340px!important;
+    padding:26px clamp(20px,2.5vw,38px)!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news > :is(h2,p,form) {
+    grid-column:1!important;
+    min-width:0!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news > h2 {grid-row:1!important;}
+  body.homepage-premium-max .site-footer .footer-news > p {grid-row:2!important;}
+  body.homepage-premium-max .site-footer .footer-news > form {grid-row:3!important;}
+  body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+    position:static!important;
+    grid-column:2!important;
+    grid-row:1/4!important;
+    width:100%!important;
+    max-width:720px!important;
+    height:auto!important;
+    max-height:none!important;
+    right:auto!important;
+    top:auto!important;
+    transform:none!important;
+    margin:0!important;
+    align-self:center!important;
+    justify-self:center!important;
+    object-fit:contain!important;
+  }
+}
+@media (max-width:1180px) {
+  body.homepage-premium-max .site-footer .footer-news {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    min-height:0!important;
+    padding:24px 18px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+    position:static!important;
+    display:block!important;
+    width:min(100%,560px)!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    right:auto!important;
+    top:auto!important;
+    transform:none!important;
+    margin:20px auto 0!important;
+    object-fit:contain!important;
+  }
+}
+
+/* Owner-approved newsletter photo R15. Keep the floating Gomoku/community
+   preview on the right, and keep all signup copy as native HTML. */
+@media (min-width:1181px) {
+  body.homepage-premium-max .site-footer .footer-news {
+    display:block!important;
+    min-height:470px!important;
+    padding:48px clamp(25px,2.8vw,45px)!important;
+    padding-right:clamp(260px,17vw,325px)!important;
+    background:linear-gradient(105deg,#041625 0%,#041625 38%,#072030 100%)!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news > :is(h2,p,form) {
+    position:relative!important;
+    z-index:2!important;
+    max-width:min(45vw,680px)!important;
+    min-width:0!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+    position:absolute!important;
+    display:block!important;
+    width:min(61vw,940px)!important;
+    max-width:none!important;
+    height:auto!important;
+    max-height:calc(100% - 20px)!important;
+    aspect-ratio:1027/457!important;
+    object-fit:contain!important;
+    object-position:center center!important;
+    top:50%!important;
+    right:clamp(260px,17vw,325px)!important;
+    transform:translateY(-50%)!important;
+    margin:0!important;
+    z-index:0!important;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 10%,#000 33%);
+    mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 10%,#000 33%);
+  }
+}
+@media (max-width:1180px) {
+  body.homepage-premium-max .site-footer .footer-news {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    min-height:0!important;
+    padding:24px 18px!important;
+    background:linear-gradient(120deg,#041625,#071b2b)!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news > .footer-news-photo {
+    position:static!important;
+    display:block!important;
+    width:min(100%,850px)!important;
+    max-width:100%!important;
+    max-height:none!important;
+    height:auto!important;
+    aspect-ratio:1027/457!important;
+    object-fit:contain!important;
+    top:auto!important;
+    right:auto!important;
+    transform:none!important;
+    margin:22px auto 0!important;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 12%);
+    mask-image:linear-gradient(90deg,transparent 0%,#000 12%);
+  }
+}
+@media (min-width:961px) and (max-width:1180px) {
+  /* The phone panel can still extend beside the newsletter at tablet widths. */
+  body.homepage-premium-max .site-footer .footer-news {
+    padding-right:clamp(208px,21vw,265px)!important;
+  }
+}
+
+/* Six unique images from the approved Full Max Premium design, 2026-10-30.
+   Preserve all existing form, games and responsive phone preview behavior. */
+body.homepage-premium-max .r4-homepage .r4-guides-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+body.homepage-premium-max .r4-guide,body.homepage-premium-max .r4-update{border-color:rgba(222,175,93,.35)!important;border-radius:12px!important}
+body.homepage-premium-max .r4-guide-photo.r4-approved-guide-chess{background-image:url("/assets/gracz-guide-chess-clean-r2.avif")!important;background-position:center 38%!important}
+body.homepage-premium-max .r4-guide-photo.r4-approved-guide-checkers{background-image:url("/assets/gracz-guide-checkers-clean-r2.avif")!important;background-position:center 45%!important}
+body.homepage-premium-max .r4-guide-photo.r4-approved-guide-poker{background-image:url("/assets/gracz-guide-poker-clean-r2.avif")!important;background-position:center 48%!important}
+body.homepage-premium-max .r4-update-photo.r4-approved-blog-tournament{background-image:url("/assets/gracz-news-tournament-premium-r1.webp")!important;background-position:center 14%!important}
+body.homepage-premium-max .r4-update-photo.r4-approved-blog-analysis{background-image:url("/assets/gracz-news-analysis-premium-r1.webp")!important;background-position:center 46%!important}
+body.homepage-premium-max .r4-update-photo.r4-approved-blog-thousand{background-image:url("/assets/gracz-news-thousand-premium-r1.webp")!important;background-position:center 58%!important}
+@media(min-width:1181px){body.homepage-premium-max .r4-updates-grid .r4-update{height:238px!important;min-height:238px!important}}
+@media(max-width:680px){body.homepage-premium-max .r4-homepage .r4-guides-grid{grid-template-columns:minmax(0,1fr)!important}body.homepage-premium-max .r4-guides-grid .r4-guide{height:245px!important;min-height:245px!important}}
+
+/* Gallery readability correction: preserve the approved six photos and links. */
+body.homepage-premium-max .r4-guide-photo,
+body.homepage-premium-max .r4-update-photo{
+  filter:contrast(1.08) saturate(1.08) brightness(1.07)!important;
+  background-repeat:no-repeat!important;
+}
+body.homepage-premium-max .r4-guide::after{
+  background:linear-gradient(0deg,rgba(3,15,27,.98) 0%,rgba(3,15,27,.90) 17%,rgba(3,15,27,.48) 38%,rgba(3,15,27,.10) 65%,transparent 84%)!important;
+}
+body.homepage-premium-max .r4-update::after{
+  background:linear-gradient(0deg,rgba(3,15,27,.98) 0%,rgba(3,15,27,.90) 17%,rgba(3,15,27,.50) 39%,rgba(3,15,27,.11) 65%,transparent 86%)!important;
+}
+body.homepage-premium-max .r4-guide-body strong,
+body.homepage-premium-max .r4-guide-body>span,
+body.homepage-premium-max .r4-update-body strong,
+body.homepage-premium-max .r4-update-body em{text-shadow:0 1px 2px rgba(0,0,0,.70)}
+body.homepage-premium-max .r4-guide-photo.r4-approved-guide-chess{background-position:center 0%!important}
+body.homepage-premium-max .r4-guide-photo.r4-approved-guide-checkers{background-position:center 74%!important}
+body.homepage-premium-max .r4-guide-photo.r4-approved-guide-poker{background-position:center 92%!important}
+body.homepage-premium-max .r4-update-photo.r4-approved-blog-tournament{background-position:center 0%!important}
+body.homepage-premium-max .r4-update-photo.r4-approved-blog-analysis{background-position:center 45%!important}
+body.homepage-premium-max .r4-update-photo.r4-approved-blog-thousand{background-position:center 94%!important}
+
+
+/* Exact approved premium magazine layout: Academy and Blog only. */
+body.homepage-premium-max .r4-homepage #poradniki-academy,
+body.homepage-premium-max .r4-homepage #aktualnosci{
+ padding:clamp(35px,3.5vw,55px) 0!important;
+}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-section-title,
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-section-title{
+ position:relative;align-items:center!important;gap:20px!important;
+ padding-top:26px!important;margin-bottom:30px!important;
+}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-section-title::before,
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-section-title::before{
+ content:"";position:absolute;top:0;left:0;width:55px;height:5px;border-radius:5px;
+ background:linear-gradient(90deg,#ffe5ab,#db9f43);
+}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-section-title h2,
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-section-title h2{
+ font-size:clamp(33px,3.85vw,58px)!important;line-height:1.12!important;
+ letter-spacing:-.04em!important;color:white!important;
+}
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) .r4-section-title h2 span{
+ background:linear-gradient(100deg,#ffefad,#dca24d 85%,#ffe4a5);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) .r4-section-title p{
+ font-size:clamp(15px,1.3vw,19px)!important;line-height:1.45!important;
+ color:#c3d1e2!important;margin-top:14px!important;
+}
+body.homepage-premium-max .r4-homepage .r4-premium-section-link{
+ display:inline-flex!important;align-items:center;justify-content:center;
+ width:53px!important;height:53px!important;min-width:53px!important;max-width:none!important;
+ flex:0 0 53px!important;border:1.5px solid #e3ae55;border-radius:50%;
+ color:#f2c36d!important;background:rgba(4,18,29,.5);font-size:28px!important;
+ padding:0!important;line-height:1!important;
+}
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) .r4-guides-grid,
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) .r4-updates-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:clamp(14px,1.5vw,22px)!important;
+}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guides-grid .r4-guide,
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-updates-grid .r4-update{
+ display:block!important;position:relative!important;
+ height:clamp(405px,34vw,510px)!important;min-height:clamp(405px,34vw,510px)!important;
+ border-radius:17px!important;border:1px solid #25475b!important;
+ background:#071827!important;overflow:hidden!important;
+}
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) :is(.r4-guide-photo,.r4-update-photo){
+ height:100%!important;width:100%!important;inset:0!important;
+ background-size:cover!important;filter:contrast(1.04) saturate(1.04) brightness(1.02)!important;
+}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide::after,
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-update::after{
+ background:linear-gradient(0deg,#031521 0%,rgba(3,21,34,.96) 13%,rgba(3,21,34,.76) 29%,rgba(3,21,34,.12) 55%,transparent 73%)!important;
+}
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) :is(.r4-guide-body,.r4-update-body){
+ position:absolute!important;bottom:0!important;left:0!important;right:0!important;
+ z-index:1!important;display:grid!important;gap:8px!important;
+ padding:18px 62px 24px 19px!important;min-height:0!important;
+}
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) :is(.r4-guide,.r4-update) small{
+ font-size:12px!important;font-weight:850!important;color:#f4c776!important;
+}
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) :is(.r4-guide,.r4-update) strong{
+ font-size:clamp(19px,1.55vw,23px)!important;line-height:1.22!important;color:#fff!important;
+}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide-body>span,
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-update em{
+ font-size:clamp(14px,1.03vw,17px)!important;line-height:1.4!important;
+ color:#cbd9e9!important;padding:0!important;
+}
+body.homepage-premium-max .r4-homepage .r4-premium-card-arrow{
+ display:grid;place-items:center;position:absolute;bottom:19px;right:17px;z-index:2;
+ width:40px;height:40px;border:1.5px solid #dfa94f;border-radius:50%;
+ color:#f5bd63;font-size:23px;background:rgba(4,19,30,.55);
+}
+body.homepage-premium-max .r4-homepage .r4-premium-section-link:hover,
+body.homepage-premium-max .r4-homepage :is(.r4-guide,.r4-update):hover .r4-premium-card-arrow{
+ background:#f2c16b!important;color:#051522!important;
+}
+body.homepage-premium-max .r4-homepage :is(.r4-guide,.r4-update,.r4-premium-section-link):focus-visible{
+ outline:3px solid #ffde9b;outline-offset:3px;
+}
+body.homepage-premium-max .r4-homepage #aktualnosci{
+ display:block!important;min-height:0!important;
+}
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-updates-main{width:100%!important}
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-phone{display:none!important}
+@media(min-width:1181px){
+ body.homepage-premium-max .r4-homepage .r4-next{padding-right:0!important}
+}
+@media(min-width:681px) and (max-width:1180px){
+ body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guides-grid,
+ body.homepage-premium-max .r4-homepage #aktualnosci .r4-updates-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important
+ }
+ body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) :is(.r4-guide,.r4-update){
+  height:420px!important;min-height:420px!important
+ }
+}
+@media(max-width:680px){
+ body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guides-grid,
+ body.homepage-premium-max .r4-homepage #aktualnosci .r4-updates-grid{
+  grid-template-columns:minmax(0,1fr)!important
+ }
+ body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) :is(.r4-guide,.r4-update){
+  height:clamp(355px,110vw,445px)!important;min-height:clamp(355px,110vw,445px)!important
+ }
+ body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) .r4-section-title h2{
+  font-size:clamp(29px,7vw,39px)!important
+ }
+ body.homepage-premium-max .r4-homepage .r4-premium-section-link{
+  width:43px!important;height:43px!important;min-width:43px!important;flex-basis:43px!important;
+  font-size:23px!important
+ }
+ body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) :is(.r4-guide-body,.r4-update-body){
+  padding:16px 53px 19px 16px!important
+ }
+}
+
+
+/* Owner-approved sharp Blog photos and Full Max Premium glowing arrow rings. */
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-update-photo{
+ background-position:center top!important;background-size:cover!important;filter:none!important;
+}
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-update::after{
+ background:linear-gradient(0deg,rgba(3,19,31,.52) 0%,transparent 44%)!important;
+}
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-premium-card-arrow{
+ border:2px solid #ffca74!important;color:#ffd88a!important;
+ background:linear-gradient(145deg,rgba(15,35,45,.94),rgba(3,15,26,.88))!important;
+ box-shadow:0 0 0 1px rgba(254,195,87,.23),0 0 13px rgba(255,185,67,.48),inset 0 0 8px rgba(232,164,49,.12)!important;
+ transition:background .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+body.homepage-premium-max .r4-homepage #aktualnosci .r4-update:hover .r4-premium-card-arrow{
+ color:#061522!important;background:#ffcf7e!important;
+ box-shadow:0 0 0 2px rgba(255,197,94,.35),0 0 23px rgba(255,190,73,.66)!important;transform:translateY(-2px);
+}
+@media(prefers-reduced-motion:reduce){body.homepage-premium-max .r4-homepage #aktualnosci .r4-premium-card-arrow{transition:none!important}}
+
+
+/* Owner-approved Premium illustrations for the three Academy guide cards (HOME-ACADEMY-GRAPHICS-01).
+   The flat dark layer under the lower zone keeps the HTML copy readable; no shadows or motion. */
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide-photo.r4-approved-guide-chess{background-image:linear-gradient(0deg,rgba(3,19,31,.6) 0%,rgba(3,19,31,.6) 40%,rgba(3,19,31,.5) 47%,rgba(3,19,31,0) 60%),url("/assets/academy-chess-premium-r1.webp")!important}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide-photo.r4-approved-guide-checkers{background-image:linear-gradient(0deg,rgba(3,19,31,.6) 0%,rgba(3,19,31,.6) 40%,rgba(3,19,31,.5) 47%,rgba(3,19,31,0) 60%),url("/assets/academy-checkers-premium-r1.webp")!important}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide-photo.r4-approved-guide-poker{background-image:linear-gradient(0deg,rgba(3,19,31,.6) 0%,rgba(3,19,31,.6) 40%,rgba(3,19,31,.5) 47%,rgba(3,19,31,0) 60%),url("/assets/academy-poker-premium-r1.webp")!important}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide-photo{background-position:center top!important;background-size:cover!important;background-repeat:no-repeat!important;filter:none!important;transform:none!important}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide:hover .r4-guide-photo{transform:none!important}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide::after{background:linear-gradient(0deg,rgba(3,19,31,.92) 0%,rgba(3,19,31,.75) 18%,rgba(3,19,31,.17) 40%,transparent 64%)!important}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-premium-card-arrow{border:2px solid #ffca74!important;color:#ffd88a!important;background:linear-gradient(145deg,rgba(15,35,45,.94),rgba(3,15,26,.88))!important;box-shadow:0 0 0 1px rgba(254,195,87,.23),0 0 13px rgba(255,185,67,.48),inset 0 0 8px rgba(232,164,49,.12)!important;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+body.homepage-premium-max .r4-homepage #poradniki-academy .r4-guide:hover .r4-premium-card-arrow{color:#061522!important;background:#ffcf7e!important;box-shadow:0 0 0 2px rgba(255,197,94,.35),0 0 23px rgba(255,190,73,.66)!important;transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){body.homepage-premium-max .r4-homepage #poradniki-academy .r4-premium-card-arrow{transition:none!important}}
+
+/* Enforce approved Tysiac photo framing from external CSS (inline styles are denied by CSP). */
+/* Display the two accepted wide scenes with their original composition, including the desk and objects.
+   Assets contain a dark, text-free lower zone so HTML copy remains the only text. */
+body.homepage-premium-max .r4-homepage #aktualnosci img.r4-update-photo:is(.r4-approved-blog-analysis,.r4-approved-blog-thousand){
+ object-fit:cover!important;
+ object-position:center top!important;
+ background-color:#031521!important;
+}
+
+/* Center the decorative arrows within their gold rings; older .r4-update>span:last-child
+   adds 12px padding and a grid gap, shifting the glyph to the lower-right. */
+body.homepage-premium-max .r4-homepage :is(#poradniki-academy,#aktualnosci) .r4-premium-card-arrow{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;gap:0!important;line-height:1!important;box-sizing:border-box!important;
+}
+
+
+
+/* GRACZ.PL approved newsletter R15 — real accessible form + artwork from accepted visual.
+   Below-fold only. No JS, no HERO/CWV changes. */
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15{
+  display:grid!important;position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  grid-template-columns:minmax(0,1.13fr) minmax(300px,.87fr)!important;
+  grid-template-rows:auto auto auto auto auto 1fr!important;
+  align-items:start!important;align-content:center!important;column-gap:clamp(18px,2vw,36px)!important;
+  row-gap:15px!important;min-height:710px!important;padding:48px clamp(28px,4vw,64px)!important;
+  border:1px solid rgba(35,183,218,.35)!important;border-radius:22px!important;
+  background:radial-gradient(circle at 89% 18%,rgba(0,191,229,.22),transparent 34%),
+             linear-gradient(115deg,#031526 0%,#06273b 53%,#073247 100%)!important;
+  box-shadow:inset 0 0 0 1px rgba(1,100,146,.18),0 14px 40px rgba(0,0,0,.16)!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>:is(h2,p,ul,form){
+  grid-column:1!important;position:relative!important;z-index:2!important;max-width:100%!important;
+  min-width:0!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 #f-news{
+  grid-row:1!important;margin:0 0 5px!important;font-size:clamp(30px,3.2vw,52px)!important;
+  line-height:1.07!important;letter-spacing:-.035em!important;font-weight:900!important;
+  color:#f9fcff!important;font-style:italic!important;text-shadow:0 2px 12px rgba(0,0,0,.28)!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 #f-news span{color:#ffc75c!important;}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>p:not(.footer-news-trust){
+  grid-row:2!important;margin:8px 0 0!important;font-size:clamp(17px,1.5vw,23px)!important;
+  line-height:1.35!important;color:#f9fcff!important;text-shadow:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-news-benefits{
+  grid-row:3!important;list-style:none!important;display:grid!important;gap:10px!important;
+  padding:0 0 0 38px!important;margin:0 0 8px!important;
+  font-size:clamp(15px,1.25vw,19px)!important;line-height:1.35!important;color:#eef7fc!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-news-benefits li{
+  position:relative!important;margin:0!important;padding:0!important;list-style:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-news-benefits li:before{
+  content:"✓";position:absolute;left:-34px;top:-4px;color:#ffcd64;font-size:27px;font-weight:900;line-height:1;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form{
+  grid-row:4!important;display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;
+  width:100%!important;max-width:100%!important;gap:12px!important;margin:9px 0 0!important;
+  padding:0!important;background:none!important;min-width:0!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form input[type=email]{
+  flex:1 1 0!important;width:100%!important;min-width:0!important;max-width:none!important;height:56px!important;
+  background:#fff!important;color:#0b2132!important;border:2px solid #dae2e8!important;border-radius:14px!important;
+  padding:0 18px!important;font-size:16px!important;box-shadow:0 6px 20px rgba(0,0,0,.17)!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form input[type=email]::placeholder{color:#667386!important;opacity:1!important;}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form input[type=email]:focus-visible{
+  border-color:#fac05c!important;outline:3px solid rgba(250,192,92,.5)!important;outline-offset:2px!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form .btn--news{
+  flex:0 0 165px!important;width:165px!important;min-width:0!important;max-width:none!important;height:56px!important;
+  font-size:17px!important;line-height:1.25!important;border-radius:14px!important;padding:0 12px!important;
+  color:#111a25!important;background:linear-gradient(130deg,#ffe78c,#f2ad20)!important;
+  box-shadow:0 6px 22px rgba(230,147,24,.25)!important;cursor:pointer!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-news-trust{
+  grid-row:5!important;display:block!important;max-width:100%!important;margin:0!important;
+  font-size:13px!important;line-height:1.5!important;color:#e6f0f4!important;text-shadow:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-news-trust:before{
+  content:"🔒";margin-right:8px;font-size:13px;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>.footer-news-smartphone{
+  position:relative!important;grid-column:2!important;grid-row:1 / 7!important;place-self:center!important;
+  display:block!important;width:min(100%,465px)!important;max-width:465px!important;height:auto!important;
+  max-height:650px!important;aspect-ratio:600/917!important;object-fit:contain!important;
+  border:0!important;margin:0!important;transform:none!important;z-index:2!important;
+  filter:drop-shadow(0 18px 35px rgba(0,0,0,.43))!important;pointer-events:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>.footer-news-details{
+  position:absolute!important;display:block!important;width:min(56%,700px)!important;height:auto!important;
+  max-width:700px!important;left:-6px!important;bottom:-6px!important;z-index:1!important;
+  margin:0!important;object-fit:contain!important;opacity:.82!important;pointer-events:none!important;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 49%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 49%);
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-newsletter-status,
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-newsletter-consent{
+  position:relative!important;z-index:3!important;grid-column:1!important;
+  max-width:100%!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:1180px){
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(245px,.7fr)!important;
+    padding:34px 24px!important;min-height:565px!important;gap:12px 18px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 #f-news{font-size:clamp(29px,4vw,43px)!important;}
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>.footer-news-smartphone{
+    position:relative!important;grid-column:2!important;grid-row:1/7!important;
+    width:min(100%,355px)!important;max-height:550px!important;margin:0 auto!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>.footer-news-details{width:52%!important;}
+}
+@media(max-width:760px){
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    min-height:0!important;padding:28px 20px 24px!important;gap:16px!important;
+    border-radius:16px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 #f-news{
+    font-size:clamp(29px,6.8vw,39px)!important;line-height:1.1!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>p:not(.footer-news-trust){
+    font-size:16px!important;margin:0!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .footer-news-benefits{font-size:15px!important;}
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form{margin:0!important;}
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>.footer-news-smartphone{
+    position:static!important;display:block!important;width:min(100%,370px)!important;
+    height:auto!important;max-height:none!important;aspect-ratio:600/917!important;
+    object-fit:contain!important;margin:8px auto 0!important;transform:none!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15>.footer-news-details{display:none!important;}
+}
+@media(max-width:440px){
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form{
+    flex-direction:column!important;gap:10px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form input[type=email]{flex:0 0 52px!important;}
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15 .news-form .btn--news{
+    flex:0 0 52px!important;width:100%!important;height:52px!important;
+  }
+}
+
+
+/* Owner R16 — exact accepted full-scene newsletter on desktop. The genuine
+   HTML newsletter form overlays the painted controls; no visual redraw of
+   the phone, headline, cards, chips or mug. On smaller viewports the original
+   semantic text/form and approved phone preview remain responsive. */
+@media (min-width:961px) {
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+  display:block!important;position:relative!important;isolation:isolate!important;
+  width:100%!important;min-width:0!important;min-height:0!important;
+  aspect-ratio:1671 / 941!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:clamp(12px,1.4vw,24px)!important;
+  background:#041625!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-news-full-art-r16 {
+  display:block!important;position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;max-width:100%!important;
+  max-height:none!important;aspect-ratio:1671 / 941!important;
+  object-fit:contain!important;margin:0!important;padding:0!important;
+  transform:none!important;filter:none!important;mask-image:none!important;
+  -webkit-mask-image:none!important;z-index:1!important;pointer-events:none!important;
+}
+/* Keep headings and marketing details in accessible HTML without duplicating
+   the exact words painted into the approved desktop artwork. */
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>:is(h2,p,ul),
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>:is(.footer-news-smartphone,.footer-news-details) {
+  position:absolute!important;width:1px!important;height:1px!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;
+  white-space:nowrap!important;margin:0!important;padding:0!important;
+  border:0!important;opacity:0!important;z-index:0!important;
+  pointer-events:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form {
+  position:absolute!important;top:53.45%!important;left:7.05%!important;
+  width:51.40%!important;height:9.08%!important;z-index:4!important;
+  display:flex!important;align-items:stretch!important;flex-wrap:nowrap!important;
+  gap:1.65%!important;margin:0!important;padding:0!important;
+  min-width:0!important;max-width:none!important;background:transparent!important;
+  box-sizing:border-box!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form:before {
+  content:"✉";position:absolute;left:3.2%;top:50%;transform:translateY(-50%);
+  color:#071526;font-size:clamp(22px,2.4vw,34px);line-height:1;
+  z-index:2;pointer-events:none;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>input[type=email] {
+  position:relative!important;display:block!important;flex:1 1 64.4%!important;
+  min-width:0!important;width:64.4%!important;max-width:none!important;
+  height:100%!important;min-height:0!important;box-sizing:border-box!important;
+  padding:0 12px 0 18.3%!important;
+  border:1px solid #e9edf2!important;border-radius:clamp(9px,1.5vw,24px)!important;
+  background:#fff!important;color:#12283a!important;font-size:clamp(13px,1.56vw,24px)!important;
+  box-shadow:none!important;opacity:1!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>input[type=email]::placeholder {
+  color:#687585!important;opacity:1!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.btn--news {
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;flex:0 0 33.6%!important;
+  width:33.6%!important;max-width:none!important;min-width:0!important;
+  height:100%!important;min-height:0!important;box-sizing:border-box!important;
+  margin:0!important;padding:0 5px!important;
+  border:1px solid #ffd578!important;border-radius:clamp(9px,1.5vw,24px)!important;
+  background:linear-gradient(115deg,#ffe58c 0%,#f2b222 75%,#ffba28 100%)!important;
+  color:#101523!important;font-weight:900!important;font-size:clamp(13px,1.85vw,28px)!important;
+  box-shadow:none!important;opacity:1!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.btn--news:before {
+  content:"➤";display:inline-block;margin-right:.55em;font-size:1.1em;transform:rotate(-22deg);
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-newsletter-status,
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-newsletter-consent {
+  position:absolute!important;top:auto!important;bottom:2%!important;left:7%!important;
+  max-width:52%!important;width:auto!important;z-index:5!important;
+  color:#fff!important;background:#051829!important;padding:6px 10px!important;
+  border-radius:6px!important;opacity:1!important;clip-path:none!important;
+  white-space:normal!important;
+}
+}
+/* A full 1671px mockup is too small to read on phones. Preserve the existing
+   fully accessible responsive form and the approved upright smartphone instead. */
+@media (max-width:960px) {
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;aspect-ratio:auto!important;min-height:0!important;
+  padding:clamp(20px,4vw,32px)!important;gap:14px!important;
+  border-radius:16px!important;overflow:hidden!important;
+  background:linear-gradient(120deg,#041625,#062738)!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-news-full-art-r16,
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-news-details {
+  display:none!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>:is(h2,p,ul) {
+  position:relative!important;display:block!important;opacity:1!important;
+  clip-path:none!important;overflow:visible!important;white-space:normal!important;
+  width:auto!important;height:auto!important;max-width:100%!important;
+  margin:0!important;padding:0!important;grid-column:auto!important;
+  grid-row:auto!important;z-index:2!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-news-benefits {
+  display:grid!important;gap:9px!important;padding:0 0 0 35px!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form {
+  position:relative!important;top:auto!important;left:auto!important;
+  display:flex!important;align-items:stretch!important;width:100%!important;
+  height:auto!important;min-height:52px!important;max-width:100%!important;
+  margin:0!important;padding:0!important;flex-wrap:nowrap!important;
+  gap:10px!important;grid-column:auto!important;grid-row:auto!important;z-index:4!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>input[type=email] {
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  padding:0 15px!important;height:54px!important;background:#fff!important;color:#10283b!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.btn--news {
+  flex:0 0 155px!important;width:155px!important;min-width:0!important;
+  height:54px!important;max-width:none!important;
+  background:linear-gradient(135deg,#ffe58e,#eeb127)!important;color:#101523!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-news-smartphone {
+  position:relative!important;display:block!important;width:min(100%,385px)!important;
+  height:auto!important;max-width:100%!important;max-height:none!important;
+  aspect-ratio:600/917!important;object-fit:contain!important;
+  align-self:center!important;margin:10px auto 0!important;opacity:1!important;
+  clip-path:none!important;filter:drop-shadow(0 8px 17px rgba(0,0,0,.36))!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 .footer-newsletter-status,
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 .footer-newsletter-consent {
+  position:relative!important;clip-path:none!important;opacity:1!important;
+  width:auto!important;max-width:100%!important;grid-column:auto!important;
+  white-space:normal!important;
+}
+}
+@media(max-width:440px) {
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form {
+  flex-direction:column!important;align-items:stretch!important;gap:10px!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>input[type=email] {
+  flex:0 0 52px!important;width:100%!important;height:52px!important;
+}
+body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.btn--news {
+  flex:0 0 52px!important;width:100%!important;height:52px!important;
+}
+}
+/* R16: do not render the obsolete R15 phone on desktop over the Owner's full artwork. */
+@media (min-width:961px){body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-news-smartphone,body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.footer-news-details{display:none!important;}}
+
+
+/* R17 Owner: compact approved newsletter scene. Align the LIVE form with the
+   painted controls in the exact R16 image; keep image, DOI and mobile untouched. */
+@media (min-width:961px) {
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+    width:min(100%,1120px,max(320px,calc((100dvh - 170px) * 1.77577)))!important;
+    max-width:1120px!important;
+    margin:6px auto 10px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form {
+    top:39.20%!important;
+    left:3.12%!important;
+    width:45.05%!important;
+    height:8.00%!important;
+    gap:1.3%!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form:before {
+    left:3.4%!important;
+    font-size:clamp(15px,1.2vw,23px)!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>input[type=email] {
+    flex:0 1 60.9%!important;
+    width:60.9%!important;
+    padding:0 10px 0 11.6%!important;
+    font-size:clamp(12px,1vw,17px)!important;
+    border-radius:clamp(9px,1vw,16px)!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.btn--news {
+    flex:0 0 37.8%!important;
+    width:37.8%!important;
+    font-size:clamp(12px,1.12vw,19px)!important;
+    border-radius:clamp(9px,1vw,16px)!important;
+  }
+  /* Consent and feedback are injected into the form by legal-links.js.
+     Remove them from the flex row: otherwise they shrink the email and push
+     the live controls over the laptop and the painted newsletter. */
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-consent {
+    position:absolute!important;
+    top:calc(100% + 10px)!important;
+    left:1.25%!important;
+    display:flex!important;
+    width:98%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    flex:none!important;
+    z-index:6!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-consent input[name=consent] {
+    display:block!important;
+    flex:0 0 16px!important;
+    width:16px!important;
+    min-width:16px!important;
+    height:16px!important;
+    min-height:16px!important;
+    margin:0!important;
+    accent-color:#f1b83b!important;
+  }
+  /* The same consent copy is printed on the exact Owner-approved image;
+     preserve semantic and clickable HTML without drawing duplicate lines. */
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-consent span,
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-consent a {
+    color:transparent!important;
+    text-shadow:none!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-consent a:focus-visible {
+    outline:2px solid #ffda7a!important;
+    outline-offset:2px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-validation,
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-status {
+    position:absolute!important;
+    left:0!important;
+    top:calc(100% + 56px)!important;
+    width:100%!important;
+    max-width:100%!important;
+    flex:none!important;
+    margin:0!important;
+    z-index:7!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-validation:empty,
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16>.news-form>.footer-newsletter-status:empty {
+    display:none!important;
+  }
+}
+
+
+/* R21 REAL RESPONSIVE — solve the actual footer grid defect (three columns on
+   mobile) and fit the approved newsletter scene to the browser, not to a
+   fixed art width. Keep the original WEBP and functional signup/DOI markup. */
+@media (min-width:961px) {
+ body.homepage-premium-max .site-footer {
+   min-height:calc(100dvh - 76px)!important;
+   display:flex!important;
+   flex-direction:column!important;
+   justify-content:space-between!important;
+ }
+ body.homepage-premium-max .site-footer .footer-grid {
+   flex:1 0 auto!important;
+   align-items:center!important;
+ }
+ body.homepage-premium-max .site-footer .footer-grid > .footer-news.footer-news--approved-r16 {
+   grid-column:1/-1!important;
+   justify-self:center!important;
+   align-self:center!important;
+ }
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+   width:min(100%,1360px,max(540px,calc((100dvh - 160px) * 1.77577)))!important;
+   max-width:1360px!important;
+   margin:6px auto!important;
+ }
+}
+@media (max-width:960px) {
+ body.homepage-premium-max .site-footer .footer-grid {
+   display:grid!important;
+   width:calc(100% - 32px)!important;
+   max-width:760px!important;
+   min-width:0!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   grid-auto-rows:auto!important;
+   align-items:stretch!important;
+   gap:16px!important;
+   margin-inline:auto!important;
+   padding:16px 0 24px!important;
+ }
+ body.homepage-premium-max .site-footer .footer-grid > .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+   grid-column:1/-1!important;
+   grid-row:auto!important;
+   width:100%!important;
+   max-width:100%!important;
+   min-width:0!important;
+   justify-self:stretch!important;
+   align-self:stretch!important;
+   margin:0!important;
+   padding:clamp(18px,4vw,28px)!important;
+ }
+ body.homepage-premium-max .site-footer .footer-grid > .footer-news.footer-news--approved-r16 > :is(h2,p,ul,form) {
+   min-width:0!important;
+   max-width:100%!important;
+   overflow-wrap:break-word!important;
+   word-break:normal!important;
+ }
+ body.homepage-premium-max .site-footer .footer-grid > :is(.footer-brand,.footer-col) {
+   grid-column:1!important;
+   grid-row:auto!important;
+   min-width:0!important;
+ }
+}
+
+
+/* R21 tablet correction: reset legacy explicit grid-column 2/3. Without
+   resetting each aria-labelled footer child the one-track grid generates
+   two implicit columns and crushes the signup field at 768px. */
+@media (max-width:960px) {
+ body.homepage-premium-max .site-footer .footer-grid > .footer-brand,
+ body.homepage-premium-max .site-footer .footer-grid > .footer-col[aria-labelledby="f-nav"],
+ body.homepage-premium-max .site-footer .footer-grid > .footer-col[aria-labelledby="f-popular"] {
+   grid-column:1/-1!important;
+   grid-row:auto!important;
+   justify-self:stretch!important;
+   min-width:0!important;
+ }
+}
+@media (min-width:441px) and (max-width:960px) {
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 > form.news-form.footer-newsletter-live {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr) minmax(135px,auto)!important;
+   grid-template-rows:auto!important;
+   align-items:center!important;
+   gap:10px!important;
+   min-height:0!important;
+   width:100%!important;
+ }
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 > form.news-form.footer-newsletter-live > input[type=email] {
+   grid-column:1!important;
+   width:100%!important;
+   min-width:0!important;
+   height:54px!important;
+   flex:none!important;
+ }
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 > form.news-form.footer-newsletter-live > button.btn--news {
+   grid-column:2!important;
+   width:100%!important;
+   min-width:135px!important;
+   height:54px!important;
+   flex:none!important;
+ }
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 > form.news-form.footer-newsletter-live > :is(.footer-newsletter-consent,.footer-newsletter-validation,.footer-newsletter-status) {
+   grid-column:1/-1!important;
+   grid-row:auto!important;
+   width:100%!important;
+   max-width:100%!important;
+   min-width:0!important;
+   margin:0!important;
+ }
+}
+
+
+/* R22: Extend the Owner-approved newsletter scene into the empty desktop
+   gutters using CSS-only ambient lighting. Preserve the original artwork
+   pixel for pixel, its aspect ratio, form position, and mobile layout. */
+@media (min-width:961px) {
+  body.homepage-premium-max .site-footer {
+    width:100%!important;
+    max-width:none!important;
+    isolation:isolate!important;
+    background:#031625!important;
+    overflow:hidden!important;
+  }
+  body.homepage-premium-max .site-footer::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    /* R23: reuse the approved scene as a soft edge extension; no new art. */
+    background:url("/assets/gracz-newsletter-full-approved-r16.webp")
+      center center / cover no-repeat;
+    opacity:.82;
+    filter:blur(22px) saturate(1.12) brightness(.76);
+    transform:scale(1.04);
+    -webkit-mask-image:linear-gradient(90deg,
+      #000 0%,#000 10%,transparent 34%,transparent 66%,#000 90%,#000 100%);
+    mask-image:linear-gradient(90deg,
+      #000 0%,#000 10%,transparent 34%,transparent 66%,#000 90%,#000 100%);
+  }
+  body.homepage-premium-max .site-footer::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse 27% 60% at 8% 48%,rgba(0,202,230,.16),transparent 94%),
+      radial-gradient(ellipse 27% 60% at 92% 48%,rgba(0,202,230,.16),transparent 94%),
+      linear-gradient(90deg,rgba(3,19,31,.32),transparent 25%,transparent 75%,rgba(3,19,31,.32));
+  }
+  body.homepage-premium-max .site-footer > .footer-grid,
+  body.homepage-premium-max .site-footer > .footer-bottom {
+    position:relative!important;
+    z-index:1!important;
+  }
+}
+
+/* R24: scale the complete approved newsletter artwork to the viewport.
+   Remove the 540px minimum and the non-shrinking grid, preserving all form controls. */
+@media (min-width:961px) {
+  body.homepage-premium-max .site-footer .footer-grid {
+    flex:1 1 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    align-content:center!important;
+    padding-top:clamp(6px,1dvh,12px)!important;
+    padding-bottom:clamp(6px,1dvh,12px)!important;
+    box-sizing:border-box!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+    width:min(100%,1360px,calc((100dvh - 180px) * 1.77577))!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0 auto!important;
+  }
+  body.homepage-premium-max .site-footer .footer-bottom {
+    flex:0 0 auto!important;
+  }
+}
+
+/* R25: genuinely use the desktop viewport, not a 180px safety gap.
+   Desktop header is 76px and the compact legal row is 50px.
+   Artwork stays complete (1671:941); real controls stay aligned to it. */
+@media (min-width:1181px) {
+  body.homepage-premium-max .site-footer .footer-grid {
+    padding-top:3px!important;
+    padding-bottom:3px!important;
+  }
+  body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+    width:min(100%,1360px,calc((100dvh - 132px) * 1.77577))!important;
+    margin:0 auto!important;
+  }
+  body.homepage-premium-max .site-footer .footer-bottom {
+    height:50px!important;
+    min-height:50px!important;
+    margin-top:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+  }
+}
+
+/* R26: the artwork must remain undistorted and fully visible, while its
+   surrounding desktop canvas is genuinely full-bleed. R23 blurred and
+   masked this region into dark empty-looking sidebars. Replace the blur
+   with crisp CSS-only lighting; no duplicate image, extra request or
+   loss of the newsletter form's image-aligned hit targets. */
+@media (min-width:961px) {
+  body.homepage-premium-max .site-footer {
+    width:100%!important;
+    max-width:none!important;
+    background:#052036!important;
+  }
+  body.homepage-premium-max .site-footer > .footer-grid {
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  body.homepage-premium-max .site-footer::before {
+    background:
+      radial-gradient(ellipse 38% 64% at 2% 46%,rgba(0,202,233,.58),transparent 77%),
+      radial-gradient(ellipse 35% 66% at 98% 50%,rgba(1,154,208,.57),transparent 78%),
+      radial-gradient(ellipse 22% 32% at 95% 86%,rgba(238,170,56,.32),transparent 85%),
+      linear-gradient(105deg,#053149,#071f35 37%,#061c30 63%,#052d46)!important;
+    filter:none!important;
+    opacity:1!important;
+    transform:none!important;
+    -webkit-mask-image:none!important;
+    mask-image:none!important;
+  }
+  body.homepage-premium-max .site-footer::after {
+    background:
+      linear-gradient(90deg,rgba(2,18,29,.10),transparent 28%,transparent 72%,rgba(2,18,29,.10)),
+      repeating-linear-gradient(118deg,transparent 0 85px,rgba(58,213,235,.08) 86px 87px,transparent 88px 174px)!important;
+    opacity:1!important;
+  }
+}
+
+
+/* Owner R27 — full-width newsletter art, proportional 1671×941.
+   Do not constrain its width from the viewport height or blur/crop the image.
+   On short windows, natural vertical scrolling preserves all artwork and live controls. */
+@media (min-width:961px){
+ body.homepage-premium-max .site-footer {
+  width:100%!important;
+  max-width:none!important;
+  min-height:calc(100dvh - 76px)!important;
+  overflow:visible!important;
+ }
+ body.homepage-premium-max .site-footer > .footer-grid {
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  padding:0!important;
+  margin:0!important;
+  flex:1 0 auto!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+ }
+ body.homepage-premium-max .site-footer .footer-grid > .footer-news.footer-news--approved-r15.footer-news--approved-r16 {
+  grid-column:1 / -1!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  justify-self:stretch!important;
+  align-self:stretch!important;
+  aspect-ratio:1671 / 941!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+ }
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 > .footer-news-full-art-r16 {
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1671 / 941!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  filter:none!important;
+  transform:none!important;
+ }
+}
+
+/* Owner R29: show the WHOLE 1671x941 approved scene in the desktop viewport.
+   Width depends on available HEIGHT only when full width would clip the artwork.
+   Keep header and legal footer visible, preserve original pixels and mobile flow. */
+@media (min-width:961px){
+ body.homepage-premium-max .site-footer{
+  min-height:calc(100dvh - 76px)!important;
+  overflow:visible!important;
+ }
+ body.homepage-premium-max .site-footer > .footer-grid{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:clamp(0px,.5dvh,6px) 0!important;
+ }
+ body.homepage-premium-max .site-footer .footer-grid > .footer-news.footer-news--approved-r15.footer-news--approved-r16{
+  grid-column:1/-1!important;
+  width:min(100%,calc((100dvh - 148px)*1.77577))!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  aspect-ratio:1671/941!important;
+  margin:0 auto!important;
+  justify-self:center!important;
+  align-self:center!important;
+  overflow:hidden!important;
+ }
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 > .footer-news-full-art-r16{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1671/941!important;
+  object-fit:contain!important;
+  filter:none!important;
+ }
+ body.homepage-premium-max .site-footer > .footer-bottom{
+  flex:0 0 auto!important;
+  height:50px!important;
+  min-height:50px!important;
+ }
+ /* Legacy footer navigation duplicates the header and creates a second tall grid row.
+    Keep the legal/social bar; do not let this obsolete row push the scene off screen. */
+ body.homepage-premium-max .site-footer > .footer-grid > .footer-brand,
+ body.homepage-premium-max .site-footer > .footer-grid > .footer-col[aria-labelledby="f-nav"],
+ body.homepage-premium-max .site-footer > .footer-grid > .footer-col[aria-labelledby="f-popular"]{
+  display:none!important;
+ }
+ /* A single real checkbox must cover the painted checkbox, not appear above it. */
+ body.homepage-premium-max .site-footer .footer-news.footer-news--approved-r16 > .news-form > .footer-newsletter-consent{
+  top:calc(100% + clamp(12px,3dvh - 5px,28px))!important;
+ }
+}
+
+
+/* OWNER FULL MAX PREMIUM — 2026-11-04 */
+/*
+ * GRACZ.PL / Full Max Premium — zaakceptowany kierunek 04.11.2026.
+ * Scope: homepage only. Deliberately leaves navigation, account links,
+ * newsletter, JS, SEO, subpages and backend unchanged.
+ * The original image contains baked-in lettering. On desktop the left
+ * image zone is masked and replaced by selectable, accessible HTML text.
+ */
+body.homepage-premium-max {
+  --owner-deep: #002b2b;
+  --owner-teal: #024847;
+  --owner-teal-2: #08605d;
+  --owner-cream: #fff4dc;
+  --owner-gold: #f3c763;
+  --owner-gold-light: #ffe9a2;
+  --owner-gold-dark: #bd7d23;
+  background: radial-gradient(ellipse at 50% 0%, #07504d 0%, #002d30 40%, #001f26 100%) !important;
+  color: var(--owner-cream);
+}
+
+body.homepage-premium-max .site-header {
+  background: linear-gradient(110deg, #002c30 0%, #003c3d 49%, #002b31 100%) !important;
+  border-bottom: 1px solid rgba(244,198,95,.65) !important;
+  box-shadow: 0 6px 28px rgba(0,0,0,.35), inset 0 -1px 16px rgba(235,177,68,.12);
+}
+body.homepage-premium-max .site-header .nav-link,
+body.homepage-premium-max .site-header .menu-toggle {
+  color: #fff5e5 !important;
+}
+body.homepage-premium-max .site-header .nav-link:hover,
+body.homepage-premium-max .site-header .nav-link:focus-visible,
+body.homepage-premium-max .site-header .nav-link.newsletter-trigger {
+  color: #ffe18a !important;
+}
+body.homepage-premium-max .site-header .btn--outline.btn--head {
+  background: rgba(1,28,32,.82) !important;
+  border: 1.5px solid #e6b650 !important;
+  border-radius: 12px !important;
+  color: #fff8e8 !important;
+  box-shadow: 0 0 14px rgba(223,174,72,.12);
+}
+body.homepage-premium-max .site-header .btn--gold.btn--head,
+body.homepage-premium-max .r4-btn-gold,
+body.homepage-premium-max .site-footer .btn--gold {
+  border: 1px solid #ffe19b !important;
+  background: linear-gradient(180deg, #ffe9a0 0%, #ffd766 33%, #eba72c 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.62), 0 7px 22px rgba(215,143,23,.20) !important;
+  color: #171b17 !important;
+}
+body.homepage-premium-max .site-header .btn--gold.btn--head:hover,
+body.homepage-premium-max .r4-btn-gold:hover {
+  filter: brightness(1.07);
+}
+
+/* HERO / desktop: hide the OLD lettering embedded in the picture, not the art */
+@media (min-width: 1181px) {
+  body.homepage-premium-max .r4-hero {
+    position: relative !important;
+    isolation: isolate !important;
+    aspect-ratio: 2172 / 724 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    background: #002c2d !important;
+    overflow: hidden !important;
+  }
+  body.homepage-premium-max .r4-hero::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg,
+        #003232 0%, #003535 22%, #003637 35%,
+        rgba(0,52,52,.99) 44%, rgba(0,51,52,.88) 48%,
+        rgba(0,45,48,.40) 54%, rgba(0,34,40,0) 64%),
+      radial-gradient(circle at 23% 80%, rgba(0,119,114,.16), transparent 42%);
+  }
+  body.homepage-premium-max .r4-owner-picture {
+    z-index: 0 !important;
+    position: relative !important;
+  }
+  body.homepage-premium-max .r4-owner-image {
+    filter: saturate(1.14) contrast(1.07) !important;
+  }
+  body.homepage-premium-max .r4-hero-copy {
+    position: absolute !important;
+    z-index: 3 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 51% !important;
+    height: 100% !important;
+    max-width: 820px !important;
+    margin: 0 !important;
+    padding: 19px 0 22px clamp(30px,3.3vw,58px) !important;
+    overflow: visible !important;
+    clip: auto !important;
+    clip-path: none !important;
+    white-space: normal !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    text-shadow: 0 2px 6px rgba(0,0,0,.35) !important;
+  }
+  body.homepage-premium-max .r4-hero-copy .r4-hero-actions {
+    display: flex !important;
+  }
+  body.homepage-premium-max .r4-owner-hotspot {
+    display: none !important;
+  }
+}
+body.homepage-premium-max .r4-hero {
+  background-color: #003333 !important;
+  border-bottom: 1px solid rgba(248,211,127,.5) !important;
+}
+body.homepage-premium-max .r4-hero h1 {
+  order: 0;
+  margin: 0 !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  color: #fff3dc !important;
+  font-size: clamp(31px, 3.15vw, 60px) !important;
+  font-weight: 750 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.032em !important;
+  white-space: nowrap !important;
+  text-shadow: 1px 3px 3px rgba(0,0,0,.75), 0 0 12px rgba(255,232,168,.14);
+}
+body.homepage-premium-max .r4-hero h1 span {
+  background: linear-gradient(180deg, #fff3b7 0%, #ffcf56 49%, #b97b24 100%) !important;
+  color: transparent !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+body.homepage-premium-max .r4-hero-motto {
+  order: 1;
+  margin: 7px 0 0 !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-style: italic !important;
+  font-size: clamp(24px,3.15vw,59px) !important;
+  letter-spacing: -.038em !important;
+  line-height: 1.18 !important;
+  color: #ffe2a0 !important;
+  background: linear-gradient(180deg,#fff7d5 0%,#ffdf89 48%,#d79c40 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap !important;
+}
+body.homepage-premium-max .r4-hero-rule {
+  order: 2;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  position: relative;
+  width: 90% !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  background: linear-gradient(90deg, transparent, rgba(255,204,102,.82) 35%, transparent 40%, transparent 60%, rgba(255,204,102,.85) 65%, transparent) center / 100% 1px no-repeat !important;
+  margin: 5px 0 5px !important;
+}
+body.homepage-premium-max .r4-hero-rule::after {
+  content: "♛";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -52%);
+  font-family: Georgia, serif;
+  font-size: 34px;
+  line-height: 1;
+  color: #ffdf80;
+  text-shadow: 0 1px 0 #8f5c14, 0 0 12px rgba(248,194,72,.43);
+}
+body.homepage-premium-max .r4-hero-claim {
+  order: 3;
+  margin: 0 0 10px !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  color: #fff2d7 !important;
+  font-size: clamp(19px, 2.05vw, 37px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  text-shadow: 0 2px 4px #001f27, 0 0 13px rgba(255,230,159,.14);
+}
+body.homepage-premium-max .r4-hero-description {
+  order: 4;
+  margin: 4px 0 16px !important;
+  font-family: "Open Sans", Arial, sans-serif !important;
+  color: #fff9ed !important;
+  font-size: clamp(13px, 1.03vw, 19px) !important;
+  line-height: 1.42 !important;
+  max-width: 99% !important;
+  text-wrap: pretty;
+}
+body.homepage-premium-max .r4-hero-description strong {
+  font-weight: 850 !important;
+}
+body.homepage-premium-max .r4-hero-actions {
+  order: 5;
+  flex-wrap: nowrap !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 680px;
+}
+body.homepage-premium-max .r4-hero-actions .r4-btn {
+  min-width: 0 !important;
+  min-height: 56px !important;
+  padding: 12px 18px !important;
+  font-size: clamp(15px,1.42vw,23px) !important;
+  border-radius: 14px !important;
+  white-space: nowrap !important;
+}
+body.homepage-premium-max .r4-btn-outline {
+  background: rgba(0,33,36,.83) !important;
+  border: 1.5px solid #f5c45d !important;
+  color: #fff8e9 !important;
+  box-shadow: inset 0 0 13px rgba(10,104,99,.15), 0 5px 16px rgba(0,0,0,.2);
+}
+body.homepage-premium-max .r4-btn-outline:hover {
+  background: rgba(4,74,68,.95) !important;
+}
+
+/* Navigation ribbon & games keep their actual links, not flattened screenshots. */
+body.homepage-premium-max .r4-homepage .r4-shortcuts {
+  background: linear-gradient(105deg, rgba(0,38,40,.96), rgba(3,72,69,.72), rgba(0,39,43,.98)) !important;
+  border: 1px solid rgba(243,192,85,.76) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 18px rgba(3,149,132,.1), 0 7px 28px rgba(0,0,0,.24);
+  margin-top: 13px !important;
+  margin-bottom: 11px !important;
+}
+body.homepage-premium-max .r4-shortcuts a {
+  color: #fff2d5 !important;
+  border-color: rgba(243,194,95,.25) !important;
+  transition: background .2s ease, transform .2s ease !important;
+}
+body.homepage-premium-max .r4-shortcuts a:hover {
+  background: rgba(255,207,102,.09) !important;
+  transform: translateY(-2px);
+}
+body.homepage-premium-max .r4-shortcuts strong {
+  color: #fff7e5 !important;
+  font-family: Georgia, serif !important;
+  font-weight: 700 !important;
+}
+body.homepage-premium-max .r4-shortcuts small {
+  color: #d3e8de !important;
+}
+body.homepage-premium-max .r4-homepage .r4-section {
+  border-bottom-color: rgba(232,189,99,.2) !important;
+}
+body.homepage-premium-max .r4-homepage .r4-section-title h2,
+body.homepage-premium-max .r4-homepage .r4-community h2,
+body.homepage-premium-max .r4-homepage .r4-next h2 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  color: #fff1d9 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.03em !important;
+  text-shadow: 0 3px 4px rgba(0,0,0,.46), 0 0 16px rgba(250,205,110,.15);
+}
+body.homepage-premium-max .r4-homepage .r4-section-title h2 span,
+body.homepage-premium-max .r4-homepage .r4-community h2 span {
+  color: #ffd47a !important;
+}
+body.homepage-premium-max .r4-homepage .r4-section-title>a {
+  color: #ffda7c !important;
+}
+body.homepage-premium-max .r4-homepage .r4-games-grid .r4-game {
+  border: 1px solid rgba(248,194,90,.78) !important;
+  background: linear-gradient(160deg,#003b3d,#001e29) !important;
+  border-radius: 17px !important;
+  box-shadow: 0 12px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,237,171,.13);
+  overflow: hidden !important;
+}
+body.homepage-premium-max .r4-homepage .r4-game:hover,
+body.homepage-premium-max .r4-homepage .r4-game:focus-visible {
+  border-color: #ffdf86 !important;
+  box-shadow: 0 14px 30px rgba(0,0,0,.32),0 0 17px rgba(241,198,91,.15) !important;
+}
+body.homepage-premium-max .r4-game-image {
+  filter: saturate(1.13) contrast(1.06);
+}
+body.homepage-premium-max .r4-game h3,
+body.homepage-premium-max .r4-guide strong,
+body.homepage-premium-max .r4-update strong {
+  font-family: Georgia, "Times New Roman", serif !important;
+  color: #fff0cd !important;
+}
+body.homepage-premium-max .r4-game p,
+body.homepage-premium-max .r4-homepage .r4-section-title p,
+body.homepage-premium-max .r4-guide-body>span,
+body.homepage-premium-max .r4-update em {
+  color: #dce8df !important;
+}
+body.homepage-premium-max .r4-homepage .r4-guide,
+body.homepage-premium-max .r4-homepage .r4-update,
+body.homepage-premium-max .r4-homepage .r4-next {
+  background-color: #00343a !important;
+  border-color: rgba(229,179,81,.38) !important;
+}
+body.homepage-premium-max .r4-homepage .r4-card-action,
+body.homepage-premium-max .r4-homepage .r4-premium-section-link {
+  border-color: #d8ad57 !important;
+  color: #ffdf87 !important;
+}
+body.homepage-premium-max .site-footer {
+  background: #002b2e !important;
+  border-top: 1px solid rgba(235,189,92,.38) !important;
+}
+
+/* Responsive: text remains real, usable, and all links stay tappable. */
+@media (min-width: 1181px) and (max-width: 1450px) {
+  body.homepage-premium-max .r4-hero h1 {
+    font-size: clamp(30px,3.1vw,47px) !important;
+  }
+  body.homepage-premium-max .r4-hero-motto {
+    font-size: clamp(24px,3.1vw,44px) !important;
+  }
+  body.homepage-premium-max .r4-hero-claim {
+    font-size: clamp(18px,1.9vw,28px) !important;
+  }
+  body.homepage-premium-max .r4-hero-description {
+    font-size: clamp(12px,1.04vw,15px) !important;
+  }
+  body.homepage-premium-max .r4-hero-actions .r4-btn {
+    font-size: 16px !important;
+    min-height: 49px !important;
+  }
+}
+@media (max-width: 1180px) {
+  body.homepage-premium-max .r4-hero {
+    background: linear-gradient(125deg,#003b3d 0%,#00262f 100%) !important;
+  }
+  body.homepage-premium-max .r4-hero-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    position: relative !important;
+    z-index: 3 !important;
+  }
+  body.homepage-premium-max .r4-hero h1 {
+    white-space: normal !important;
+    font-size: clamp(27px,4.3vw,48px) !important;
+  }
+  body.homepage-premium-max .r4-hero-motto {
+    white-space: normal !important;
+    font-size: clamp(27px,4.1vw,46px) !important;
+  }
+  body.homepage-premium-max .r4-hero-claim {
+    white-space: normal !important;
+    font-size: clamp(17px,2.4vw,27px) !important;
+  }
+  body.homepage-premium-max .r4-hero-art {
+    background-image: linear-gradient(90deg,rgba(0,50,51,.92),rgba(0,49,48,.16) 80%), url("/assets/gracz-hero-mobile-art-r14.webp") !important;
+  }
+}
+@media (max-width: 680px) {
+  body.homepage-premium-max .r4-hero-copy {
+    padding: 25px 18px 14px !important;
+  }
+  body.homepage-premium-max .r4-hero h1 { font-size: clamp(26px,7.6vw,38px) !important; }
+  body.homepage-premium-max .r4-hero-motto { font-size: clamp(25px,7.5vw,37px) !important; }
+  body.homepage-premium-max .r4-hero-claim { font-size: clamp(16px,4.5vw,23px) !important; }
+  body.homepage-premium-max .r4-hero-description { font-size: 13px !important; }
+  body.homepage-premium-max .r4-hero-actions {
+    flex-wrap: wrap !important;
+    gap: 9px !important;
+  }
+  body.homepage-premium-max .r4-hero-actions .r4-btn {
+    font-size: 14px !important;
+    min-height: 43px !important;
+    padding: 8px 11px !important;
+  }
+  body.homepage-premium-max .r4-owner-picture::after {
+    background: linear-gradient(0deg,#003336 0%,transparent 34%),linear-gradient(90deg,rgba(0,55,53,.36),transparent 85%) !important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-shortcuts {
+    border-radius: 10px !important;
+    margin-top: 8px !important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-games-grid .r4-game {
+    border-radius: 11px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.homepage-premium-max .r4-shortcuts a {transition:none!important;transform:none!important}
+}
+
+/* Mobile LCP: use only preloaded picture, never load duplicate decorative CSS hero. */
+@media (max-width: 680px) {
+  body.homepage-premium-max .r4-hero-art {
+    background-image: none !important;
+    background-color: transparent !important;
+  }
+}
+
+/* Approved Owner Crown: hand-coded vector SVG traced 1:1 from the accepted artwork
+   (same 60x49 proportions), served same-origin from /assets/ under the CSP.
+   skewX(18deg) cancels the rule's inherited skew(-18deg) so the crown stays
+   upright, symmetric and centred between the decorative lines. */
+body.homepage-premium-max .r4-hero-rule {
+  height: 38px !important;
+  min-height: 38px !important;
+}
+body.homepage-premium-max .r4-hero-rule::after {
+  content: "" !important;
+  display: block !important;
+  width: 52px;
+  height: 43px;
+  transform: translate(-50%, -52%) skewX(18deg);
+  background-image: url("/assets/gracz-crown-premium.svg") !important;
+  background-position: center !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  font-size: 0 !important;
+  text-shadow: none !important;
+  color: transparent !important;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.42)) drop-shadow(0 0 7px rgba(255,208,103,.2));
+}
+@media (max-width:680px) {
+  body.homepage-premium-max .r4-hero-rule {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  body.homepage-premium-max .r4-hero-rule::after {
+    width: 44px;
+    height: 37px;
+  }
+}
+
+/* Owner-approved 2026-11-09: five compact premium console tiles, absolutely no neon. */
+body.homepage-premium-max #nasze-gry .r4-game-premium{
+  display:flex; flex-direction:column; min-width:0;
+  border:1px solid #c39a54!important; border-radius:19px!important;
+  background:#003331!important; box-shadow:0 5px 15px rgba(0,0,0,.16)!important;
+  color:#f8edcf; text-decoration:none; overflow:hidden;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium:hover,
+body.homepage-premium-max #nasze-gry .r4-game-premium:focus-within{
+  border-color:#f4d28a!important; box-shadow:0 7px 18px rgba(0,0,0,.21)!important;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-image{
+  width:100%;height:clamp(147px,12vw,190px);flex:none;
+  background-color:#003331;background-size:cover;background-position:center;
+  border-bottom:0;filter:none!important;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-img-thousand{
+  background-image:url("/assets/home-board-thousand.svg");
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-img-poker{
+  background-image:url("/assets/home-board-poker.svg");
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-body{
+  padding:9px 11px 12px;gap:8px;min-height:153px;
+  display:flex;flex-direction:column;align-items:stretch;flex:1;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-title-row{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium h3{
+  margin:0;min-width:0;flex:1;
+  font:700 clamp(16px,1.23vw,21px)/1.08 Georgia,"Times New Roman",serif!important;
+  color:#fff1ce!important;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-play{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:25px;border:1px solid #d6a658;
+  background:linear-gradient(180deg,#f9db95,#e8b655);
+  color:#172328!important;box-shadow:none!important;
+  font:800 clamp(10px,.72vw,12px)/1.1 Montserrat,Arial,sans-serif;
+  min-height:34px;padding:7px 9px;text-align:center;text-decoration:none;
+  white-space:nowrap;cursor:pointer;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-play:focus-visible,
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-academy:focus-visible{
+  outline:2px solid #fff4c9;outline-offset:3px;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-coming{
+  background:#153f40;color:#e8d7ad!important;border-color:#b29157;
+  cursor:default;opacity:.82;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium p{
+  margin:0;flex:1;min-height:0!important;
+  font:400 12px/1.42 Arial,sans-serif;color:#e2e8e3!important;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-academy{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;margin-top:auto;padding:7px 6px;min-height:32px;
+  border:1px solid #c89d52;border-radius:22px;
+  background:#003f3e;color:#f8e8bc!important;
+  font:700 11px/1.2 Montserrat,Arial,sans-serif;
+  text-align:center;text-decoration:none;
+}
+body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-academy span{
+  color:#f0cb80;font-size:15px;
+}
+@media(max-width:680px){
+  body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-image{height:clamp(106px,31vw,148px)}
+  body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-body{min-height:165px;padding:9px 8px 11px}
+  body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-title-row{align-items:flex-start;flex-direction:column;gap:7px}
+  body.homepage-premium-max #nasze-gry .r4-game-premium .r4-game-play{min-height:31px;padding:6px 10px}
+  body.homepage-premium-max #nasze-gry .r4-game-premium h3{font-size:17px!important}
+}
+
+/* Owner-approved 2026-11-09: enlarged Chess console preview on thumbnail hover.
+   Mouse/trackpad only; touch devices keep the standard buttons. The preview is
+   positioned outside the card's containing block, so overflow:hidden never clips it.
+   The Owner image is cropped exactly to its outer gold frame (588x329, transparent
+   rounded corners): no extra padding, background, border or shadow around it. */
+body.homepage-premium-max #nasze-gry .r4-game-preview{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:681px){
+  body.homepage-premium-max #nasze-gry .r4-games-grid{position:relative}
+  body.homepage-premium-max #nasze-gry .r4-game-chess{position:static}
+  body.homepage-premium-max #nasze-gry .r4-game-preview{
+    position:absolute;top:0;left:0;z-index:20;
+    box-sizing:border-box;width:min(588px,100%,calc((100vh - 32px) * 588 / 329));
+    padding:0;border:0;background:none;box-shadow:none;
+    border-radius:4.8%/8.6%;overflow:hidden;
+    pointer-events:none;opacity:0;
+    transition:opacity .15s ease;
+    transition:opacity .15s ease,display .15s allow-discrete;
+  }
+  body.homepage-premium-max #nasze-gry .r4-img-chess:hover + .r4-game-preview{display:block;opacity:1}
+  @starting-style{
+    body.homepage-premium-max #nasze-gry .r4-img-chess:hover + .r4-game-preview{opacity:0}
+  }
+  body.homepage-premium-max #nasze-gry .r4-game-preview img{
+    display:block;width:100%;height:auto;
+  }
+  /* Where supported, anchor to the thumbnail and flip to stay inside the viewport. */
+  @supports (position-try-fallbacks:flip-block){
+    body.homepage-premium-max #nasze-gry .r4-img-chess{anchor-name:--gracz-chess-thumb}
+    body.homepage-premium-max #nasze-gry .r4-game-preview{
+      position:fixed;position-anchor:--gracz-chess-thumb;
+      top:anchor(top);left:anchor(left);width:min(588px,calc(100vw - 32px),calc((100vh - 32px) * 588 / 329));
+      position-try-fallbacks:flip-block,--gracz-preview-in-view;
+    }
+    @position-try --gracz-preview-in-view{top:auto;bottom:16px}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  body.homepage-premium-max #nasze-gry .r4-game-preview{transition:none}
+}
+
+/* Warcaby: reuse the approved no-neon Chess preview mechanism. Visible only
+   while hovering over the miniature board, not over the entire card. */
+@media (hover:hover) and (pointer:fine) and (min-width:681px){
+  body.homepage-premium-max #nasze-gry .r4-game-checkers{position:static}
+  body.homepage-premium-max #nasze-gry .r4-img-checkers:hover + .r4-game-preview{display:block;opacity:1}
+  @starting-style{
+    body.homepage-premium-max #nasze-gry .r4-img-checkers:hover + .r4-game-preview{opacity:0}
+  }
+  @supports (position-try-fallbacks:flip-block){
+    body.homepage-premium-max #nasze-gry .r4-img-checkers{anchor-name:--gracz-checkers-thumb}
+    body.homepage-premium-max #nasze-gry .r4-game-checkers .r4-game-preview{
+      position:fixed;position-anchor:--gracz-checkers-thumb;
+      top:anchor(top);left:anchor(left);
+      width:min(588px,calc(100vw - 32px),calc((100vh - 32px) * 588 / 329));
+      position-try-fallbacks:flip-block,--gracz-preview-in-view;
+    }
+  }
+}
+
+/* Gomoku: same owner-approved flat preview as Chess and Warcaby.
+   Show only when the pointer is over the miniature board. */
+@media (hover:hover) and (pointer:fine) and (min-width:681px){
+  body.homepage-premium-max #nasze-gry .r4-game-gomoku{position:static}
+  body.homepage-premium-max #nasze-gry .r4-img-gomoku:hover + .r4-game-preview{display:block;opacity:1}
+  @starting-style{
+    body.homepage-premium-max #nasze-gry .r4-img-gomoku:hover + .r4-game-preview{opacity:0}
+  }
+  @supports (position-try-fallbacks:flip-block){
+    body.homepage-premium-max #nasze-gry .r4-img-gomoku{anchor-name:--gracz-gomoku-thumb}
+    body.homepage-premium-max #nasze-gry .r4-game-gomoku .r4-game-preview{
+      position:fixed;position-anchor:--gracz-gomoku-thumb;
+      top:anchor(top);left:anchor(left);
+      width:min(588px,calc(100vw - 32px),calc((100vh - 32px) * 588 / 329));
+      position-try-fallbacks:flip-block,--gracz-preview-in-view;
+    }
+  }
+}
+
+/* Tysiąc and Poker treningowy: same approved hover preview mechanism.
+   These cards are near the right edge of the grid, so align the right edge
+   of each popup to its own thumbnail. No neon, extra icon, or card resizing. */
+@media (hover:hover) and (pointer:fine) and (min-width:681px){
+  body.homepage-premium-max #nasze-gry .r4-game-thousand,
+  body.homepage-premium-max #nasze-gry .r4-game-poker{position:static}
+  body.homepage-premium-max #nasze-gry .r4-game-thousand .r4-game-preview,
+  body.homepage-premium-max #nasze-gry .r4-game-poker .r4-game-preview{
+    left:auto;right:0
+  }
+  body.homepage-premium-max #nasze-gry .r4-img-thousand:hover + .r4-game-preview,
+  body.homepage-premium-max #nasze-gry .r4-img-poker:hover + .r4-game-preview{
+    display:block;opacity:1
+  }
+  @starting-style{
+    body.homepage-premium-max #nasze-gry .r4-img-thousand:hover + .r4-game-preview,
+    body.homepage-premium-max #nasze-gry .r4-img-poker:hover + .r4-game-preview{opacity:0}
+  }
+  @supports (position-try-fallbacks:flip-block){
+    body.homepage-premium-max #nasze-gry .r4-img-thousand{anchor-name:--gracz-thousand-thumb}
+    body.homepage-premium-max #nasze-gry .r4-img-poker{anchor-name:--gracz-poker-thumb}
+    body.homepage-premium-max #nasze-gry .r4-game-thousand .r4-game-preview{
+      position:fixed;position-anchor:--gracz-thousand-thumb;
+      top:anchor(top);right:anchor(right);left:auto;
+      width:min(588px,calc(100vw - 32px),calc((100vh - 32px) * 588 / 329));
+      position-try-fallbacks:--gracz-preview-left-safe,flip-block,--gracz-preview-in-view
+    }
+    body.homepage-premium-max #nasze-gry .r4-game-poker .r4-game-preview{
+      position:fixed;position-anchor:--gracz-poker-thumb;
+      top:anchor(top);right:anchor(right);left:auto;
+      width:min(588px,calc(100vw - 32px),calc((100vh - 32px) * 588 / 329));
+      position-try-fallbacks:--gracz-preview-left-safe,flip-block,--gracz-preview-in-view
+    }
+    @position-try --gracz-preview-left-safe{right:auto;left:16px}
+  }
+}
+
+/* Mobile-first landing: one primary game entry. Desktop/tablet layouts unchanged. */
+@media (max-width: 680px) {
+  body.homepage-premium-max .r4-homepage .r4-hero {
+    overflow: visible !important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-hero-copy {
+    align-items: stretch !important;
+    padding: 20px 18px 18px !important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-hero h1 {
+    margin-bottom: 8px !important;
+    font-size: clamp(25px, 7.4vw, 36px) !important;
+    white-space: normal !important;
+    line-height: 1.13 !important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-hero-motto {
+    margin: 0 0 12px !important;
+    font-size: clamp(16px, 4vw, 21px) !important;
+    line-height: 1.3 !important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-hero-claim,
+  body.homepage-premium-max .r4-homepage .r4-hero-rule,
+  body.homepage-premium-max .r4-homepage .r4-hero-description,
+  body.homepage-premium-max .r4-homepage .r4-hero-actions,
+  body.homepage-premium-max .r4-homepage .r4-shortcuts {
+    display: none !important;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-strip {
+    order: 6;
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-menu {
+    width: 100%;
+    max-width: 100%;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-menu > summary {
+    min-height: 54px;
+    border-radius: 12px;
+    font-size: 17px;
+    background: #076064;
+    border: 1px solid #e1bf74;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .2);
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-links {
+    position: static;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    transform: none;
+    box-shadow: none;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-links a {
+    min-height: 50px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+/* OWNER-approved hand-illustrated Full Premium mobile composition.
+   CSS-only decoration; mobile-first artwork is editable HTML/SVG, no screenshots. */
+.mobile-header-search,.mobile-painted-art,.mobile-illustrated-featured{display:none}
+@media (max-width:680px){
+  body.homepage-premium-max{background:#003b3c}
+  body.homepage-premium-max .site-header{
+    background:#003a3a!important;
+    border-bottom:3px solid #ddb663!important;
+    min-height:68px!important;height:68px!important;
+    box-shadow:none!important;
+  }
+  body.homepage-premium-max .site-header .header-inner{
+    position:relative!important;
+    width:100%!important;max-width:none!important;
+    padding:0 14px!important;height:65px!important;
+    display:flex!important;align-items:center!important;
+  }
+  body.homepage-premium-max .site-header .logo.home-header-logo{
+    display:block!important;flex:0 0 auto!important;
+    font-family:Georgia,"Times New Roman",serif!important;
+    font-style:italic!important;font-size:clamp(27px,8.2vw,37px)!important;
+    font-weight:800!important;line-height:1!important;
+    color:#f7e7be!important;text-shadow:1px 2px 0 #164344;
+    margin:0!important;padding:0!important;
+  }
+  body.homepage-premium-max .site-header .logo.home-header-logo::before{
+    content:"♛";position:absolute;top:0;left:27px;
+    color:#edc96e;font-size:21px;line-height:1;
+    font-style:normal;text-shadow:none;pointer-events:none;
+  }
+  body.homepage-premium-max .site-header .mobile-header-search{
+    display:flex!important;align-items:center;justify-content:center;
+    width:43px;height:43px;margin-left:auto;margin-right:52px;
+    color:#f2d486;border:1px solid #c79e53;border-radius:9px;
+    text-decoration:none;flex:0 0 auto;
+  }
+  body.homepage-premium-max .site-header .mobile-header-search svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8}
+  body.homepage-premium-max .site-header .mobile-header-search:focus-visible{
+    outline:3px solid #fff2ca;outline-offset:3px;
+  }
+  body.homepage-premium-max .site-header .icon-btn.burger{
+    position:absolute!important;right:13px;top:11px;
+    width:43px!important;height:43px!important;
+    border:1px solid #c79e53!important;border-radius:9px!important;
+    color:#f2d486!important;
+    background:#024142!important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-hero{
+    display:block!important;position:relative!important;
+    height:auto!important;min-height:0!important;
+    padding:0!important;overflow:visible!important;
+    isolation:isolate;
+    border:0!important;border-bottom:2px solid #c9a25c!important;
+    background:
+      repeating-linear-gradient(164deg,transparent 0 4px,rgba(255,237,174,.025) 5px 6px,transparent 7px 14px),
+      radial-gradient(ellipse at 25% 23%,#075e5b 0%,transparent 65%),
+      linear-gradient(160deg,#014649,#003535 78%)!important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-console-stage,
+  body.homepage-premium-max .r4-homepage .r4-hero-art{display:none!important}
+  body.homepage-premium-max .r4-homepage .r4-hero-copy{
+    width:100%!important;max-width:none!important;
+    position:relative!important;inset:auto!important;
+    height:auto!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:flex-start!important;
+    padding:24px 15px 20px!important;
+    box-sizing:border-box!important;text-align:center!important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-hero h1{
+    order:1!important;color:#f8e8c1!important;
+    font-family:Georgia,"Times New Roman",serif!important;
+    font-size:clamp(28px,8.2vw,40px)!important;
+    line-height:1.06!important;letter-spacing:-.025em!important;
+    font-weight:800!important;font-style:italic;
+    text-shadow:1px 2px 0 #164f4c!important;
+    margin:3px 0 13px!important;max-width:100%!important;
+  }
+  body.homepage-premium-max .r4-homepage .r4-hero h1 span{color:#f8e8c1!important}
+  body.homepage-premium-max .r4-homepage .r4-hero-motto{
+    order:2!important;color:#f3e2ba!important;
+    font-family:Georgia,"Times New Roman",serif!important;
+    font-size:clamp(17px,5.3vw,23px)!important;
+    font-style:italic!important;font-weight:500!important;
+    margin:0 0 9px!important;text-align:center!important;
+    line-height:1.25!important;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-painted-art{
+    display:block!important;order:3!important;
+    width:min(100%,380px);height:auto;max-height:159px;
+    margin:1px auto 8px;overflow:visible;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-strip{
+    order:6!important;margin-top:0!important;max-width:100%!important;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-menu > summary{
+    min-height:54px!important;width:100%;font-family:Georgia,"Times New Roman",serif!important;
+    font-size:clamp(20px,6vw,26px)!important;font-style:italic;
+    font-weight:800!important;letter-spacing:.01em;
+    border:3px double #ebc66e!important;border-radius:18px!important;
+    background:linear-gradient(165deg,#087474,#004546)!important;
+    color:#fae9c1!important;box-shadow:inset 0 0 0 2px #16585a,0 3px 0 #002c2e!important;
+    text-shadow:1px 1px 0 #063b3d;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-links{
+    z-index:20;border:2px solid #e4bc65!important;border-radius:15px!important;
+    background:#004647!important;box-shadow:none!important;
+  }
+  body.homepage-premium-max .r4-homepage .quick-play-links a{
+    background:#075557!important;border:1px solid #d9b569;
+    color:#fae8c3!important;min-height:47px;font-family:Georgia,"Times New Roman",serif;
+    font-size:19px;font-weight:800;box-shadow:none;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-illustrated-featured{
+    display:block!important;position:relative;
+    width:100%;max-width:none;
+    box-sizing:border-box;padding:22px 13px 30px;margin:0;
+    background:
+      repeating-linear-gradient(153deg,transparent 0 5px,rgba(247,221,153,.023) 6px 7px,transparent 8px 15px),
+      linear-gradient(140deg,#003e40,#002c2f 90%);
+    border-bottom:1px solid #b69254;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-illustrated-featured h2{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    margin:0 auto 15px;padding:0;color:#f5e4bd;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(25px,7.4vw,36px);font-style:italic;
+    font-weight:800;line-height:1.25;text-align:center;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-featured-crown{
+    color:#f0c66a;font-size:31px;line-height:1;display:block;margin-bottom:5px;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-illustrated-featured h2 span:last-child{
+    padding:4px 18px 6px;
+    border:2px solid #dbb564;border-radius:28px;
+    background:linear-gradient(115deg,#075c5e,#004144);
+    box-shadow:inset 0 0 0 2px #0f4244;
+    white-space:nowrap;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-featured-grid{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(6px,2.2vw,11px);width:100%;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-featured-card{
+    box-sizing:border-box;min-width:0;
+    display:flex;flex-direction:column;align-items:center;
+    border:2px solid #e3bc65;border-radius:16px;
+    overflow:hidden;text-decoration:none;color:#f8e8c7;
+    background:#043b3d;box-shadow:inset 0 0 0 1px #926f36;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-card-art{
+    display:block;width:100%;height:auto;aspect-ratio:108 / 110;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-featured-card strong{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(13px,4.3vw,19px);
+    font-weight:800;font-style:italic;line-height:1.3;
+    padding:7px 2px 3px;text-align:center;
+    white-space:nowrap;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-featured-arrow{
+    display:flex;justify-content:center;align-items:center;
+    width:33px;height:33px;border:2px solid #edc56b;
+    border-radius:50%;margin:5px 0 9px;font-size:22px;
+    line-height:1;color:#f9e6b9;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-featured-card:focus-visible{
+    outline:3px solid #fff0c8;outline-offset:3px;
+  }
+  body.homepage-premium-max .r4-homepage .mobile-featured-card:active{
+    background:#096062;
+  }
+}
+
+/* Owner-approved GRACZ.PL mobile COMIC / OFFICE design — mobile only. */
+.comic-mobile,.comic-header-profile{display:none}
+@media(max-width:680px){
+body.homepage-premium-max{background:#fffcf8!important}
+body.homepage-premium-max .site-header{
+  height:65px!important;min-height:65px!important;z-index:110!important;
+  background:#fffefa!important;border-bottom:3px solid #151515!important;
+  box-shadow:none!important
+}
+body.homepage-premium-max .site-header .header-inner{
+  height:62px!important;padding:0 13px!important;max-width:none!important;
+}
+body.homepage-premium-max .site-header .logo.home-header-logo{
+  position:absolute!important;left:50%;top:15px!important;transform:translateX(-50%);
+  margin:0!important;padding:0!important;z-index:1;white-space:nowrap;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(24px,7.9vw,36px)!important;font-style:italic!important;
+  font-weight:900!important;color:#0b1113!important;text-shadow:none!important;
+}
+body.homepage-premium-max .site-header .logo.home-header-logo::before{display:none!important}
+body.homepage-premium-max .site-header .logo.home-header-logo span{color:#ed2031!important}
+body.homepage-premium-max .site-header .icon-btn.burger{
+  position:absolute!important;top:10px!important;left:12px!important;right:auto!important;
+  width:41px!important;height:42px!important;
+  border:0!important;border-radius:6px!important;
+  background:#fff!important;color:#101010!important;z-index:2!important;
+}
+body.homepage-premium-max .site-header .mobile-header-search{
+  position:absolute!important;top:12px!important;right:54px!important;left:auto!important;
+  width:38px!important;height:38px!important;margin:0!important;padding:7px!important;
+  border:0!important;color:#141414!important;background:transparent!important;
+  z-index:2!important;
+}
+body.homepage-premium-max .site-header .comic-header-profile{
+  position:absolute!important;top:13px;right:12px;width:36px;height:36px;
+  display:flex!important;align-items:center;justify-content:center;
+  background:#0c1518;color:#fff;border-radius:8px;
+  z-index:2;text-decoration:none;
+}
+body.homepage-premium-max .site-header .comic-header-profile svg{width:24px;height:24px}
+body.homepage-premium-max .site-header .comic-header-profile:focus-visible{
+  outline:3px solid #e21c2d;outline-offset:3px;
+}
+body.homepage-premium-max .r4-homepage>.r4-hero,
+body.homepage-premium-max .r4-homepage>.mobile-illustrated-featured,
+body.homepage-premium-max .r4-homepage>.r4-shortcuts,
+body.homepage-premium-max .r4-homepage>#nasze-gry{display:none!important}
+body.homepage-premium-max .r4-homepage{
+  background:#fffcf8!important;
+}
+body.homepage-premium-max .r4-homepage>.comic-mobile{
+  display:block!important;max-width:none!important;
+  margin:0!important;padding:0 0 12px!important;
+  box-sizing:border-box!important;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 13% 14%,rgba(15,181,181,.06),transparent 21%),
+    radial-gradient(circle at 89% 54%,rgba(240,33,48,.045),transparent 22%),
+    #fffdfa!important;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#111!important;
+}
+body.homepage-premium-max .comic-scene-wrap{
+  position:relative;width:100%;overflow:hidden;
+  aspect-ratio:720 / 338;
+  border-bottom:5px solid #101010;
+  background:#fdf9ed;
+}
+body.homepage-premium-max .comic-scene-art{
+  display:block!important;width:100%;height:100%;
+}
+body.homepage-premium-max .comic-screen-copy{
+  position:absolute;left:49.7%;top:15%;width:46%;
+  height:58%;transform:rotate(-3deg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;pointer-events:none;
+  font-weight:900;font-style:italic;
+  color:#0d1113!important;
+}
+body.homepage-premium-max .comic-screen-star{
+  display:block;color:#f8c431;text-shadow:1px 2px #171717;
+  font-size:clamp(13px,4.3vw,26px);line-height:1;
+}
+body.homepage-premium-max #comic-mobile-title{
+  display:block;width:100%;font-family:Arial,Helvetica,sans-serif;
+  font-size:clamp(15px,5vw,30px);line-height:1.04;
+  font-weight:950;letter-spacing:-.06em;
+  text-shadow:none!important;
+}
+body.homepage-premium-max #comic-mobile-title span{display:block}
+body.homepage-premium-max .comic-screen-stroke{
+  display:block;width:72%;height:5px;margin-top:8px;
+  background:#e82331;transform:skewX(-22deg) rotate(-2deg);
+}
+body.homepage-premium-max .comic-tagline{
+  width:calc(100% - 20px);margin:-3px auto 9px;padding:10px 7px 9px;
+  position:relative;z-index:2;
+  text-align:center;font-size:clamp(11px,3.4vw,17px);line-height:1.2;
+  font-style:italic;font-weight:900;
+  border:2px solid #141414;border-radius:24px;
+  background:#fffdfa!important;color:#111!important;
+}
+body.homepage-premium-max .comic-tagline b{color:#e51c30;font-size:1.1em}
+body.homepage-premium-max .comic-auth{
+  display:grid;grid-template-columns:1fr 1fr;gap:11px;
+  padding:5px 15px 14px;
+}
+body.homepage-premium-max .comic-btn{
+  display:flex;align-items:center;justify-content:center;
+  min-width:0;min-height:48px;padding:9px 4px;
+  border:3px solid #101010;border-radius:28px;
+  box-shadow:2px 4px 0 #161616;
+  text-align:center;text-decoration:none;
+  font-size:clamp(13px,4vw,19px);font-weight:900;
+  font-style:italic;white-space:nowrap;
+}
+body.homepage-premium-max .comic-login{background:#00676e;color:#fff}
+body.homepage-premium-max .comic-register{background:#e52535;color:#fff}
+body.homepage-premium-max .comic-games{
+  position:relative;
+  padding:5px 10px 14px;
+  background:
+    linear-gradient(159deg,transparent 0 86%,rgba(0,161,170,.07) 86% 94%,transparent 94%),
+    #fffdfa;
+}
+body.homepage-premium-max .comic-games h2{
+  display:flex;align-items:center;gap:8px;
+  justify-content:center;margin:3px 0 13px!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(23px,6.2vw,34px)!important;
+  font-style:italic;font-weight:950;
+  text-align:center;color:#111!important;
+}
+body.homepage-premium-max .comic-games h2::before,
+body.homepage-premium-max .comic-games h2::after{
+  content:"";display:block;width:20%;height:5px;
+  transform:skewX(-22deg);background:#ef2338
+}
+body.homepage-premium-max .comic-game-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;gap:clamp(5px,2.4vw,11px);
+  width:100%;max-width:none!important;
+}
+body.homepage-premium-max .comic-game-card{
+  min-width:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;
+  border:3px solid #101010;border-radius:15px;
+  padding:4px 3px 8px;
+  background:
+    linear-gradient(143deg,rgba(14,174,182,.19),transparent 29%),
+    #063d45!important;
+  box-shadow:2px 3px 0 #111;
+}
+body.homepage-premium-max .comic-game-card img{
+  display:block;width:100%;height:auto;
+  aspect-ratio:1/1;object-fit:contain;object-position:center;
+  background:#fff9eb;border:2px solid #181818;border-radius:7px;
+}
+body.homepage-premium-max .comic-game-card h3{
+  margin:7px 0 8px!important;
+  font-size:clamp(14px,4.1vw,21px)!important;
+  font-weight:900;font-style:italic;
+  line-height:1;color:#fff!important;
+  text-align:center;white-space:nowrap;
+}
+body.homepage-premium-max .comic-game-card a{
+  display:flex;align-items:center;justify-content:center;
+  text-decoration:none;color:#fff!important;
+  min-height:37px;box-sizing:border-box;
+  width:94%;padding:5px 1px;
+  font-size:clamp(12px,3.5vw,18px);
+  line-height:1;font-weight:900;font-style:italic;
+  border-radius:30px;border:2px solid #111;
+  box-shadow:1px 2px 0 #131313;
+  background:#e92334!important;
+}
+body.homepage-premium-max .comic-game-card a:focus-visible{
+  outline:3px solid #ffdc38;outline-offset:3px
+}
+body.homepage-premium-max .comic-newsletter{
+  display:grid;grid-template-columns:1.1fr 1fr;gap:9px;align-items:center;
+  width:calc(100% - 26px);margin:10px auto 13px;
+  border:3px solid #111;border-radius:22px;padding:12px;
+  background:#fff!important;box-shadow:3px 4px 0 #1b1b1b;
+}
+body.homepage-premium-max .comic-newsletter h2{
+  font-size:clamp(19px,5.4vw,28px)!important;
+  margin:0 0 5px!important;color:#111!important;
+  font-weight:900!important;font-style:italic;
+}
+body.homepage-premium-max .comic-newsletter p{
+  color:#111;font-size:clamp(10px,3vw,14px);
+  line-height:1.22;margin:0
+}
+body.homepage-premium-max .comic-newsletter button{
+  cursor:pointer;border:3px solid #111;border-radius:25px;
+  background:#ee2334!important;color:white!important;
+  font-size:clamp(14px,4vw,20px);font-weight:900;font-style:italic;
+  min-height:48px;padding:8px;box-shadow:2px 3px 0 #141414;
+}
+body.homepage-premium-max .comic-bottom-nav{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:2px;margin:4px 4px 0;padding:9px 2px 10px;
+  border-top:3px solid #131313;background:#fff!important;
+}
+body.homepage-premium-max .comic-bottom-nav a,
+body.homepage-premium-max .comic-bottom-nav button{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;
+  min-width:0;min-height:50px;border:0;background:transparent!important;
+  color:#101010!important;text-decoration:none;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:clamp(9px,2.55vw,13px);font-weight:800;
+  line-height:1.1;text-align:center;
+  padding:4px 1px;cursor:pointer;
+}
+body.homepage-premium-max .comic-bottom-nav [aria-current]{
+  text-decoration:underline;text-decoration-color:#e82535;
+  text-decoration-thickness:3px;text-underline-offset:5px;
+}
+body.homepage-premium-max .comic-bottom-nav span[aria-hidden]{
+  display:block;font-size:clamp(23px,7vw,31px);
+  line-height:1;
+}
+body.homepage-premium-max .comic-bottom-nav :is(a,button):focus-visible,
+body.homepage-premium-max .comic-newsletter button:focus-visible,
+body.homepage-premium-max .comic-btn:focus-visible{
+  outline:3px solid #f4b72f;outline-offset:3px;
+}
+}

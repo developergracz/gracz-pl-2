@@ -1,0 +1,1442 @@
+/* GRACZ NEXT: accepted GRACZ.PL homepage, flat premium hero.
+   Scoped to the home page; game consoles, authentication and APIs are untouched. */
+#public-portal[data-page='home'] .r4-hero.owner-accepted-hero {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: minmax(320px, 0.92fr) minmax(680px, 1.88fr) !important;
+  align-items: center !important;
+  gap: clamp(22px, 2.2vw, 42px) !important;
+  margin: 0 auto !important;
+  padding: clamp(24px, 3vw, 46px) 2.1% 22px !important;
+  width: 100% !important;
+  max-width: 1760px !important;
+  min-height: 0 !important;
+  isolation: isolate;
+  background: #002e30 !important;
+  color: #fff6e8 !important;
+  overflow: visible !important;
+  border: 0 !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero::before,
+#public-portal[data-page='home'] .owner-accepted-hero::after,
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-rule::after {
+  display: none !important;
+  content: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero *,
+#public-portal[data-page='home'] .owner-accepted-hero *::before,
+#public-portal[data-page='home'] .owner-accepted-hero *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-copy {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  background: none !important;
+  position: relative !important;
+  inset: auto !important;
+  text-align: left !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero h1 {
+  width: 100% !important;
+  max-width: none !important;
+  font:
+    700 clamp(38px, 3.4vw, 62px)/1.06 Georgia,
+    serif !important;
+  letter-spacing: -0.036em !important;
+  color: #fff5e6 !important;
+  margin: 0 0 14px !important;
+  text-align: left !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero h1 span {
+  color: #f6d079 !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-motto {
+  font:
+    italic 700 clamp(23px, 2.2vw, 39px)/1.18 Georgia,
+    serif !important;
+  color: #ffd16a !important;
+  text-align: left !important;
+  margin: 0 0 14px !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-rule {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 33px !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 0 13px !important;
+  border: 0 !important;
+  color: #fbd278 !important;
+  background: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-rule::before {
+  display: block !important;
+  position: static !important;
+  content: '♛' !important;
+  font:
+    700 31px Georgia,
+    serif;
+  color: #fbd278;
+  border-bottom: 1px solid #d6ab57;
+  width: 100%;
+  text-align: center;
+  line-height: 1.2;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-claim {
+  font:
+    700 clamp(25px, 2.2vw, 37px)/1.07 Georgia,
+    serif !important;
+  color: #fff6e8 !important;
+  text-align: center !important;
+  margin: 0 0 15px !important;
+  max-width: 100% !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-description {
+  color: #f1f5f0 !important;
+  font:
+    400 clamp(15px, 1.1vw, 18px)/1.35 Arial,
+    sans-serif !important;
+  max-width: 560px !important;
+  margin: 0 0 13px !important;
+  text-align: left !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-description strong {
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-description strong span {
+  color: #f34253 !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions {
+  position: static !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1.24fr !important;
+  gap: 9px 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  transform: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions .r4-btn,
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions .r4-btn-gomoku {
+  position: static !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 49px !important;
+  padding: 10px 12px !important;
+  border: 1px solid #ddc48a !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+  background: #003c3c !important;
+  font:
+    700 clamp(14px, 1.12vw, 18px)/1.2 Arial,
+    sans-serif !important;
+  letter-spacing: -0.01em !important;
+  text-decoration: none !important;
+  transform: none !important;
+  text-align: center !important;
+  opacity: 1 !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions .r4-btn-gold,
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions .owner-quick {
+  background: #ffd36d !important;
+  color: #00383a !important;
+  border-color: #ffd36d !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-game-cta-stack {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  min-height: 49px;
+  grid-column: 1 / -1;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-game-cta-stack .r4-btn {
+  display: none !important;
+}
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='warcaby']
+  .r4-game-cta-stack
+  [data-game='warcaby'],
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='szachy']
+  .r4-game-cta-stack
+  [data-game='szachy'],
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='gomoku']
+  .r4-game-cta-stack
+  [data-game='gomoku'],
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='soon']
+  .r4-game-cta-stack
+  [data-game='soon'] {
+  display: flex !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-quick {
+  grid-column: 1/-1;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-console {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px !important;
+  border: 2px solid #e5e7dd;
+  border-radius: 17px;
+  background: #003438;
+  color: #fff;
+}
+#public-portal[data-page='home'] .owner-console-toplinks {
+  display: flex;
+  gap: clamp(10px, 1.9vw, 23px);
+  overflow: hidden;
+  white-space: nowrap;
+  font:
+    600 clamp(11px, 0.85vw, 14px) Arial,
+    sans-serif;
+  color: #e6ebe7;
+  padding: 2px 5px;
+}
+#public-portal[data-page='home'] .owner-console-toplinks span {
+  white-space: nowrap;
+}
+#public-portal[data-page='home'] .owner-console-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(300px, 0.98fr);
+  align-items: stretch;
+  gap: 14px;
+}
+#public-portal[data-page='home'] .owner-console-board {
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e6dfcd;
+}
+#public-portal[data-page='home'] .owner-slide {
+  display: none !important;
+}
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='warcaby']
+  .owner-slide[data-owner-slide='warcaby'],
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='szachy']
+  .owner-slide[data-owner-slide='szachy'],
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='gomoku']
+  .owner-slide[data-owner-slide='gomoku'],
+#public-portal[data-page='home']
+  .owner-accepted-hero[data-hero-slide='soon']
+  .owner-slide[data-owner-slide='soon'] {
+  display: grid !important;
+}
+#public-portal[data-page='home'] .owner-square-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+}
+#public-portal[data-page='home'] .owner-square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  background: #e6dfcd;
+}
+#public-portal[data-page='home'] .owner-square.dark {
+  background: #39858a;
+}
+#public-portal[data-page='home'] .owner-axis-num,
+#public-portal[data-page='home'] .owner-axis-file {
+  position: absolute;
+  font:
+    800 clamp(9px, 0.8vw, 13px)/1 Arial,
+    sans-serif;
+  color: #003a3d;
+  z-index: 2;
+}
+#public-portal[data-page='home'] .owner-square.dark .owner-axis-num,
+#public-portal[data-page='home'] .owner-square.dark .owner-axis-file {
+  color: #fff7de;
+}
+#public-portal[data-page='home'] .owner-axis-num {
+  top: 3px;
+  left: 4px;
+}
+#public-portal[data-page='home'] .owner-axis-file {
+  bottom: 3px;
+  right: 4px;
+}
+#public-portal[data-page='home'] .owner-piece {
+  display: block;
+  width: 73%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #736650;
+  background: radial-gradient(circle at 42% 35%, #334145, #060e13 70%);
+}
+#public-portal[data-page='home'] .owner-piece.white {
+  background: #fff;
+  border: 3px solid #dbc7a1;
+  outline: 1px solid #c4c9c9;
+  outline-offset: -6px;
+}
+#public-portal[data-page='home'] .owner-chess-piece {
+  font:
+    500 clamp(25px, 3.1vw, 57px)/1 Georgia,
+    'DejaVu Sans',
+    serif;
+  color: #101d21;
+}
+#public-portal[data-page='home'] .owner-chess-piece.white {
+  color: #fffdf5;
+  -webkit-text-stroke: 1px #293a41;
+}
+#public-portal[data-page='home'] .owner-gomoku {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  background: #e3d5b2;
+}
+#public-portal[data-page='home'] .owner-gomoku-cell {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      #8c856a 50%,
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(50% - 0.5px),
+      #8c856a 50%,
+      transparent calc(50% + 0.5px)
+    );
+}
+#public-portal[data-page='home'] .owner-gomoku-stone {
+  position: relative;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #101e22;
+  border: 1px solid #101e22;
+}
+#public-portal[data-page='home'] .owner-gomoku-stone.white {
+  background: #fdfcf5;
+  border-color: #6f817d;
+}
+#public-portal[data-page='home'] .owner-soon {
+  place-content: center;
+  justify-items: center;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  color: #ffd77b;
+  background-color: #00383d;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 13% 13%;
+  text-align: center;
+}
+#public-portal[data-page='home'] .owner-soon .owner-soon-crown {
+  font:
+    700 clamp(33px, 4vw, 68px)/1 Georgia,
+    serif;
+  margin-bottom: 10px;
+}
+#public-portal[data-page='home'] .owner-soon strong {
+  max-width: 94%;
+  font:
+    700 clamp(24px, 2.25vw, 41px)/1.08 Georgia,
+    serif;
+}
+#public-portal[data-page='home'] .owner-console-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 15px;
+  padding: 12px 11px;
+  background: #fbf3e2;
+  color: #003b40;
+  font:
+    500 clamp(11px, 0.86vw, 14px)/1.28 Arial,
+    sans-serif;
+}
+#public-portal[data-page='home'] .owner-clocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin-bottom: 12px;
+  text-align: center;
+}
+#public-portal[data-page='home'] .owner-clocks > div:first-child {
+  border-right: 1px solid #d8ccad;
+}
+#public-portal[data-page='home'] .owner-clocks b {
+  display: block;
+  font-size: clamp(18px, 1.7vw, 27px);
+  line-height: 1.1;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+#public-portal[data-page='home'] .owner-clocks small {
+  display: block;
+  font-size: 11px;
+  margin-top: 5px;
+}
+#public-portal[data-page='home'] .owner-mode {
+  display: flex;
+  gap: 8px;
+  padding: 7px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: #f2e7cf;
+}
+#public-portal[data-page='home'] .owner-mode span {
+  width: 50%;
+  padding: 10px 4px;
+  text-align: center;
+  font-weight: 700;
+}
+#public-portal[data-page='home'] .owner-mode span:first-child {
+  background: #fff9ef;
+  border-radius: 10px;
+}
+#public-portal[data-page='home'] .owner-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+#public-portal[data-page='home'] .owner-controls span {
+  text-align: center;
+  font-size: clamp(9px, 0.76vw, 12px);
+  font-weight: 700;
+  flex: 1;
+}
+#public-portal[data-page='home'] .owner-panel-caption {
+  min-height: 22px;
+  text-align: center;
+  font-size: 11px;
+  margin: 0 0 8px;
+}
+#public-portal[data-page='home'] .owner-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #d8cfba;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+#public-portal[data-page='home'] .owner-tabs span {
+  text-align: center;
+  padding: 9px 4px;
+  font-weight: 750;
+}
+#public-portal[data-page='home'] .owner-tabs span:first-child {
+  color: #fff;
+  background: #006d68;
+}
+#public-portal[data-page='home'] .owner-bot-ad {
+  display: grid;
+  grid-template-columns: minmax(85px, 0.67fr) 1.5fr;
+  gap: 5px;
+  min-height: 0;
+  flex: 1;
+  padding: 10px;
+  border-radius: 11px;
+  color: #fff;
+  background: #003c40;
+}
+#public-portal[data-page='home'] .owner-bot-person {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #0b5b60;
+}
+#public-portal[data-page='home'] .owner-bot-person::before {
+  content: '';
+  position: absolute;
+  bottom: -24px;
+  width: 90%;
+  height: 70%;
+  border-radius: 44% 44% 10% 10%;
+  background: #167c91;
+  border: 4px solid #1b5064;
+}
+#public-portal[data-page='home'] .owner-bot-person img {
+  position: relative;
+  z-index: 1;
+  width: min(96%, 130px);
+  height: auto;
+  margin-bottom: 28px;
+  border-radius: 42% 42% 8% 8%;
+  object-fit: cover;
+}
+#public-portal[data-page='home'] .owner-ad-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+#public-portal[data-page='home'] .owner-ad-copy h2 {
+  margin: 0 0 6px;
+  color: #fff;
+  font:
+    800 clamp(17px, 1.45vw, 25px)/1.04 Arial,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+#public-portal[data-page='home'] .owner-ad-copy h2 span {
+  color: #ffd367;
+}
+#public-portal[data-page='home'] .owner-ad-copy ul {
+  list-style: none;
+  margin: 0 0 5px;
+  padding: 0;
+  font-size: clamp(10px, 0.78vw, 13px);
+}
+#public-portal[data-page='home'] .owner-ad-copy li {
+  margin: 4px 0;
+}
+#public-portal[data-page='home'] .owner-ad-copy li::before {
+  content: '✓';
+  color: #ffd367;
+  font-weight: 900;
+  margin-right: 5px;
+}
+#public-portal[data-page='home'] .owner-ad-copy a {
+  display: block;
+  text-align: center;
+  background: #ffd367;
+  color: #003c40;
+  font-size: clamp(11px, 0.9vw, 14px);
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 9px 4px;
+}
+#public-portal[data-page='home'] .owner-chat-input {
+  margin-top: 7px;
+  border: 1px solid #d9d0bd;
+  border-radius: 10px;
+  background: #fff;
+  padding: 9px 12px;
+  color: #33555a;
+}
+#public-portal[data-page='home'] .owner-tools {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  gap: 5px;
+}
+#public-portal[data-page='home'] .owner-tools span {
+  text-align: center;
+  font-size: clamp(9px, 0.65vw, 11px);
+}
+#public-portal[data-page='home'] .owner-accepted-hero .portal-rotation-toggle {
+  bottom: 13px;
+  right: 17px;
+  border: 1px solid #b6c4bf;
+  background: #003f42;
+  color: #fff4df;
+  font:
+    700 11px Arial,
+    sans-serif;
+}
+#public-portal[data-page='home'] .r4-homepage .r4-shortcuts {
+  margin-top: 0 !important;
+}
+@media (max-width: 1180px) {
+  #public-portal[data-page='home'] .r4-hero.owner-accepted-hero {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 28px 22px 16px !important;
+  }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-hero-copy {
+    max-width: 740px !important;
+  }
+  #public-portal[data-page='home'] .owner-console-body {
+    grid-template-columns: minmax(0, 1.35fr) minmax(250px, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  #public-portal[data-page='home'] .r4-hero.owner-accepted-hero {
+    padding: 22px 14px 16px !important;
+    gap: 20px !important;
+  }
+  #public-portal[data-page='home'] .owner-console {
+    padding: 7px !important;
+  }
+  #public-portal[data-page='home'] .owner-console-body {
+    grid-template-columns: 1fr;
+  }
+  #public-portal[data-page='home'] .owner-console-board {
+    max-width: 560px;
+    margin: auto;
+  }
+  #public-portal[data-page='home'] .owner-console-panel {
+    min-height: 380px;
+  }
+  #public-portal[data-page='home'] .owner-accepted-hero h1 {
+    font-size: clamp(34px, 9vw, 52px) !important;
+  }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-hero-motto {
+    font-size: clamp(21px, 6vw, 33px) !important;
+  }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions {
+    grid-template-columns: 1fr !important;
+  }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-game-cta-stack {
+    grid-column: 1;
+  }
+  #public-portal[data-page='home'] .owner-accepted-hero .owner-quick {
+    grid-column: 1;
+  }
+  #public-portal[data-page='home'] .owner-ad-copy h2 {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #public-portal[data-page='home'] .owner-accepted-hero *,
+  #public-portal[data-page='home'] .owner-accepted-hero *::before,
+  #public-portal[data-page='home'] .owner-accepted-hero *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Keep the approved console fully visible at every viewport width.
+   The legacy hero aspect ratio clipped it on desktop. */
+#public-portal[data-page='home'] .r4-hero.owner-accepted-hero {
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero h1,
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-claim {
+  white-space: normal !important;
+  overflow-wrap: normal;
+}
+#public-portal[data-page='home'] .owner-console-board {
+  width: 100% !important;
+  max-width: 100%;
+  justify-self: stretch;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-rule::before {
+  content: '' !important;
+  display: block !important;
+  height: 39px;
+  background: url('/assets/gracz-crown-premium.svg') center / 43px 35px no-repeat !important;
+  border-bottom: 1px solid #d6ab57;
+}
+
+/* Legacy-specific compatibility: show the approved hero instead of the old comic mobile intro. */
+@media (max-width: 680px) {
+  body.homepage-premium-max:has(#public-portal .owner-accepted-hero) .r4-homepage > .comic-mobile { display: none !important; }
+  body.homepage-premium-max #public-portal .owner-accepted-hero { display: grid !important; }
+}
+
+/* The old legacy theme hides these promotional lines on narrow viewports.
+   The accepted GRACZ NEXT hero shows them on desktop and mobile. */
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-claim,
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-description {
+  display: block !important;
+  visibility: visible !important;
+  height: auto !important;
+  opacity: 1 !important;
+}
+
+/* Override the retired R3 CTA opacity/visibility animation: it has no Szachy case.
+   Only the currently selected game link is displayed and keyboard-focusable. */
+#public-portal[data-page='home'] .owner-accepted-hero .r4-game-cta-stack > .r4-btn {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  display: none !important;
+  transition: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='warcaby'] .r4-game-cta-stack > [data-game='warcaby'],
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='szachy'] .r4-game-cta-stack > [data-game='szachy'],
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='gomoku'] .r4-game-cta-stack > [data-game='gomoku'],
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .r4-game-cta-stack > [data-game='soon'] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+}
+
+/* Subtle last-move cue for scripted previews — flat colors, never neon. */
+#public-portal[data-page='home'] .owner-square.preview-from {
+  box-shadow: inset 0 0 0 2px rgba(107, 81, 39, .42);
+}
+#public-portal[data-page='home'] .owner-square.preview-to {
+  box-shadow: inset 0 0 0 2px rgba(239, 190, 106, .85);
+}
+/* Gomoku stones sit on intersections: no square destination outlines. */
+#public-portal[data-page='home'] .owner-gomoku-cell.preview-to {
+  outline: none;
+  outline-offset: 0;
+}
+#public-portal[data-page='home'] .owner-console-panel .owner-panel-caption {
+  min-height: 2.7em;
+}
+@media (prefers-reduced-motion: reduce) {
+  #public-portal[data-page='home'] .owner-square.preview-from,
+  #public-portal[data-page='home'] .owner-square.preview-to,
+  #public-portal[data-page='home'] .owner-gomoku-cell.preview-to {
+    box-shadow: none;
+    outline: none;
+  }
+}
+
+/* The crown is a real, level image rather than a legacy rotated pseudo-element. */
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-rule {
+  height: 49px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  transform: none !important;
+  margin: 0 0 13px !important;
+  background: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-rule::before,
+#public-portal[data-page='home'] .owner-accepted-hero .r4-hero-rule::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-crown {
+  display: block !important;
+  width: 52px !important;
+  height: 43px !important;
+  max-width: 52px !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+  transform: none !important;
+  rotate: none !important;
+  filter: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-bot-name {
+  font: 700 clamp(11px, .85vw, 13px)/1.25 Arial, sans-serif;
+  color: #ffd367;
+  margin: 0 0 7px;
+}
+
+/* Demo clocks alternate on every displayed move; no additional game backend. */
+#public-portal[data-page='home'] .owner-clocks > div {
+  min-width: 0;
+  transition: color .15s ease;
+}
+#public-portal[data-page='home'] .owner-clocks > div.owner-clock-active b {
+  color: #00786b;
+}
+#public-portal[data-page='home'] .owner-clock-bot-name {
+  display: block;
+  margin-top: 3px;
+  font: 700 12px/1.2 Arial, sans-serif;
+  color: #00786b;
+}
+
+/* Keep moving pieces ABOVE neighbouring squares, never hidden under them. */
+#public-portal[data-page='home'] .owner-square.preview-moving-cell {
+  position: relative;
+  z-index: 30 !important;
+  overflow: visible !important;
+}
+#public-portal[data-page='home'] .owner-square > .preview-moving-piece {
+  position: relative;
+  z-index: 31 !important;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* All four original bot portraits use one stable, contained frame.
+   In particular Sara in the Gomoku preview must not be cropped or offset. */
+#public-portal[data-page='home'] .owner-bot-ad {
+  grid-template-columns: minmax(102px, .88fr) minmax(0, 1.48fr);
+  align-items: stretch;
+  gap: 9px;
+}
+#public-portal[data-page='home'] .owner-bot-person {
+  display: grid;
+  grid-template-rows: minmax(92px, 1fr) auto;
+  justify-items: center;
+  align-items: end;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 172px;
+  min-width: 0;
+  padding: 8px 5px 6px;
+  overflow: hidden;
+}
+#public-portal[data-page='home'] .owner-bot-person::before {
+  display: none !important;
+  content: none !important;
+}
+#public-portal[data-page='home'] .owner-bot-person img {
+  position: relative;
+  display: block;
+  justify-self: center;
+  align-self: end;
+  width: min(100%, 142px) !important;
+  height: 100% !important;
+  max-height: 155px !important;
+  max-width: 100% !important;
+  min-height: 0;
+  margin: 0 auto !important;
+  padding: 0;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  border-radius: 8px 8px 0 0;
+  transform: none !important;
+}
+#public-portal[data-page='home'] .owner-bot-person .owner-bot-greeting {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 2px 2px;
+  color: #fff5df;
+  font: 700 clamp(10px, .8vw, 12px)/1.25 Arial, sans-serif;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+@media (max-width: 760px) {
+  #public-portal[data-page='home'] .owner-bot-ad {
+    grid-template-columns: minmax(102px, .9fr) minmax(0, 1.5fr);
+  }
+  #public-portal[data-page='home'] .owner-bot-person img {
+    height: 100% !important;
+    max-height: 146px !important;
+  }
+}
+
+/* Native GRACZ.PL checkers piece surfaces, ported from the active engine. */
+#public-portal[data-page='home'] .owner-square { container-type: inline-size; }
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece{position:relative;isolation:isolate;display:grid;place-items:center;width:77%;height:77%;border-radius:50%;font-size:clamp(3px,.6vw,7.4px);font-size:7.7cqi}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece:before,
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece:before{inset:7.5%}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece:after{inset:25%}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.white{background:conic-gradient(from 210deg,#fff,#b7c3c5 16%,#f5f8f8 32%,#9caaad 50%,#eef2f2 66%,#a9b6b8 83%,#fff);box-shadow:inset 0 0 0 .045em #fffc,0 0 0 .05em #23434ab3,0 .2em 0 #8c9b9d,0 .2em 0 .05em #15303699,0 .42em .5em #00121a8c}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.white:before{background:radial-gradient(ellipse 58% 40% at 36% 24%,#fffffff0,#fff0 72%),conic-gradient(from 140deg,#fff8ee00,#eef4ff52,#fff6ea3d,#ecfaf552,#fff8ee00),radial-gradient(circle at 40% 32%,#fff 0,#fff 38%,#f5f7f7 70%,#e3e9e9);box-shadow:0 0 0 .04em #7b8c8fa6,inset 0 .1em .08em #fff,inset 0 -.18em .26em #6f828545}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.white:after{box-shadow:0 0 0 .055em #7f9093b3,0 .06em 0 .055em #fff,inset 0 .08em .12em #6d7f8238}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.black{background:conic-gradient(from 210deg,#a3afb5,#1f272c 15%,#6c7980 31%,#0b0f12 49%,#7f8c93 66%,#182024 83%,#a3afb5);box-shadow:inset 0 0 0 .045em #d3dde266,0 0 0 .05em #b5c4ca59,0 .2em 0 #040607,0 .2em 0 .05em #8ea0a838,0 .42em .5em #00080db3}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.black:before{background:radial-gradient(ellipse 56% 38% at 35% 24%,#b7c6cf4d,#b7c6cf00 72%),radial-gradient(circle at 40% 32%,#2a3135 0,#111518 34%,#050708 66%,#000);box-shadow:0 0 0 .04em #000000e6,inset 0 .1em .08em #ffffff24,inset 0 -.16em .22em #000000b3}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.black:after{box-shadow:0 0 0 .05em #000000d9,0 .06em 0 .055em #8fa0a873,inset 0 .07em .1em #00000070}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.king:after{content:none}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece .crown{position:relative;z-index:1;width:78%;height:78%;overflow:visible;color:#4f3205}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece.black .crown{color:#120c02}
+
+/* Original chess vectors from contact-api/auth/chess-pieces.mjs. */
+#public-portal[data-page='home'] .owner-chess-piece {
+  display: grid;
+  place-items: center;
+  width: 89%;
+  height: 89%;
+  min-width: 0;
+  min-height: 0;
+}
+#public-portal[data-page='home'] .owner-chess-piece svg.chess-piece {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Native 15 x 15 Gomoku board palette and intersection rules, reused from
+   contact-api/auth/gomoku-console.mjs without mounting the game runtime. */
+#public-portal[data-page='home'] .owner-gomoku {
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  grid-template-rows: repeat(15, minmax(0, 1fr));
+  padding: 0 !important;
+  border: 2px solid #bcab8d;
+  border-radius: 8px;
+  overflow: hidden;
+  background: radial-gradient(circle at 34% 25%, #fff 0%, #f8f9f8 47%, #edf0ec 100%) !important;
+}
+#public-portal[data-page='home'] .owner-gomoku-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: transparent !important;
+}
+#public-portal[data-page='home'] .owner-gomoku-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 calc(50% + .6px), transparent calc(50% + .6px)),
+    linear-gradient(to bottom, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 calc(50% + .6px), transparent calc(50% + .6px));
+}
+#public-portal[data-page='home'] .owner-gomoku-cell.edge-top::before {
+  background: linear-gradient(to right, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 calc(50% + .6px), transparent calc(50% + .6px)),
+    linear-gradient(to bottom, transparent 50%, #707778a8 50%, #707778a8 calc(50% + .6px), transparent calc(50% + .6px));
+}
+#public-portal[data-page='home'] .owner-gomoku-cell.edge-bottom::before {
+  background: linear-gradient(to right, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 calc(50% + .6px), transparent calc(50% + .6px)),
+    linear-gradient(to bottom, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 50%, transparent 50%);
+}
+#public-portal[data-page='home'] .owner-gomoku-cell.edge-left::before {
+  background: linear-gradient(to right, transparent 50%, #707778a8 50%, #707778a8 calc(50% + .6px), transparent calc(50% + .6px)),
+    linear-gradient(to bottom, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 calc(50% + .6px), transparent calc(50% + .6px));
+}
+#public-portal[data-page='home'] .owner-gomoku-cell.edge-right::before {
+  background: linear-gradient(to right, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 50%, transparent 50%),
+    linear-gradient(to bottom, transparent calc(50% - .6px), #707778a8 calc(50% - .6px), #707778a8 calc(50% + .6px), transparent calc(50% + .6px));
+}
+#public-portal[data-page='home'] .owner-gomoku-cell.star:not(:has(.owner-gomoku-stone))::after {
+  content: '';
+  width: 15%;
+  height: 15%;
+  border-radius: 50%;
+  background: #b6975b;
+  position: relative;
+  z-index: 1;
+}
+#public-portal[data-page='home'] .owner-gomoku-stone {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 84%;
+  height: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 27% 19%, #9babb1, #313b42 29%, #060e14 64%, #000);
+}
+#public-portal[data-page='home'] .owner-gomoku-stone.white {
+  border: 0;
+  background: radial-gradient(circle at 27% 18%, #fff 0%, #fbfcfc 34%, #dfe6e8 76%, #98a2a7);
+}
+
+/* Promotional bot's greeting appears in the message area, then flashes twice
+   after two seconds; never in a real game chat or network request. */
+#public-portal[data-page='home'] .owner-chat-input {
+  display: flex;
+  align-items: center;
+  min-height: 63px;
+  height: 63px;
+  max-height: 63px;
+  overflow: hidden;
+  padding: 7px 11px;
+  font: 600 clamp(10px, .78vw, 12px)/1.3 Arial, sans-serif;
+  color: #144a50;
+  opacity: 1;
+}
+@keyframes ownerChatFlashTwice {
+  0%, 34%, 53%, 87%, 100% { opacity: 1; }
+  19%, 70% { opacity: .23; }
+}
+#public-portal[data-page='home'] .owner-chat-input.owner-chat-flash {
+  animation: ownerChatFlashTwice .72s ease-in-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #public-portal[data-page='home'] .owner-chat-input.owner-chat-flash {
+    animation: none !important;
+  }
+}
+
+/* Announce upcoming games at readable, centered scale — without a crown. */
+#public-portal[data-page='home'] .owner-soon {
+  padding: clamp(12px, 2vw, 28px) !important;
+}
+#public-portal[data-page='home'] .owner-soon strong {
+  display: block;
+  width: 100%;
+  max-width: 98%;
+  margin: 0 auto;
+  font: 700 clamp(37px, 3.7vw, 66px)/1.11 Georgia, serif !important;
+  letter-spacing: -.025em;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  #public-portal[data-page='home'] .owner-soon strong {
+    font-size: clamp(32px, 7.3vw, 54px) !important;
+  }
+}
+
+/* The coming-soon scene replaces the entire bot ad with the existing,
+   Owner-gated newsletter signup dialog. No new subscription endpoint. */
+#public-portal[data-page='home'] .owner-newsletter-promo {
+  display: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-bot-ad {
+  display: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo {
+  display: flex !important;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 13px);
+  min-width: 0;
+  min-height: 0;
+  border-radius: 11px;
+  padding: clamp(12px, 1.3vw, 20px);
+  background: #003c40;
+  color: #fff6e8;
+  text-align: center;
+}
+#public-portal[data-page='home'] .owner-newsletter-icon {
+  font: 400 clamp(25px, 2.4vw, 36px)/1 Georgia, serif;
+  color: #ffd367;
+}
+#public-portal[data-page='home'] .owner-newsletter-promo h2 {
+  margin: 0;
+  font: 700 clamp(17px, 1.3vw, 23px)/1.1 Georgia, serif;
+  color: #ffd367;
+}
+#public-portal[data-page='home'] .owner-newsletter-promo p {
+  margin: 0;
+  max-width: 26ch;
+  font: 500 clamp(11px, .84vw, 13px)/1.4 Arial, sans-serif;
+}
+#public-portal[data-page='home'] .owner-newsletter-promo button {
+  width: 100%;
+  min-height: 41px;
+  border: 0;
+  border-radius: 9px;
+  background: #ffd367;
+  color: #003c40;
+  cursor: pointer;
+  font: 800 clamp(11px, .85vw, 14px)/1.25 Arial, sans-serif;
+}
+#public-portal[data-page='home'] .owner-newsletter-promo small {
+  color: #f5dfb2;
+  font: 500 10px/1.35 Arial, sans-serif;
+}
+
+/* Sara is shifted slightly right inside her existing safe portrait frame. */
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='gomoku'] .owner-bot-person img {
+  transform: translateX(5px) !important;
+}
+
+/* Retain the native checkers contours instead of the retired preview borders. */
+#public-portal[data-page='home'] .owner-accepted-hero .owner-piece {
+  border: 0 !important;
+  outline: none !important;
+  box-sizing: border-box;
+}
+/* Same panel height for the bot promotion and newsletter on narrow screens.
+   Avoid layout shift when the carousel crosses into its fourth scene. */
+@media (max-width: 760px) {
+  #public-portal[data-page='home'] .owner-console-panel {
+    min-height: 620px !important;
+  }
+}
+
+/* A single stable minimum for all four promotional scenes at tablet and
+   desktop widths as well; the newsletter copy must never resize the console. */
+#public-portal[data-page='home'] .owner-console-panel {
+  min-height: 620px !important;
+}
+
+/* Compact newsletter copy so its fourth scene fits the exact same right-side
+   console height; keep the envelope as an in-card corner detail. */
+#public-portal[data-page='home'] .owner-newsletter-promo {
+  position: relative;
+  gap: 6px !important;
+  padding: 10px 12px !important;
+}
+#public-portal[data-page='home'] .owner-newsletter-icon {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 23px !important;
+}
+#public-portal[data-page='home'] .owner-newsletter-promo h2 {
+  margin-top: 6px !important;
+}
+#public-portal[data-page='home'] .owner-newsletter-promo p {
+  line-height: 1.25 !important;
+  max-width: 29ch;
+}
+#public-portal[data-page='home'] .owner-newsletter-promo small {
+  line-height: 1.15 !important;
+}
+
+
+/* Regression fix: keep pause control inside the promotional console frame.
+   The original script appended it to the hero grid, creating a full-width bar. */
+#public-portal[data-page='home'] .owner-accepted-hero .owner-console > .portal-rotation-toggle {
+  position: static !important;
+  display: block;
+  align-self: flex-end;
+  flex: 0 0 auto;
+  width: auto !important;
+  max-width: 100%;
+  min-height: 28px;
+  margin: 4px 6px 1px 0;
+  padding: 5px 12px;
+  border: 1px solid #8fa8a5;
+  border-radius: 7px;
+  background: #003f42;
+  color: #fff4df;
+  cursor: pointer;
+  font: 700 11px/1.3 Arial, sans-serif;
+  white-space: nowrap;
+}
+/* Welcome text should be readable without clipping on desktop and mobile. */
+#public-portal[data-page='home'] .owner-chat-input {
+  font: 600 clamp(12px, .95vw, 14px)/1.35 Arial, sans-serif;
+}
+
+
+/* The fourth scene is an upcoming-games announcement, not a playable match.
+   Show the newsletter invitation instead of clocks, bot labels and game tools. */
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-console-panel > :not(.owner-newsletter-promo) {
+  display: none !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo {
+  display: flex !important;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 1.4vw, 24px) !important;
+  padding: clamp(22px, 2.2vw, 38px) !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-icon {
+  position: static !important;
+  font-size: clamp(30px, 3vw, 42px) !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo h2 {
+  margin: 0 !important;
+  font: 700 clamp(23px, 2vw, 32px)/1.14 Georgia, serif !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo p {
+  max-width: 27ch;
+  font: 500 clamp(13px, 1vw, 16px)/1.4 Arial, sans-serif !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo button {
+  min-height: 48px;
+  font-size: clamp(12px, 1vw, 15px) !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo small {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+
+/* R917 — search in the existing fourth hero scene (the newsletter stays).
+   The SEARCH R3 page, not this promo panel, owns results and account access. */
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo {
+  gap: clamp(8px, .8vw, 13px) !important;
+  padding: clamp(13px, 1.15vw, 21px) !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-newsletter-promo h2 {
+  max-width: 23ch;
+  font: 700 clamp(20px, 1.65vw, 28px)/1.13 Georgia, serif !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-hero-search-intro {
+  max-width: 36ch !important;
+  font: 500 clamp(12px, .85vw, 14px)/1.35 Arial, sans-serif !important;
+}
+#public-portal[data-page='home'] .owner-hero-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 7px;
+  row-gap: 7px;
+  width: 100%;
+  max-width: 460px;
+  min-width: 0;
+}
+#public-portal[data-page='home'] .owner-hero-search label {
+  grid-column: 1 / -1;
+  text-align: left;
+  color: #fff5de;
+  font: 700 12px/1.2 Arial, sans-serif;
+}
+#public-portal[data-page='home'] .owner-hero-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 10px 11px;
+  border: 1px solid #b7c9bd;
+  border-radius: 8px;
+  background: #fff;
+  color: #003a3b;
+  font: 500 13px/1.25 Arial, sans-serif;
+}
+#public-portal[data-page='home'] .owner-hero-search input:focus-visible {
+  outline: 2px solid #ffd367;
+  outline-offset: 2px;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-hero-search button {
+  width: auto !important;
+  min-height: 45px;
+  padding: 7px 13px;
+  white-space: nowrap;
+  font: 800 13px/1.2 Arial, sans-serif !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-hero-search-note {
+  max-width: 38ch !important;
+  font: 500 11px/1.3 Arial, sans-serif !important;
+  color: #d5dfd9;
+}
+#public-portal[data-page='home'] .owner-hero-newsletter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  max-width: 460px;
+  padding-top: 12px;
+  border-top: 1px solid #587b7b;
+}
+#public-portal[data-page='home'] .owner-hero-newsletter strong {
+  font: 700 clamp(15px, 1.1vw, 19px)/1.2 Georgia, serif;
+  color: #ffd367;
+}
+#public-portal[data-page='home'] .owner-accepted-hero[data-hero-slide='soon'] .owner-hero-newsletter button {
+  width: 100%;
+  min-height: 39px;
+  font-size: 12px !important;
+}
+#public-portal[data-page='home'] .owner-hero-newsletter small {
+  font: 500 11px/1.25 Arial, sans-serif !important;
+  color: #fff1d8;
+}
+
+/* A 620px minimum plus the width-based square board made the console exceed
+   a laptop's visible viewport. Use viewport height for compact desktop widths
+   while preserving a square board and the unchanged mobile stacked layout. */
+@media (min-width: 1181px) and (max-height: 870px) {
+  #public-portal[data-page='home'] .r4-hero.owner-accepted-hero {
+    padding-top: 15px !important;
+    padding-bottom: 10px !important;
+    gap: clamp(15px, 1.5vw, 26px) !important;
+  }
+  #public-portal[data-page='home'] .owner-console {
+    gap: 6px;
+    padding: 8px !important;
+  }
+  #public-portal[data-page='home'] .owner-console-body {
+    grid-template-columns: minmax(0, min(60%, calc(100dvh - 244px))) minmax(0, 1fr);
+    gap: 10px;
+  }
+  #public-portal[data-page='home'] .owner-console-board {
+    width: 100%;
+    height: auto !important;
+    align-self: start;
+    max-height: calc(100dvh - 244px);
+    aspect-ratio: 1;
+  }
+  #public-portal[data-page='home'] .owner-console-panel {
+    min-height: 0 !important;
+    height: 100%;
+    padding: 9px 10px;
+  }
+  #public-portal[data-page='home'] .owner-clocks { margin-bottom: 5px; }
+  #public-portal[data-page='home'] .owner-mode { padding: 4px; margin-bottom: 6px; }
+  #public-portal[data-page='home'] .owner-mode span { padding: 6px 4px; }
+  #public-portal[data-page='home'] .owner-controls { margin-bottom: 4px; }
+  #public-portal[data-page='home'] .owner-panel-caption {
+    min-height: 1.5em !important;
+    margin-bottom: 4px;
+  }
+  #public-portal[data-page='home'] .owner-tabs { margin-bottom: 5px; }
+  #public-portal[data-page='home'] .owner-tabs span { padding: 6px 4px; }
+  #public-portal[data-page='home'] .owner-bot-ad { padding: 7px; }
+  #public-portal[data-page='home'] .owner-bot-person {
+    min-height: 138px;
+    grid-template-rows: minmax(74px, 1fr) auto;
+  }
+  #public-portal[data-page='home'] .owner-bot-person img {
+    max-height: 133px !important;
+  }
+  #public-portal[data-page='home'] .owner-chat-input {
+    min-height: 50px;
+    height: 50px;
+    max-height: 50px;
+  }
+  #public-portal[data-page='home'] .owner-tools { margin-top: 4px; }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-hero-claim { margin-bottom: 10px !important; }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-hero-description { margin-bottom: 9px !important; }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions .r4-btn,
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-hero-actions .r4-btn-gomoku {
+    min-height: 44px !important;
+    padding: 7px 10px !important;
+  }
+  #public-portal[data-page='home'] .owner-accepted-hero .r4-game-cta-stack { min-height: 44px; }
+}
+
+
+/* PR918: match the latest native Gomoku board, not the outdated translucent
+   homepage preview. These strokes and edge variables are copied from the
+   production board CSS in contact-api/auth/gomoku-console.mjs:
+   .board .cell::before and its edge-top/bottom/left/right declarations. */
+#public-portal[data-page='home'] .owner-accepted-hero .owner-gomoku-cell::before {
+  inset: -1px;
+  background:
+    linear-gradient(#363b3e,#363b3e) var(--grid-x,center) center / var(--grid-width,100%) 2px no-repeat,
+    linear-gradient(#363b3e,#363b3e) center var(--grid-y,center) / 2px var(--grid-height,100%) no-repeat !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-gomoku-cell.edge-top {
+  --grid-y: bottom;
+  --grid-height: 50%;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-gomoku-cell.edge-bottom {
+  --grid-y: top;
+  --grid-height: 50%;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-gomoku-cell.edge-left {
+  --grid-x: right;
+  --grid-width: 50%;
+}
+#public-portal[data-page='home'] .owner-accepted-hero .owner-gomoku-cell.edge-right {
+  --grid-x: left;
+  --grid-width: 50%;
+}
+/* Keep the 15x15 intersections and nine original star points on top of
+   their own grid; remove the square destination indicator entirely. */
+#public-portal[data-page='home'] .owner-accepted-hero .owner-gomoku-cell.preview-to {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Move the optional pause toggle out of flex layout.
+   It remains keyboard accessible but consumes zero board height. */
+#public-portal[data-page='home'] .owner-accepted-hero .owner-console > .portal-rotation-toggle {
+  position: absolute !important;
+  z-index: 4;
+  top: 5px !important;
+  right: 9px !important;
+  bottom: auto !important;
+  align-self: auto !important;
+  min-height: 23px;
+  padding: 3px 7px;
+  margin: 0 !important;
+  font: 700 10px/1.2 Arial, sans-serif;
+}
+#public-portal[data-page='home'] .owner-console-toplinks {
+  padding-right: 122px;
+}
+@media (max-width: 760px) {
+  #public-portal[data-page='home'] .owner-accepted-hero .owner-console > .portal-rotation-toggle {
+    top: 4px !important;
+    right: 5px !important;
+    min-height: 21px;
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+  #public-portal[data-page='home'] .owner-console-toplinks {
+    padding-right: 88px;
+  }
+}
+
+/* Even at ordinary desktop heights, give more of the console width to
+   the board than to the promotional right sidebar. */
+@media (min-width: 1181px) and (min-height: 871px) {
+  #public-portal[data-page='home'] .owner-console-body {
+    grid-template-columns: minmax(0, 1.58fr) minmax(285px, .82fr);
+  }
+  /* Keep all four scenes identical in height even when the bot panel text
+     wraps more narrowly than the newsletter on wide monitors. */
+  #public-portal[data-page='home'] .owner-console-panel {
+    min-height: 668px !important;
+  }
+}
+
+
+/* PR919: the five-link shortcuts bar belongs to the SECOND screen.
+   Fill the first desktop viewport with the hero itself; keep the shortcuts
+   in the normal document flow so scrolling still reveals every link. */
+@media (min-width: 1181px) {
+  #public-portal[data-page='home'] .r4-hero.owner-accepted-hero {
+    min-height: calc(100dvh - 74px) !important;
+    box-sizing: border-box;
+  }
+}
+
+
+/* PR920: preserve the original square-board layout at compact viewport sizes.
+   Stretching the board to the panel height would distort all chess/Gomoku cells. */
+@media (min-width: 1181px) {
+  #public-portal[data-page='home'] .owner-console-board {
+    position: relative;
+    top: 7px;
+    align-self: end !important;
+    height: auto !important;
+    aspect-ratio: 1 !important;
+  }
+}
+
+/* Wide desktop: allocate the panel's extra vertical space to the square board
+   instead of leaving a gap above it. Do not affect laptop/mobile layouts. */
+@media (min-width: 1500px) and (max-height: 870px) {
+  #public-portal[data-page='home'] .owner-console-body {
+    grid-template-columns: minmax(0, min(60%, calc(100dvh - 209px))) minmax(0, 1fr);
+  }
+  #public-portal[data-page='home'] .owner-console-board {
+    top: 0;
+    align-self: start !important;
+    height: auto !important;
+    max-height: none;
+    aspect-ratio: 1 !important;
+  }
+}
+/* Hero "Nasze gry" navigation: land with the complete heading below the
+   sticky header, as in the accepted viewport reference (not clipped under it). */
+#public-portal[data-page='home'] #nasze-gry {
+  scroll-margin-top: 190px !important;
+}
+@media (max-width: 760px) {
+  #public-portal[data-page='home'] #nasze-gry {
+    scroll-margin-top: 96px !important;
+  }
+}
+/* The portrait is a real navigation link to an existing Warcaby bot profile. */
+#public-portal[data-page='home'] .owner-bot-person {
+  color: inherit;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+#public-portal[data-page='home'] .owner-bot-person:focus-visible {
+  outline: 2px solid #f7cf70 !important;
+  outline-offset: 2px;
+}
