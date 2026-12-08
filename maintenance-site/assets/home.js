@@ -5,13 +5,6 @@
 (function () {
   'use strict';
 
-  // Owner-approved mobile homepage; desktop and other routes stay unchanged.
-  if (window.location.pathname === '/' && window.matchMedia('(max-width: 680px)').matches) {
-    window.location.replace('https://gracz-next-mobile-panel.onrender.com/panel-gracza/');
-    return;
-  }
-
-
   // Non-blocking Premium styling for the existing Quick Play menu.
   if (document.querySelector('.quick-play-menu')) {
     var quickPlayStyle = document.createElement('link');
