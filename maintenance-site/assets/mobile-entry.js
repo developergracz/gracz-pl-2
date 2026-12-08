@@ -6,7 +6,7 @@
   var previous = root.style.display;
   root.style.display = 'none';
   function restore() { root.style.display = previous; }
-  // Restore the legacy page if navigation is blocked or fails to complete.
+  // Restore only if this document is still active; an error on the destination is not recoverable here.
   window.setTimeout(restore, 8000);
   window.addEventListener('pageshow', function (event) { if (event.persisted) restore(); });
   try {
