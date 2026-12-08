@@ -79,6 +79,8 @@ jobs:
           git fetch --no-tags --depth=1 origin "refs/heads/$BASE_REF"
           git archive FETCH_HEAD maintenance-site/ | tar -xf - -C "$RUNNER_TEMP/css-original"
           test -f "$RUNNER_TEMP/css-original/maintenance-site/index.html"
+          # Measure the explicit legacy document in both copies; root intentionally redirects mobile visitors.
+          # Root navigation is independently exercised by consent browser E2E.
           # Both copies use the exact same local uncompressed server, so only
           # relative regressions are gated. Absolute LCP is NOT field CWV.
           python3 -m http.server 4173 -d "$RUNNER_TEMP/css-original/maintenance-site" --bind 127.0.0.1 > /tmp/gracz-original.log 2>&1 &
@@ -100,7 +102,7 @@ jobs:
             for version in original compact; do
               port=4173
               [ "$version" = "compact" ] && port=4174
-              npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
+              npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/index.html" \
                 --quiet --only-categories=performance --output=json \
                 --output-path="$RUNNER_TEMP/css-reports/$version-$sample.json" \
                 --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \

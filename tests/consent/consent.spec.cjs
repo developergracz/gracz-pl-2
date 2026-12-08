@@ -181,7 +181,7 @@ for (const viewport of [
 
 
 // Exercise the real homepage redirect without requiring the external Render service in CI.
-const PLAYER_PANEL_URL = 'https://gracz-next-mobile-panel.onrender.com/panel-gracza/';
+const MOBILE_PORTAL_URL = 'https://gracz-next-mobile-panel.onrender.com/portal/mobile-home-original-bots.html';
 
 for (const width of [320, 390, 680, 681]) {
   test('Mobile homepage redirect boundary at ' + width + 'px', async ({ browser }) => {
@@ -189,15 +189,15 @@ for (const width of [320, 390, 680, 681]) {
     try {
       const page = await context.newPage();
       let navigations = 0;
-      await page.route(PLAYER_PANEL_URL, async route => {
+      await page.route(MOBILE_PORTAL_URL, async route => {
         if (route.request().isNavigationRequest()) navigations += 1;
-        await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Panel route test</title>' });
+        await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Mobile portal route test</title>' });
       });
       const root = new URL('/', 'http://127.0.0.1:4173').href;
       await page.goto('/', { waitUntil: 'commit' });
       if (width <= 680) {
-        await expect(page).toHaveURL(PLAYER_PANEL_URL, { timeout: 10000 });
-        await expect(page).toHaveTitle('Panel route test');
+        await expect(page).toHaveURL(MOBILE_PORTAL_URL, { timeout: 10000 });
+        await expect(page).toHaveTitle('Mobile portal route test');
         expect(navigations).toBe(1);
       } else {
         await page.waitForLoadState('domcontentloaded');
@@ -215,7 +215,7 @@ test('Mobile explicit legacy homepage does not redirect and still offers consent
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
-    await page.route(PLAYER_PANEL_URL, route => route.abort());
+    await page.route(MOBILE_PORTAL_URL, route => route.abort());
     await page.goto('/index.html');
     await expect(page).toHaveURL(/\/index\.html$/);
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
