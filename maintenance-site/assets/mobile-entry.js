@@ -1,15 +1,33 @@
-/* Early mobile entry; run before the homepage body is parsed. */
+/* Render the mobile entry before starting the cross-origin navigation. */
 (function () {
   'use strict';
   if (window.location.pathname !== '/' || !window.matchMedia('(max-width: 680px)').matches) return;
+  var status = document.querySelector('.mobile-entry-status');
+  var portal = status.querySelector('a');
   var root = document.documentElement;
-  var previous = root.style.display;
-  root.style.display = 'none';
-  function restore() { root.style.display = previous; }
-  // Restore only if this document is still active; an error on the destination is not recoverable here.
-  window.setTimeout(restore, 8000);
-  window.addEventListener('pageshow', function (event) { if (event.persisted) restore(); });
-  try {
-    window.location.replace('https://gracz-next-mobile-panel.onrender.com/portal/mobile-home-original-bots.html');
-  } catch (error) { restore(); }
+  var navigating = false;
+
+  root.classList.add('mobile-entry-pending');
+  status.hidden = false;
+
+  function navigate() {
+    if (navigating) return;
+    navigating = true;
+    document.removeEventListener('visibilitychange', navigateWhenHidden);
+    try { window.location.replace(portal.href); }
+    catch (error) {
+      root.classList.remove('mobile-entry-pending');
+      status.hidden = true;
+    }
+  }
+
+  function navigateWhenHidden() {
+    if (document.hidden) navigate();
+  }
+
+  if (document.hidden) navigate();
+  else {
+    document.addEventListener('visibilitychange', navigateWhenHidden);
+    window.requestAnimationFrame(function () { window.requestAnimationFrame(navigate); });
+  }
 }());
