@@ -214,13 +214,29 @@ for (const width of [320, 390, 680, 681]) {
 test('Mobile visit from search shows a visible handoff while the portal response is pending', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
-  const cdp = await context.newCDPSession(page);
   const root = 'http://127.0.0.1:4173/';
   const search = 'https://www.google.com/search?q=gracz.pl';
+  const frames = [];
   let releasePortal;
   const pendingResponse = new Promise(resolve => { releasePortal = resolve; });
 
   try {
+    await page.exposeFunction('recordMobileFrame', frame => frames.push(frame));
+    await page.addInitScript(homepage => {
+      if (location.href !== homepage) return;
+      function recordFrame() {
+        const status = document.querySelector('.mobile-entry-status');
+        const legacy = document.querySelector('.site-header');
+        if (status || legacy) window.recordMobileFrame({
+          status: status?.querySelector('[role="status"]')?.textContent,
+          linkVisible: Boolean(status?.querySelector('a')?.getClientRects().length),
+          legacyVisible: Boolean(legacy?.getClientRects().length),
+          referrer: document.referrer,
+        });
+        requestAnimationFrame(recordFrame);
+      }
+      requestAnimationFrame(recordFrame);
+    }, root);
     await page.route(search, route => route.fulfill({ contentType: 'text/html',
       body: `<meta name="referrer" content="origin"><a href="${root}">GRACZ.PL</a>` }));
     await page.route(MOBILE_PORTAL_URL, async route => {
@@ -229,22 +245,16 @@ test('Mobile visit from search shows a visible handoff while the portal response
     });
     await page.goto(search);
     const portalRequested = page.waitForRequest(MOBILE_PORTAL_URL);
-    await page.getByRole('link', { name: 'GRACZ.PL' }).click();
+    await page.getByRole('link', { name: 'GRACZ.PL' }).click({ noWaitAfter: true });
     await portalRequested;
 
-    // Read the current document without waiting for the pending navigation to finish.
-    const snapshot = await cdp.send('Runtime.evaluate', { returnByValue: true, expression: `({
-      status: document.querySelector('.mobile-entry-status [role="status"]')?.textContent,
-      linkVisible: Boolean(document.querySelector('.mobile-entry-status a')?.getClientRects().length),
-      legacyVisible: Boolean(document.querySelector('.site-header')?.getClientRects().length),
-      referrer: document.referrer,
-    })` });
-    expect(snapshot.result.value).toEqual({
+    await expect.poll(() => frames).toContainEqual({
       status: 'Otwieramy mobilny portal GRACZ.PL…',
       linkVisible: true,
       legacyVisible: false,
       referrer: 'https://www.google.com/',
     });
+    expect(frames.some(frame => frame.legacyVisible)).toBe(false);
 
     releasePortal();
     await expect(page).toHaveURL(MOBILE_PORTAL_URL);
