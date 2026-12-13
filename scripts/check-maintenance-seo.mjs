@@ -425,13 +425,16 @@ requireCheck(searchCss.includes('overflow:visible!important'), "search nav: desk
 // the dedicated /szukaj/ page; no legacy modal triggers in the top bar.
 for (const page of sharedHeaderPages) {
   const html = read(page);
-  const headerMarkup = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] ?? "";
+  const homepage = page === "index.html";
+  const headerMarkup = html.match(homepage
+    ? /<header class="site-header">[\s\S]*?<\/header>/i
+    : /<header\b[\s\S]*?<\/header>/i)?.[0] ?? "";
   const links = [...headerMarkup.matchAll(
     /<a\b(?=[^>]*\bclass="[^"]*(?:head-search|search-btn)[^"]*")(?=[^>]*\bhref="\/szukaj\/")[^>]*>[\s\S]*?<\/a>/gi
   )];
   // The search destination itself must not show a redundant magnifier;
   // every other page keeps its existing desktop/mobile search entry.
-  const expectedTopBarSearchLinks = page === "szukaj/index.html" ? 0 : 2;
+  const expectedTopBarSearchLinks = page === "szukaj/index.html" ? 0 : (homepage ? 1 : 2);
   requireCheck(
     links.length === expectedTopBarSearchLinks,
     page + ": top-bar search links must match the expected page-specific count"
@@ -440,6 +443,11 @@ for (const page of sharedHeaderPages) {
     !/<button\b[^>]*\bdata-modal="search"/i.test(headerMarkup),
     page + ": legacy search-modal trigger remains in top bar"
   );
+  if (homepage) {
+    const mobileHeader = html.match(/<header class="site">[\s\S]*?<\/header>/i)?.[0] ?? "";
+    requireCheck(mobileHeader.includes('class="mobile-search-link" href="/szukaj/"'),
+      "homepage: the mobile header must link to the public search page");
+  }
 }
 
 if (failures.length) {
