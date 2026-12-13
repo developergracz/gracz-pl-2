@@ -194,6 +194,7 @@ for (const width of [320, 390, 680, 681]) {
       if (width <= 680) {
         const mobile = page.locator('#next-mobile-home');
         await expect(mobile.getByRole('heading', { name: 'Zostań najlepszym graczem' })).toBeVisible();
+        await expect(mobile.locator('header.site')).toHaveCSS('background-color', 'rgb(0, 59, 64)');
         await expect(mobile.getByRole('link', { name: 'Logowanie' })).toHaveAttribute(
           'href', 'https://gracz-contact-api.onrender.com/konto/?widok=login',
         );
@@ -214,7 +215,9 @@ test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   try {
     await page.goto('/');
-    await expect(page.locator('#next-mobile-home').getByRole('heading', { name: 'Zostań najlepszym graczem' })).toBeVisible();
+    const mobile = page.locator('#next-mobile-home');
+    await expect(mobile.getByRole('heading', { name: 'Zostań najlepszym graczem' })).toBeVisible();
+    await expect(mobile.locator('header.site')).toHaveCSS('background-color', 'rgb(0, 59, 64)');
     await expect(page.locator('#hero-title')).toBeHidden();
     await expect(page).toHaveURL('http://127.0.0.1:4173/');
   } finally {
