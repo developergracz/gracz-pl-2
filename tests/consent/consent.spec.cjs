@@ -180,87 +180,63 @@ for (const viewport of [
 }
 
 
-// Exercise the real homepage redirect without requiring the external Render service in CI.
-const MOBILE_PORTAL_URL = 'https://gracz-next-mobile-panel.onrender.com/portal/mobile-home-original-bots.html';
-
 for (const width of [320, 390, 680, 681]) {
-  test('Mobile homepage redirect boundary at ' + width + 'px', async ({ browser }) => {
+  test('Direct homepage at ' + width + 'px', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width, height: 844 } });
     try {
       const page = await context.newPage();
-      let navigations = 0;
-      await page.route(MOBILE_PORTAL_URL, async route => {
-        if (route.request().isNavigationRequest()) navigations += 1;
-        await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Mobile portal route test</title>' });
+      const documents = [];
+      page.on('request', request => {
+        if (request.isNavigationRequest()) documents.push(request.url());
       });
-      const root = new URL('/', 'http://127.0.0.1:4173').href;
-      await page.goto('/', { waitUntil: 'commit' });
+      const root = 'http://127.0.0.1:4173/';
+      await page.goto(root);
       if (width <= 680) {
-        await expect(page).toHaveURL(MOBILE_PORTAL_URL, { timeout: 10000 });
-        await expect(page).toHaveTitle('Mobile portal route test');
-        expect(navigations).toBe(1);
+        const mobile = page.locator('#next-mobile-home');
+        await expect(mobile.getByRole('heading', { name: 'Zostań najlepszym graczem' })).toBeVisible();
+        await expect(mobile.getByRole('link', { name: 'Logowanie' })).toHaveAttribute(
+          'href', 'https://gracz-contact-api.onrender.com/konto/?widok=login',
+        );
+        await expect(page.locator('#hero-title')).toBeHidden();
       } else {
-        await page.waitForLoadState('domcontentloaded');
         await expect(page.locator('#hero-title')).toBeVisible();
-        await expect(page).toHaveURL(root);
-        expect(navigations).toBe(0);
+        await expect(page.locator('#next-mobile-home')).toBeHidden();
       }
+      await expect(page).toHaveURL(root);
+      expect(documents).toEqual([root]);
     } finally {
       await context.close();
     }
   });
 }
 
-test('Mobile visit from search shows a visible handoff while the portal response is pending', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
-  const root = 'http://127.0.0.1:4173/';
-  const search = 'https://www.google.com/search?q=gracz.pl';
-  const frames = [];
-  let releasePortal;
-  const pendingResponse = new Promise(resolve => { releasePortal = resolve; });
-
+test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   try {
-    await page.exposeFunction('recordMobileFrame', frame => frames.push(frame));
-    await page.addInitScript(homepage => {
-      if (location.href !== homepage) return;
-      function recordFrame() {
-        const status = document.querySelector('.mobile-entry-status');
-        const legacy = document.querySelector('.site-header');
-        if (status || legacy) window.recordMobileFrame({
-          status: status?.querySelector('[role="status"]')?.textContent,
-          linkVisible: Boolean(status?.querySelector('a')?.getClientRects().length),
-          legacyVisible: Boolean(legacy?.getClientRects().length),
-          referrer: document.referrer,
-        });
-        requestAnimationFrame(recordFrame);
-      }
-      requestAnimationFrame(recordFrame);
-    }, root);
-    await page.route(search, route => route.fulfill({ contentType: 'text/html',
-      body: `<meta name="referrer" content="origin"><a href="${root}">GRACZ.PL</a>` }));
-    await page.route(MOBILE_PORTAL_URL, async route => {
-      await pendingResponse;
-      await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mobile portal</title>' });
-    });
-    await page.goto(search);
-    const portalRequested = page.waitForRequest(MOBILE_PORTAL_URL);
-    await page.getByRole('link', { name: 'GRACZ.PL' }).click({ noWaitAfter: true });
-    await portalRequested;
-
-    await expect.poll(() => frames).toContainEqual({
-      status: 'Otwieramy mobilny portal GRACZ.PL…',
-      linkVisible: true,
-      legacyVisible: false,
-      referrer: 'https://www.google.com/',
-    });
-    expect(frames.some(frame => frame.legacyVisible)).toBe(false);
-
-    releasePortal();
-    await expect(page).toHaveURL(MOBILE_PORTAL_URL);
+    await page.goto('/');
+    await expect(page.locator('#next-mobile-home').getByRole('heading', { name: 'Zostań najlepszym graczem' })).toBeVisible();
+    await expect(page.locator('#hero-title')).toBeHidden();
+    await expect(page).toHaveURL('http://127.0.0.1:4173/');
   } finally {
-    releasePortal();
-    await context.close();
+    await page.close();
+  }
+});
+
+test('Direct mobile homepage opens the existing bot game and keeps the root until selection', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const game = 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?quick=1&bot=N1&mode=bot';
+  try {
+    await page.route(game, route => route.fulfill({ contentType: 'text/html', body: '<title>Szachy</title>' }));
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
+    await page.getByRole('link', { name: /Szybki start/ }).click();
+    await page.getByRole('button', { name: 'Szachy', exact: true }).click();
+    await page.getByRole('button', { name: 'Zagraj z botem' }).click();
+    await expect(page).toHaveURL('http://127.0.0.1:4173/');
+    await page.getByRole('button', { name: /Mila/ }).click();
+    await expect(page).toHaveURL(game);
+  } finally {
+    await page.close();
   }
 });
 
@@ -268,7 +244,6 @@ test('Mobile explicit legacy homepage does not redirect and still offers consent
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
-    await page.route(MOBILE_PORTAL_URL, route => route.abort());
     await page.goto('/index.html');
     await expect(page).toHaveURL(/\/index\.html$/);
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();

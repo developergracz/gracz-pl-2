@@ -45,7 +45,8 @@
   <link rel="preload" href="/assets/fonts/montserrat-latin-ext.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
 
 
-  <link rel="preload" href="/assets/mobile-entry.js?v=20261213-r3" as="script" media="(max-width: 680px)">
+  <link rel="preload" as="style" href="/assets/next-mobile-home/home.css" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)">
+  <script src="/assets/direct-home.js"></script>
   <script src="/assets/home.js?v=20261207-mobile-entry-r1" defer></script>
 
   <script type="application/ld+json">
@@ -140,7 +141,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png?v=card-r1">
   <script src="/assets/legal-links.js?v=r49-premium-email-input-20261022" defer></script>
   <script src="/assets/home-css-viewport.js?v=20261109-large-news-r1"></script>
-  <link rel="stylesheet" href="/assets/home-owner-next-approved-20261122.css?v=mobile-entry-r3">
+  <link rel="stylesheet" href="/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r1">
   <noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>
 
   <script src="/assets/newsletter-interactive-r30-loader.js?v=20261113-newsletter-mobile-r1" defer></script>
@@ -154,11 +155,1268 @@
 <script src="/assets/header-auth-state-r1.js?v=player-name-panel-r2" defer></script>
 </head>
 <body class="homepage-premium-max">
-  <section class="mobile-entry-status" aria-label="GRACZ.PL" hidden>
-    <p role="status">Otwieramy mobilny portal GRACZ.PL…</p>
-    <a href="https://gracz-next-mobile-panel.onrender.com/portal/mobile-home-original-bots.html">Przejdź do portalu</a>
-  </section>
-  <script src="/assets/mobile-entry.js?v=20261213-r3"></script>
+  <!-- Approved GRACZ NEXT mobile view from developergracz/gracz-next@b007f4272dcf41e2e06ff8ac9ffaed934acc1538. -->
+  <div id="next-mobile-home">
+    <template shadowrootmode="open">
+      <link rel="stylesheet" href="/assets/next-mobile-home/home.css" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)">
+      <div class="mobile-document">
+    <svg class="gp-icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="gp-i-new" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" rx="3" />
+        <path d="M12 8v8M8 12h8" />
+      </symbol>
+      <symbol id="gp-i-rematch" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+        <path d="M20 4v5h-5" />
+      </symbol>
+      <symbol id="gp-i-invite" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="4" />
+        <path d="M2 21v-1a7 7 0 0 1 14 0v1M19 8v6M16 11h6" />
+      </symbol>
+      <symbol id="gp-i-undo" viewBox="0 0 24 24">
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+      </symbol>
+      <symbol id="gp-i-draw" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 10h8M8 14h8" />
+      </symbol>
+      <symbol id="gp-i-settings" viewBox="0 0 24 24">
+        <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+        <circle cx="15" cy="6" r="2" />
+        <circle cx="9" cy="12" r="2" />
+        <circle cx="17" cy="18" r="2" />
+      </symbol>
+      <symbol id="gp-i-board" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <path d="M4 12h16M12 4v16" />
+        <path d="M5 5h7v7H5zM12 12h7v7h-7z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="gp-i-pieces" viewBox="0 0 24 24">
+        <circle cx="12" cy="6.5" r="3" />
+        <path d="M9.5 10.5h5L16 17H8zM6 20.5h12" />
+      </symbol>
+      <symbol id="gp-i-theme" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="gp-i-fullscreen" viewBox="0 0 24 24">
+        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+      </symbol>
+    </svg>
+    <header class="site">
+      <a class="logo" href="/">gracz<b>.pl</b></a>
+      <nav class="landscape-home-nav" aria-label="Nawigacja główna">
+        <a href="/" aria-current="page">Start</a>
+        <a href="/gry/">Gry</a>
+        <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly">Stoły</a>
+        <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start">Mój panel</a>
+      </nav>
+      <nav class="header-auth" aria-label="Konto gracza">
+        <a
+          class="account-shortcut"
+          href="https://gracz-contact-api.onrender.com/konto/?widok=login"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="7" r="4"></circle>
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2z"></path>
+          </svg>
+          <span>Logowanie</span>
+        </a>
+        <a
+          class="account-shortcut"
+          href="https://gracz-contact-api.onrender.com/konto/"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M1.5 21v-2a7.5 7.5 0 0 1 15 0v2zM20 5v8m-4-4h8"></path>
+          </svg>
+          <span>Rejestracja</span>
+        </a>
+      </nav>
+      <div class="header-tools">
+        <details id="home-search">
+          <summary aria-label="Wyszukiwarka">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5"></circle>
+              <path d="m16 16 5 5"></path>
+            </svg>
+          </summary>
+          <div class="header-popover">
+            <a class="mobile-search-link" href="/szukaj/">Otwórz wyszukiwarkę</a>
+          </div>
+        </details>
+        <details id="home-menu">
+          <summary aria-label="Więcej opcji">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="5" r="2"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <circle cx="12" cy="19" r="2"></circle>
+            </svg>
+          </summary>
+          <nav class="header-popover" aria-label="Menu dodatkowe">
+            <a href="/poradniki/">Poradniki i zasady</a>
+            <a href="/gry/">Gry</a>
+            <a href="/szukaj/">Wyszukiwarka</a>
+            <a href="/o-gracz-pl/">O GRACZ.PL</a>
+            <a href="/newsletter/">Newsletter</a>
+            <span>Aktualności — w przygotowaniu</span>
+            <a href="/poradniki/">Pomoc w zasadach gier</a>
+            <p data-session-label>Funkcje konta w przygotowaniu</p>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start">Mój panel</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#ustawienia">Profil</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#ustawienia">Ustawienia</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#portfel">Portfel żetonów</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#partie">Moje partie</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#znajomi">Znajomi</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#wiadomosci">Wiadomości</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje">Turnieje</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje">Rankingi</a>
+            <a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#powiadomienia">Powiadomienia</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="mobile-home-heading" role="heading" aria-level="1">Zostań najlepszym graczem</p>
+        <div class="intro-row">
+          <a
+            class="quick-start-link"
+            href="https://gracz-next-mobile-panel.onrender.com/portal/szybki-start.html"
+            aria-label="Szybki start – wybierz grę i zagraj"
+            aria-haspopup="dialog"
+            aria-controls="quick-sheet"
+            >Szybki start</a
+          >
+          <a class="create-table-link" href="https://gracz-next-mobile-panel.onrender.com/nowy-stol/">Utwórz stół</a>
+          <a class="tables-link" href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly">Stoły</a>
+        </div>
+      </div>
+      <div
+        class="landscape-games"
+        data-landscape-games
+        aria-label="Wybierz pokaz gry"
+        role="group"
+      ></div>
+      <article aria-label="Szachy" class="card" data-game="szachy">
+        <div class="console">
+          <div class="clocks">
+            <div><b>07:00</b><small>Bot (pokaz)</small></div>
+            <div><b>07:00</b><small>gracz</small></div>
+          </div>
+          <div aria-label="Plansza z oznaczeniami wewnątrz skrajnych pól" class="board" role="img">
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M23 14H35V24H42V14H54V24H61V14H73V36L65 43H62V67H69V74L77 80V87H19V80L27 74V67H34V43H31L23 36Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M25 34H71M32 42H64M35 50H61M35 61H61M28 68H68M28 75H68M24 81H72"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="rank">8</span>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M33 68C34 58 42 50 50 43L40 39L29 47L18 42L22 30L35 20L38 10L48 16L57 14C73 20 78 37 74 51L68 68H71V74L79 80V87H17V80L25 74V68Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M38 23L46 27M26 35L29 34M21 40L29 42L39 34L51 39M56 23C67 29 69 42 64 53L58 65M26 69H70M26 75H70M22 81H74"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M44 8Q48 4 52 8Q56 12 52 16C56 23 69 32 69 42C69 49 63 53 57 55L62 68H68V74L76 80V87H20V80L28 74V68H34L39 55C33 53 27 49 27 42C27 32 40 23 44 16Q40 12 44 8Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M51 24L41 40M34 48Q48 54 62 48M39 56H57M29 69H67M29 75H67M25 81H71"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M26 22C20 23 18 15 23 12C28 9 33 15 29 20L37 38L44 16C38 12 41 5 48 5C55 5 58 12 52 16L59 38L67 20C63 15 68 9 73 12C78 15 76 23 70 22L65 49H61L65 68H70V74L78 80V87H18V80L26 74V68H31L35 49H31Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M32 43Q48 48 64 43M35 49H61M34 61H62M27 69H69M27 75H69M23 81H73"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M44 8H52V15H59V23H52V31C58 27 65 28 69 32C75 39 68 49 60 53L64 68H69V74L77 80V87H19V80L27 74V68H32L36 53C28 49 21 39 27 32C31 28 38 27 44 31V23H37V15H44Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M35 36Q41 34 48 39Q55 34 61 36M36 53H60M33 62H63M28 69H68M28 75H68M24 81H72"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M44 8Q48 4 52 8Q56 12 52 16C56 23 69 32 69 42C69 49 63 53 57 55L62 68H68V74L76 80V87H20V80L28 74V68H34L39 55C33 53 27 49 27 42C27 32 40 23 44 16Q40 12 44 8Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M51 24L41 40M34 48Q48 54 62 48M39 56H57M29 69H67M29 75H67M25 81H71"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M33 68C34 58 42 50 50 43L40 39L29 47L18 42L22 30L35 20L38 10L48 16L57 14C73 20 78 37 74 51L68 68H71V74L79 80V87H17V80L25 74V68Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M38 23L46 27M26 35L29 34M21 40L29 42L39 34L51 39M56 23C67 29 69 42 64 53L58 65M26 69H70M26 75H70M22 81H74"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M23 14H35V24H42V14H54V24H61V14H73V36L65 43H62V67H69V74L77 80V87H19V80L27 74V67H34V43H31L23 36Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M25 34H71M32 42H64M35 50H61M35 61H61M28 68H68M28 75H68M24 81H72"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="rank">7</span>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#293743"
+                  stroke="#0b1720"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#8194a0"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light"><span class="rank">6</span></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square dark"><span class="rank">5</span></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square light"><span class="rank">4</span></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square dark"><span class="rank">3</span></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="rank">2</span>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M48 20C38 20 32 27 32 35C32 42 36 47 41 49L38 55H34V61H39C38 68 34 73 29 76L23 81V87H73V81L67 76C62 73 58 68 57 61H62V55H58L55 49C60 47 64 42 64 35C64 27 58 20 48 20Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M41 49Q48 52 55 49M35 56H61M40 61H56M32 76H64M28 81H68"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path>
+              </svg>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M23 14H35V24H42V14H54V24H61V14H73V36L65 43H62V67H69V74L77 80V87H19V80L27 74V67H34V43H31L23 36Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M25 34H71M32 42H64M35 50H61M35 61H61M28 68H68M28 75H68M24 81H72"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="rank">1</span><span class="file">a</span>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M33 68C34 58 42 50 50 43L40 39L29 47L18 42L22 30L35 20L38 10L48 16L57 14C73 20 78 37 74 51L68 68H71V74L79 80V87H17V80L25 74V68Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M38 23L46 27M26 35L29 34M21 40L29 42L39 34L51 39M56 23C67 29 69 42 64 53L58 65M26 69H70M26 75H70M22 81H74"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="file">b</span>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M44 8Q48 4 52 8Q56 12 52 16C56 23 69 32 69 42C69 49 63 53 57 55L62 68H68V74L76 80V87H20V80L28 74V68H34L39 55C33 53 27 49 27 42C27 32 40 23 44 16Q40 12 44 8Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M51 24L41 40M34 48Q48 54 62 48M39 56H57M29 69H67M29 75H67M25 81H71"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="file">c</span>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M26 22C20 23 18 15 23 12C28 9 33 15 29 20L37 38L44 16C38 12 41 5 48 5C55 5 58 12 52 16L59 38L67 20C63 15 68 9 73 12C78 15 76 23 70 22L65 49H61L65 68H70V74L78 80V87H18V80L26 74V68H31L35 49H31Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M32 43Q48 48 64 43M35 49H61M34 61H62M27 69H69M27 75H69M23 81H73"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="file">d</span>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M44 8H52V15H59V23H52V31C58 27 65 28 69 32C75 39 68 49 60 53L64 68H69V74L77 80V87H19V80L27 74V68H32L36 53C28 49 21 39 27 32C31 28 38 27 44 31V23H37V15H44Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M35 36Q41 34 48 39Q55 34 61 36M36 53H60M33 62H63M28 69H68M28 75H68M24 81H72"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="file">e</span>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M44 8Q48 4 52 8Q56 12 52 16C56 23 69 32 69 42C69 49 63 53 57 55L62 68H68V74L76 80V87H20V80L28 74V68H34L39 55C33 53 27 49 27 42C27 32 40 23 44 16Q40 12 44 8Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M51 24L41 40M34 48Q48 54 62 48M39 56H57M29 69H67M29 75H67M25 81H71"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="file">f</span>
+            </div>
+            <div class="square dark">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M33 68C34 58 42 50 50 43L40 39L29 47L18 42L22 30L35 20L38 10L48 16L57 14C73 20 78 37 74 51L68 68H71V74L79 80V87H17V80L25 74V68Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M38 23L46 27M26 35L29 34M21 40L29 42L39 34L51 39M56 23C67 29 69 42 64 53L58 65M26 69H70M26 75H70M22 81H74"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="file">g</span>
+            </div>
+            <div class="square light">
+              <svg aria-hidden="true" class="piece" viewbox="0 0 96 96">
+                <path
+                  d="M23 14H35V24H42V14H54V24H61V14H73V36L65 43H62V67H69V74L77 80V87H19V80L27 74V67H34V43H31L23 36Z"
+                  fill="#f4f1e7"
+                  stroke="#35464e"
+                  stroke-linejoin="round"
+                  stroke-width="2.2"
+                ></path>
+                <path
+                  d="M25 34H71M32 42H64M35 50H61M35 61H61M28 68H68M28 75H68M24 81H72"
+                  fill="none"
+                  stroke="#829299"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                ></path></svg
+              ><span class="file">h</span>
+            </div>
+          </div>
+          <a
+            class="original-bot-preview"
+            href="https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot"
+            aria-label="Zagraj z botami — Mila"
+            ><img
+              alt="Mila"
+              src="/assets/next-mobile-home/szachy-preview.webp" loading="lazy"
+            /><strong>Zagraj <span>z botami</span></strong></a
+          >
+          <p class="game-name-under-bot">Gra w szachy</p>
+          <div class="panel">
+            <div class="mode">
+              <a href="https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot">Graj z botem</a
+              ><a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/?gra=szachy#znajomi">Graj ze znajomymi</a>
+            </div>
+            <div class="controls">
+              <button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-new" /></svg
+                ><br />Nowa gra</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-rematch" /></svg
+                ><br />Rewanż</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-invite" /></svg
+                ><br />Zaproś</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-undo" /></svg
+                ><br />Cofnij</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-draw" /></svg
+                ><br />Remis
+              </button>
+            </div>
+            <p class="caption">Pokaz partii</p>
+            <div class="tabs">
+              <button type="button" aria-pressed="true">Czat</button
+              ><button type="button" aria-pressed="false">Ruchy</button
+              ><button type="button" aria-pressed="false">Info</button>
+            </div>
+            <div class="chat">Pokaz partii — zagraj, aby rozpocząć własną grę.</div>
+            <div class="tools">
+              <button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-settings" /></svg
+                ><br />Ustawienia</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-board" /></svg
+                ><br />Plansza</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-pieces" /></svg
+                ><br />Pionki</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-theme" /></svg
+                ><br />Motyw</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-fullscreen" /></svg
+                ><br />Pełny ekran
+              </button>
+            </div>
+            <a aria-label="Zagraj: Szachy" class="play" href="https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot"
+              >Graj</a
+            >
+          </div>
+        </div>
+      </article>
+      <template data-ad-placement="mobile-home-between-games"></template>
+      <article aria-label="Warcaby" class="card" data-game="warcaby">
+        <div class="console">
+          <div class="clocks">
+            <div><b>07:00</b><small>Bot (pokaz)</small></div>
+            <div><b>07:00</b><small>gracz</small></div>
+          </div>
+          <div aria-label="Plansza z oznaczeniami wewnątrz skrajnych pól" class="board" role="img">
+            <div class="square light"><span class="rank">1</span></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square dark">
+              <span class="disc black"></span><span class="rank">2</span>
+            </div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square light"><span class="rank">3</span></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc black"></span></div>
+            <div class="square dark"><span class="rank">4</span></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square light"><span class="rank">5</span></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square light"></div>
+            <div class="square dark"></div>
+            <div class="square dark">
+              <span class="disc white"></span><span class="rank">6</span>
+            </div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc white"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc white"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc white"></span></div>
+            <div class="square light"></div>
+            <div class="square light"><span class="rank">7</span></div>
+            <div class="square dark"><span class="disc white"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc white"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc white"></span></div>
+            <div class="square light"></div>
+            <div class="square dark"><span class="disc white"></span></div>
+            <div class="square dark">
+              <span class="disc white"></span><span class="rank">8</span><span class="file">h</span>
+            </div>
+            <div class="square light"><span class="file">g</span></div>
+            <div class="square dark">
+              <span class="disc white"></span><span class="file">f</span>
+            </div>
+            <div class="square light"><span class="file">e</span></div>
+            <div class="square dark">
+              <span class="disc white"></span><span class="file">d</span>
+            </div>
+            <div class="square light"><span class="file">c</span></div>
+            <div class="square dark">
+              <span class="disc white"></span><span class="file">b</span>
+            </div>
+            <div class="square light"><span class="file">a</span></div>
+          </div>
+          <a
+            class="original-bot-preview"
+            href="https://gracz-next-mobile-panel.onrender.com/gry/warcaby/boty/"
+            aria-label="Zagraj z botami — Bruno"
+            ><img
+              alt="Bruno"
+              src="/assets/next-mobile-home/warcaby-preview.webp" loading="lazy"
+            /><strong>Zagraj <span>z botami</span></strong></a
+          >
+          <p class="game-name-under-bot">Gra w warcaby</p>
+          <div class="panel">
+            <div class="mode">
+              <a href="https://gracz-next-mobile-panel.onrender.com/gry/warcaby/boty/">Graj z botem</a
+              ><a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/?gra=warcaby#znajomi">Graj ze znajomymi</a>
+            </div>
+            <div class="controls">
+              <button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-new" /></svg
+                ><br />Nowa gra</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-rematch" /></svg
+                ><br />Rewanż</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-invite" /></svg
+                ><br />Zaproś</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-undo" /></svg
+                ><br />Cofnij</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-draw" /></svg
+                ><br />Remis
+              </button>
+            </div>
+            <p class="caption">Pokaz partii</p>
+            <div class="tabs">
+              <button type="button" aria-pressed="true">Czat</button
+              ><button type="button" aria-pressed="false">Ruchy</button
+              ><button type="button" aria-pressed="false">Info</button>
+            </div>
+            <div class="chat">Pokaz partii — zagraj, aby rozpocząć własną grę.</div>
+            <div class="tools">
+              <button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-settings" /></svg
+                ><br />Ustawienia</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-board" /></svg
+                ><br />Plansza</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-pieces" /></svg
+                ><br />Pionki</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-theme" /></svg
+                ><br />Motyw</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-fullscreen" /></svg
+                ><br />Pełny ekran
+              </button>
+            </div>
+            <a aria-label="Zagraj: Warcaby" class="play" href="https://gracz-next-mobile-panel.onrender.com/gry/warcaby/boty/">Graj</a>
+          </div>
+        </div>
+      </article>
+      <article aria-label="Gomoku" class="card" data-game="gomoku">
+        <div class="console">
+          <div class="clocks">
+            <div><b>07:00</b><small>Bot (pokaz)</small></div>
+            <div><b>07:00</b><small>gracz</small></div>
+          </div>
+          <div class="gboard">
+            <span class="gcell top left"></span><span class="gcell top"></span
+            ><span class="gcell top"></span><span class="gcell top"></span
+            ><span class="gcell top"></span><span class="gcell top"></span
+            ><span class="gcell top"></span><span class="gcell top"></span
+            ><span class="gcell top"></span><span class="gcell top"></span
+            ><span class="gcell top"></span><span class="gcell top"></span
+            ><span class="gcell top"></span><span class="gcell top"></span
+            ><span class="gcell top right"></span><span class="gcell left"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell star"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell star"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell star"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"><i class="stone white"></i></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell right"></span><span class="gcell left"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"><i class="stone white"></i></span
+            ><span class="gcell"><i class="stone"></i></span
+            ><span class="gcell"><i class="stone white"></i></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell star"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell star"><i class="stone"></i></span
+            ><span class="gcell"><i class="stone white"></i></span
+            ><span class="gcell"><i class="stone"></i></span><span class="gcell"></span
+            ><span class="gcell star"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell right"></span><span class="gcell left"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"><i class="stone"></i></span
+            ><span class="gcell"><i class="stone white"></i></span
+            ><span class="gcell"><i class="stone"></i></span
+            ><span class="gcell"><i class="stone white"></i></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell right"></span><span class="gcell left"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"><i class="stone"></i></span
+            ><span class="gcell"><i class="stone"></i></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell right"></span><span class="gcell left"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell star"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell star"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell star"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell left"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell"></span
+            ><span class="gcell"></span><span class="gcell"></span><span class="gcell right"></span
+            ><span class="gcell bottom left"></span><span class="gcell bottom"></span
+            ><span class="gcell bottom"></span><span class="gcell bottom"></span
+            ><span class="gcell bottom"></span><span class="gcell bottom"></span
+            ><span class="gcell bottom"></span><span class="gcell bottom"></span
+            ><span class="gcell bottom"></span><span class="gcell bottom"></span
+            ><span class="gcell bottom"></span><span class="gcell bottom"></span
+            ><span class="gcell bottom"></span><span class="gcell bottom"></span
+            ><span class="gcell bottom right"></span>
+          </div>
+          <a
+            class="original-bot-preview"
+            href="https://gracz-next-mobile-panel.onrender.com/gry/gomoku/boty/"
+            aria-label="Zagraj z botami — Nela"
+            ><img
+              alt="Nela"
+              src="/assets/next-mobile-home/gomoku-preview.webp" loading="lazy"
+            /><strong>Zagraj <span>z botami</span></strong></a
+          >
+          <p class="game-name-under-bot">Gra w Gomoku</p>
+          <div class="panel">
+            <div class="mode">
+              <a href="https://gracz-next-mobile-panel.onrender.com/gry/gomoku/boty/">Graj z botem</a
+              ><a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/?gra=gomoku#znajomi">Graj ze znajomymi</a>
+            </div>
+            <div class="controls">
+              <button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-new" /></svg
+                ><br />Nowa gra</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-rematch" /></svg
+                ><br />Rewanż</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-invite" /></svg
+                ><br />Zaproś</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-undo" /></svg
+                ><br />Cofnij</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-draw" /></svg
+                ><br />Remis
+              </button>
+            </div>
+            <p class="caption">Pokaz partii</p>
+            <div class="tabs">
+              <button type="button" aria-pressed="true">Czat</button
+              ><button type="button" aria-pressed="false">Ruchy</button
+              ><button type="button" aria-pressed="false">Info</button>
+            </div>
+            <div class="chat">Pokaz partii — zagraj, aby rozpocząć własną grę.</div>
+            <div class="tools">
+              <button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-settings" /></svg
+                ><br />Ustawienia</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-board" /></svg
+                ><br />Plansza</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-pieces" /></svg
+                ><br />Pionki</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-theme" /></svg
+                ><br />Motyw</button
+              ><button type="button">
+                <svg class="gp-icon" aria-hidden="true" focusable="false">
+                  <use href="#gp-i-fullscreen" /></svg
+                ><br />Pełny ekran
+              </button>
+            </div>
+            <a aria-label="Zagraj: Gomoku" class="play" href="https://gracz-next-mobile-panel.onrender.com/gry/gomoku/boty/">Graj</a>
+          </div>
+        </div>
+      </article>
+      <template data-ad-placement="mobile-home-after-games"></template>
+      <div class="demo-actions">
+        <button type="button" aria-pressed="false" id="pause">Wstrzymaj pokaz</button>
+      </div>
+      <div class="auth">
+        <a href="https://gracz-contact-api.onrender.com/konto/?widok=login">Zaloguj się</a
+        ><a href="https://gracz-contact-api.onrender.com/konto/">Załóż konto</a>
+      </div>
+    </main>
+    <footer class="mobile-site-footer mobile-home-footer">
+      <div class="mobile-footer-inner">
+        <a
+          class="mobile-footer-brand"
+          href="/"
+          aria-label="GRACZ.PL — strona główna"
+          >gracz<b>.pl</b></a
+        >
+        <p>Gry. Wiedza. Społeczność.</p>
+        <nav aria-label="Nawigacja w stopce">
+          <a href="/gry/">Gry</a><button type="button" data-mobile-cookie-settings>Ustawienia cookies</button><a href="/poradniki/">Poradniki i zasady</a
+          ><a href="/o-gracz-pl/">O GRACZ.PL</a><a href="/newsletter/">Newsletter</a
+          ><a href="https://gracz-next-mobile-panel.onrender.com/panel-gracza/#znajomi">Znajomi</a><a href="mailto:czsocha@wp.pl">Kontakt</a
+          ><a href="https://gracz.pl/regulamin/">Regulamin</a
+          ><a href="https://gracz.pl/polityka-prywatnosci/">Polityka prywatności</a>
+        </nav>
+        <p class="mobile-footer-copy">© 2026 gracz.pl — Wszelkie prawa zastrzeżone.</p>
+      </div>
+    </footer>
+    <dialog class="quick-sheet" id="quick-sheet" aria-labelledby="quick-title">
+      <header>
+        <h2 id="quick-title">Wybierz bota</h2>
+        <button class="quick-close" type="button" aria-label="Zamknij" id="quick-close">✕</button>
+      </header>
+      <div class="quick-grid" id="quick-grid"></div>
+      <div class="quick-actions" id="quick-actions" hidden>
+        <button type="button" id="quick-play-bot" disabled>Zagraj z botem</button>
+        <button type="button" id="quick-play-player" disabled>Zagraj z innym graczem</button>
+      </div>
+      <p class="quick-status" id="quick-status" role="status"></p>
+    </dialog>
+
+      </div>
+    </template>
+  </div>
+
   <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">

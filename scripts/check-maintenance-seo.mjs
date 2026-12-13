@@ -431,7 +431,7 @@ for (const page of sharedHeaderPages) {
   )];
   // The search destination itself must not show a redundant magnifier;
   // every other page keeps its existing desktop/mobile search entry.
-  const expectedTopBarSearchLinks = page === "szukaj/index.html" ? 0 : (page === "index.html" ? 1 : 2);
+  const expectedTopBarSearchLinks = page === "szukaj/index.html" ? 0 : 2;
   requireCheck(
     links.length === expectedTopBarSearchLinks,
     page + ": top-bar search links must match the expected page-specific count"
