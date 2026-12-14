@@ -1,6 +1,34 @@
 /* Shared public header state: display-only; NEVER used for authentication. */
 (function(){
  'use strict';
+ // The direct mobile document has its own account links in a shadow root.
+ // Its classic header is hidden; do not navigate away just to update that
+ // hidden display. Initialize it only when the classic view becomes active.
+ var directMedia=matchMedia("(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)");
+ function directMobileActive(){
+  return location.pathname==='/' &&
+   'shadowRootMode' in HTMLTemplateElement.prototype &&
+   directMedia.matches &&
+   !document.documentElement.hasAttribute('data-classic-home') &&
+   Boolean(document.getElementById('next-mobile-home')?.shadowRoot);
+ }
+ var returnedState=new URL(location.href).searchParams.get('gracz_header_state');
+ if(directMobileActive()&&!['in','out','unknown'].includes(returnedState)){
+  var observer=new MutationObserver(resume);
+  function resume(){
+   if(directMobileActive())return;
+   observer.disconnect();
+   if(directMedia.removeEventListener)directMedia.removeEventListener('change',resume);
+   else directMedia.removeListener(resume);
+   initializeClassicHeader();
+  }
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-classic-home']});
+  if(directMedia.addEventListener)directMedia.addEventListener('change',resume);
+  else directMedia.addListener(resume);
+  return;
+ }
+ initializeClassicHeader();
+ function initializeClassicHeader(){
  var header=document.querySelector('header.site-header');
  if(!header)return;
  var actions=header.querySelector('.header-actions');
@@ -161,4 +189,5 @@
    if(latest)render(latest.state,latest.nickname);
   }
  });
+ }
 })();
