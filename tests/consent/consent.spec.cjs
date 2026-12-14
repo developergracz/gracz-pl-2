@@ -241,6 +241,9 @@ test('Mobile homepage paints before delayed deferred scripts complete', async ({
   let releaseScript;
   const scriptPending = new Promise(resolve => { releaseScript = resolve; });
   try {
+    await page.addInitScript(() => {
+      window.addEventListener('DOMContentLoaded', () => { window.__mobileDomReady = true; }, { once: true });
+    });
     await page.route('**/assets/home.js?*', async route => {
       await scriptPending;
       await route.continue();
@@ -250,7 +253,7 @@ test('Mobile homepage paints before delayed deferred scripts complete', async ({
     await expect(mobileHeader).toBeVisible();
     await expect(mobileHeader).toHaveCSS('background-color', 'rgb(0, 59, 64)');
     await expect(page.locator('#hero-title')).toBeHidden();
-    expect(await page.evaluate(() => document.readyState)).toBe('loading');
+    expect(await page.evaluate(() => !!window.__mobileDomReady)).toBe(false);
     releaseScript();
     await page.waitForLoadState('load');
   } finally {
