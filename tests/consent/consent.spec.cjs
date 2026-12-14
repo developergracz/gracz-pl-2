@@ -213,25 +213,57 @@ for (const width of [320, 390, 680, 681]) {
 
 test('Mobile homepage waits for its styles before showing the first view', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  let releaseStyles;
+  let releaseStyles, observeStyles;
   const stylesPending = new Promise(resolve => { releaseStyles = resolve; });
+  const stylesRequested = new Promise(resolve => { observeStyles = resolve; });
   try {
     await page.route('**/assets/next-mobile-home/home.css?*', async route => {
+      observeStyles();
       await stylesPending;
       await route.continue();
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'commit' });
+    await stylesRequested;
+    await expect(page.locator('#hero-title')).toHaveCount(1);
     const mobileHeader = page.locator('#next-mobile-home header.site');
-    await expect(mobileHeader).toHaveCount(1);
+    // Parsing the declarative shadow root may pause at the pending stylesheet.
+    // Neither an absent nor a CSS-hidden header may appear before CSS is ready.
     await expect(mobileHeader).toBeHidden();
     await expect(page.locator('#hero-title')).toBeHidden();
 
     releaseStyles();
+    await expect(mobileHeader).toHaveCount(1);
     await expect(mobileHeader).toBeVisible();
     await expect(mobileHeader).toHaveCSS('background-color', 'rgb(0, 59, 64)');
     await expect(page).toHaveURL('http://127.0.0.1:4173/');
   } finally {
     releaseStyles();
+    await page.close();
+  }
+});
+
+test('Mobile homepage paints before delayed deferred scripts complete', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let releaseScript;
+  const scriptPending = new Promise(resolve => { releaseScript = resolve; });
+  try {
+    await page.addInitScript(() => {
+      window.addEventListener('DOMContentLoaded', () => { window.__mobileDomReady = true; }, { once: true });
+    });
+    await page.route('**/assets/home.js?*', async route => {
+      await scriptPending;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    const mobileHeader = page.locator('#next-mobile-home header.site');
+    await expect(mobileHeader).toBeVisible();
+    await expect(mobileHeader).toHaveCSS('background-color', 'rgb(0, 59, 64)');
+    await expect(page.locator('#hero-title')).toBeHidden();
+    expect(await page.evaluate(() => !!window.__mobileDomReady)).toBe(false);
+    releaseScript();
+    await page.waitForLoadState('load');
+  } finally {
+    releaseScript();
     await page.close();
   }
 });
