@@ -2,6 +2,10 @@
    The scripted examples are legal opening moves, not real online matches. */
 (() => {
   'use strict';
+  if (typeof window.graczWhenClassicHome === 'function') window.graczWhenClassicHome(initializeClassic);
+  else initializeClassic();
+  function initializeClassic() {
+
 
   const hero = document.querySelector('#public-portal[data-page="home"] .owner-accepted-hero');
   if (!hero) return;
@@ -350,4 +354,5 @@
   resetClocks(slides[current]);
   window.setInterval(advanceClocks, 160);
   schedule();
+  }
 })();
