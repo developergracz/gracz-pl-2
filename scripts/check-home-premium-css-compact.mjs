@@ -108,6 +108,18 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   assert.ok(selector.includes('/assets/home-direct-mobile-shell-r5.css?v=r5') &&
     selector.includes('location.pathname === "/"') && selector.includes('shadowRootMode'),
     "Direct mobile CSS selection must preserve explicit classic and unsupported-browser fallback");
+  const mobileSource=fs.readFileSync("maintenance-site/assets/next-mobile-home/home.css","utf8");
+  const mobileCompact=fs.readFileSync("maintenance-site/assets/next-mobile-home/home.min.css","utf8");
+  assert.equal(mobileCompact,compact(mobileSource),"Scoped mobile CSS must preserve the approved source and cascade");
+  assert.ok(mobileCompact.length<mobileSource.length*.9,"Scoped mobile CSS must save at least 10% uncompressed");
+  assert.equal(html.split("/assets/next-mobile-home/home.min.css?v=critical-r9").length-1,2,
+    "Preload and declarative shadow stylesheet must use the exact same compact resource");
+  for (const font of ["opensans-latin.woff2","opensans-latin-ext.woff2"]) {
+    assert.ok(html.includes('href="/assets/fonts/'+font+'" as="font" type="font/woff2" crossorigin fetchpriority="low" media="(max-width: 680px)'),
+      "Consent font preload must be mobile scoped and lower priority than homepage CSS");
+  }
+  assert.ok(html.indexOf('href="/assets/next-mobile-home/home.min.css?')<html.indexOf('<title>'),
+    "Discover mobile critical resources before SEO metadata");
   const mobile=fs.readFileSync("maintenance-site/assets/home-lcp-bundle-r1-mobile.css","utf8");
   assert.equal(mobile,mobileCss(bundle).css,"Mobile stylesheet must preserve approved rule order");
   assert.ok(mobile.length<bundle.length*.80,"Mobile CSS must save at least 20%");

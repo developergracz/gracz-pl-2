@@ -217,7 +217,7 @@ test('Mobile homepage waits for its styles before showing the first view', async
   const stylesPending = new Promise(resolve => { releaseStyles = resolve; });
   const stylesRequested = new Promise(resolve => { observeStyles = resolve; });
   try {
-    await page.route('**/assets/next-mobile-home/home.css?*', async route => {
+    await page.route('**/assets/next-mobile-home/home.min.css?*', async route => {
       observeStyles();
       await stylesPending;
       await route.continue();
@@ -383,7 +383,7 @@ test('Mobile direct root never initializes the hidden classic account header', a
 test('Failed mobile stylesheet restores the styled classic homepage', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.route('**/assets/next-mobile-home/home.css?*', route => route.abort());
+    await page.route('**/assets/next-mobile-home/home.min.css?*', route => route.abort());
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-classic-home', '');
     await expect(page.locator('#hero-title')).toBeVisible();
@@ -437,4 +437,32 @@ test('Mobile explicit legacy homepage does not redirect and still offers consent
   } finally {
     await context.close();
   }
+});
+
+
+test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as the approved source', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    await page.goto('/');
+    await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
+    const rules = await page.evaluate(async () => {
+      const readRules = async path => {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error('Stylesheet unavailable: ' + path);
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(await response.text());
+        return Array.from(sheet.cssRules, rule => rule.cssText);
+      };
+      return Promise.all([
+        readRules('/assets/next-mobile-home/home.css'),
+        readRules('/assets/next-mobile-home/home.min.css')
+      ]);
+    });
+    const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
+    expect(rules[0].length).toBeGreaterThan(100);
+    expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9');
+    await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
+  } finally { await page.close(); }
 });
