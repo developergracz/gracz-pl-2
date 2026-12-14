@@ -8,6 +8,8 @@
   --quick-start-blue-hover: #c4e9ff;
 }
 :host {
+  /* The static page reveals this view once its scoped styles are applied. */
+  visibility: visible !important;
   background: var(--gp-bg);
   color: var(--gp-text);
   font: 14px var(--gp-font);

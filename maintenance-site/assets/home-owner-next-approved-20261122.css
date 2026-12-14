@@ -1454,6 +1454,7 @@
 
   html:not([data-classic-home]) #next-mobile-home {
     display: block;
+    visibility: hidden;
   }
 
   html:not([data-classic-home]) body > :not(#next-mobile-home, .gcc-overlay, .gcc-inline-settings) {

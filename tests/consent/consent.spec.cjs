@@ -211,6 +211,31 @@ for (const width of [320, 390, 680, 681]) {
   });
 }
 
+test('Mobile homepage waits for its styles before showing the first view', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let releaseStyles;
+  const stylesPending = new Promise(resolve => { releaseStyles = resolve; });
+  try {
+    await page.route('**/assets/next-mobile-home/home.css?*', async route => {
+      await stylesPending;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const mobileHeader = page.locator('#next-mobile-home header.site');
+    await expect(mobileHeader).toHaveCount(1);
+    await expect(mobileHeader).toBeHidden();
+    await expect(page.locator('#hero-title')).toBeHidden();
+
+    releaseStyles();
+    await expect(mobileHeader).toBeVisible();
+    await expect(mobileHeader).toHaveCSS('background-color', 'rgb(0, 59, 64)');
+    await expect(page).toHaveURL('http://127.0.0.1:4173/');
+  } finally {
+    releaseStyles();
+    await page.close();
+  }
+});
+
 test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   try {
