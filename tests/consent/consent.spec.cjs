@@ -351,6 +351,7 @@ test('Direct mobile root loads the lightweight shell without legacy bundles', as
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
     expect(urls.some(url => url.includes('/assets/home-direct-mobile-shell-r5.css?'))).toBe(true);
     expect(urls.some(url => /\/assets\/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(url))).toBe(false);
+    expect(urls.some(url => url.includes('/assets/home-owner-next-approved-20261122.css?'))).toBe(false);
     await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeHidden();
   } finally { await page.close(); }
@@ -369,6 +370,7 @@ test('Mobile direct root never initializes the hidden classic account header', a
     await expect(page).toHaveURL('http://127.0.0.1:4173/');
     await page.setViewportSize({ width: 1280, height: 844 });
     await expect(header).toHaveAttribute('data-session-header', 'out');
+    await expect.poll(() => page.evaluate(() => Boolean(document.querySelector('link[data-home-owner-css]')?.sheet))).toBe(true);
   } finally { await page.close(); }
 });
 
@@ -382,6 +384,7 @@ test('Failed mobile stylesheet restores the styled classic homepage', async ({ b
     await expect(page.locator('header.site-header')).toHaveAttribute('data-session-header', 'out');
     await expect(page.locator('#next-mobile-home')).toBeHidden();
     await expect(page.locator('link[data-home-css-viewport]')).toHaveAttribute('href', /home-lcp-bundle-r1-mobile\.css/);
+    await expect.poll(() => page.evaluate(() => Boolean(document.querySelector('link[data-home-owner-css]')?.sheet))).toBe(true);
   } finally { await page.close(); }
 });
 

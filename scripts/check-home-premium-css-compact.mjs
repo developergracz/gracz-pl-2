@@ -64,7 +64,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   const stylesheetTags=[...html.split("</head>",1)[0].matchAll(/<link rel="stylesheet" href="([^"]+)"/g)];
   // The R4 canvas sheet is the sole additional render-blocking asset.
   assert.equal(stylesheetTags.length,3,"Only the early canvas, original fallback and approved hero stylesheet are permitted");
-  assert.equal(stylesheetTags[0][1],"/assets/home-first-canvas-r4.css?v=r4",
+  assert.equal(stylesheetTags[0][1],"/assets/home-first-canvas-r4.css?v=r7",
     "The early mobile canvas must precede the legacy stylesheets");
   const canvas=fs.readFileSync("maintenance-site/assets/home-first-canvas-r4.css","utf8");
   assert.ok(Buffer.byteLength(canvas)<=1024 && !/@import\b|url\s*\(/i.test(canvas),
@@ -76,11 +76,17 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   assert.ok(html.indexOf('content="light"') < html.indexOf('src="/assets/direct-home.js?') &&
     html.includes('<meta name="color-scheme" content="light">'),
     "Light canvas hint must precede blocking homepage scripts");
-  assert.ok(stylesheetTags.some(tag=>tag[1].startsWith("/assets/home-owner-next-approved-20261122.css?")),
-    "Approved hero CSS must load as a local render-blocking stylesheet");
+  assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r3"></noscript>'),
+    "No-JS visitors must retain the approved hero stylesheet");
+  assert.ok(canvas.includes("#next-mobile-home { display: none; }") &&
+    canvas.includes("visibility: hidden") && canvas.includes("body > :not(#next-mobile-home, .gcc-overlay, .gcc-inline-settings)"),
+    "Early canvas must isolate the two homepage views without the classic override");
+  assert.ok(html.includes('<link rel="preload" href="/assets/direct-home.js?v=first-paint-r5" as="script">') &&
+    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=turbo-mobile-r7" as="script">'),
+    "Both parser scripts must be discovered before the blocking canvas stylesheet");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
-  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=fast-mobile-r5"></script>'),
+  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=turbo-mobile-r7"></script>'),
     "Parser-early single stylesheet selector required");
   const selector=fs.readFileSync("maintenance-site/assets/home-css-viewport.js","utf8");
   assert.ok(selector.includes('matchMedia("(max-width:680px)")') &&
@@ -89,6 +95,8 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     "Selector must request only one of the two approved files");
   assert.ok(selector.includes("document.write(") && selector.includes("data-home-css-viewport"),
     "Parser-early stylesheet must be render blocking, avoiding first-paint CLS");
+  assert.ok(selector.includes("selected === fastHref") && selector.includes("ownerMarkup") && selector.includes("Promise.all([bundleReady, ensureOwnerStyles()])"),
+    "Classic stylesheet is required for classic rendering and fallback, not direct mobile");
   const shell=fs.readFileSync("maintenance-site/assets/home-direct-mobile-shell-r5.css","utf8");
   const consent=fs.readFileSync("maintenance-site/assets/cookie-consent.css","utf8");
   assert.ok(shell.includes(consent),"Direct mobile shell must preserve the complete consent stylesheet");
