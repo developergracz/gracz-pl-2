@@ -327,6 +327,9 @@ test('Dark OS mobile entry has a light canvas before and after the legacy styles
     await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
     await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(241, 244, 242)');
+    await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
+    await expect(page.locator('#next-mobile-home header.site')).toHaveCSS('background-color', 'rgb(0, 59, 64)');
+    await expect(page.locator('#hero-title')).toBeHidden();
     releaseScript();
     await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
     await page.waitForLoadState('load');
@@ -352,6 +355,8 @@ test('Direct mobile root loads the lightweight shell without legacy bundles', as
     expect(urls.some(url => url.includes('/assets/home-direct-mobile-shell-r5.css?'))).toBe(true);
     expect(urls.some(url => /\/assets\/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(url))).toBe(false);
     expect(urls.some(url => url.includes('/assets/home-owner-next-approved-20261122.css?'))).toBe(false);
+    expect(urls.some(url => url.includes('/assets/quick-play-premium-r1.css?'))).toBe(false);
+    expect(urls.some(url => url.includes('/assets/home-games-owner-premium-r1.css?'))).toBe(false);
     await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeHidden();
   } finally { await page.close(); }
@@ -371,6 +376,7 @@ test('Mobile direct root never initializes the hidden classic account header', a
     await page.setViewportSize({ width: 1280, height: 844 });
     await expect(header).toHaveAttribute('data-session-header', 'out');
     await expect.poll(() => page.evaluate(() => Boolean(document.querySelector('link[data-home-owner-css]')?.sheet))).toBe(true);
+    await expect.poll(() => page.evaluate(() => Boolean(document.querySelector('link[href*="home-games-owner-premium-r1.css"]')?.sheet))).toBe(true);
   } finally { await page.close(); }
 });
 

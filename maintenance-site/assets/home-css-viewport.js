@@ -11,9 +11,30 @@
   const supportsDirect = location.pathname === "/" &&
     "shadowRootMode" in HTMLTemplateElement.prototype &&
     !document.documentElement.hasAttribute("data-classic-home");
+  // Set the classic marker during parsing, before any body markup can paint.
+  // Mobile behavior can now initialize from a deferred script.
+  if (!supportsDirect) document.documentElement.dataset.classicHome = "";
   const classicHref = () => media.matches ? mobileHref : fullHref;
   const selectedHref = () => supportsDirect && direct.matches &&
     !document.documentElement.hasAttribute("data-classic-home") ? fastHref : classicHref();
+  // Shared guard for classic-only interactive scripts. On mobile they must
+  // not create extra stylesheets, import pieces, or run invisible timers.
+  // On resize/fallback each initializer still runs exactly once.
+  window.graczWhenClassicHome = (initialize) => {
+    const active = () => selectedHref() === fastHref;
+    if (!active()) { initialize(); return; }
+    const observer = new MutationObserver(resume);
+    function resume() {
+      if (active()) return;
+      observer.disconnect();
+      if (direct.removeEventListener) direct.removeEventListener("change", resume);
+      else direct.removeListener(resume);
+      initialize();
+    }
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-classic-home"] });
+    if (direct.addEventListener) direct.addEventListener("change", resume);
+    else direct.addListener(resume);
+  };
   const selected = selectedHref();
   const ownerHref = "/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r3";
   const ownerMarkup = '<link rel="stylesheet" data-home-owner-css href="' + ownerHref + '">';

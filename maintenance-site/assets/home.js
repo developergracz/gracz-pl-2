@@ -4,6 +4,10 @@
  */
 (function () {
   'use strict';
+  if (typeof window.graczWhenClassicHome === 'function') window.graczWhenClassicHome(initializeClassic);
+  else initializeClassic();
+  function initializeClassic() {
+
 
   // Non-blocking Premium styling for the existing Quick Play menu.
   if (document.querySelector('.quick-play-menu')) {
@@ -410,4 +414,5 @@
     if (keys.indexOf(event.key) !== -1) renderHomeAcademyProgress();
   });
 
+  }
 })();
