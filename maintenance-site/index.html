@@ -41,11 +41,12 @@
 
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.analytics.google.com; font-src 'self'; connect-src 'self' https://gracz-contact-api.onrender.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'">
 
-  <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
-  <link rel="preload" href="/assets/fonts/montserrat-latin-ext.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+  <link rel="preload" href="/assets/next-mobile-home/home.css?v=first-paint-r1" as="style" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)" fetchpriority="high">
+  <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high" media="(min-width: 681px)">
+  <link rel="preload" href="/assets/fonts/montserrat-latin-ext.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high" media="(min-width: 681px)">
 
 
-  <script src="/assets/direct-home.js?v=first-paint-r2"></script>
+  <script src="/assets/direct-home.js?v=first-paint-r3"></script>
   <script src="/assets/home.js?v=20261207-mobile-entry-r1" defer></script>
 
   <script type="application/ld+json">
@@ -140,7 +141,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png?v=card-r1">
   <script src="/assets/legal-links.js?v=r49-premium-email-input-20261022" defer></script>
   <script src="/assets/home-css-viewport.js?v=20261109-large-news-r1"></script>
-  <link rel="stylesheet" href="/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r2">
+  <link rel="stylesheet" href="/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r3">
   <noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>
 
   <script src="/assets/newsletter-interactive-r30-loader.js?v=20261113-newsletter-mobile-r1" defer></script>
@@ -154,516 +155,6 @@
 <script src="/assets/header-auth-state-r1.js?v=player-name-panel-r2" defer></script>
 </head>
 <body class="homepage-premium-max">
-  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffe6a1"/>
-        <stop offset=".5" stop-color="#f2c052"/>
-        <stop offset="1" stop-color="#c98b25"/>
-      </linearGradient>
-    </defs>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14.5M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M15.8 15.8l4.6 4.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-    <symbol id="i-gamepad" viewBox="0 0 32 32"><path d="M9.5 8h13c4.3 0 6.8 3.6 7.6 9.4.6 4.3-.9 7.1-3.4 7.1-2.1 0-3.3-1.8-4.7-3.8-.6-.9-1.4-1.3-2.6-1.3h-6.8c-1.2 0-2 .4-2.6 1.3-1.4 2-2.6 3.8-4.7 3.8-2.5 0-4-2.8-3.4-7.1C2.7 11.6 5.2 8 9.5 8z" fill="url(#g-gold)"/><path d="M10 12.3v5.4M7.3 15h5.4" stroke="#241807" stroke-width="2" stroke-linecap="round"/><circle cx="21.2" cy="13.2" r="1.5" fill="#241807"/><circle cx="24.2" cy="16.2" r="1.5" fill="#241807"/></symbol>
-    <symbol id="i-people" viewBox="0 0 32 32"><circle cx="16" cy="9.5" r="4.2" fill="url(#g-gold)"/><circle cx="7.5" cy="12" r="3.2" fill="url(#g-gold)" opacity=".85"/><circle cx="24.5" cy="12" r="3.2" fill="url(#g-gold)" opacity=".85"/><path d="M8.5 26c.4-5.4 3.3-8.5 7.5-8.5s7.1 3.1 7.5 8.5z" fill="url(#g-gold)"/><path d="M1.5 25c.3-4.3 2.5-6.8 5.8-6.8 1.1 0 2.1.3 2.9.8-1.5 1.6-2.4 3.6-2.7 6z" fill="url(#g-gold)" opacity=".85"/><path d="M30.5 25c-.3-4.3-2.5-6.8-5.8-6.8-1.1 0-2.1.3-2.9.8 1.5 1.6 2.4 3.6 2.7 6z" fill="url(#g-gold)" opacity=".85"/></symbol>
-    <symbol id="i-bars" viewBox="0 0 32 32"><rect x="4" y="15" width="5" height="13" rx="1" fill="url(#g-gold)"/><rect x="11" y="9" width="5" height="19" rx="1" fill="url(#g-gold)"/><rect x="18" y="4" width="5" height="24" rx="1" fill="url(#g-gold)"/><rect x="25" y="12" width="5" height="16" rx="1" fill="url(#g-gold)"/></symbol>
-    <symbol id="i-book" viewBox="0 0 32 32"><path d="M16 7c-3-2-8.1-2.7-12.5-1.9v19c4.5-.9 9.5-.1 12.5 2 3-2.1 8-2.9 12.5-2v-19C24.1 4.3 19 5 16 7z" fill="none" stroke="#f2c36d" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 7v19M6.8 10c2.8-.2 4.6.1 6.4.8M19 10.8c1.8-.7 3.6-1 6.3-.8" fill="none" stroke="#f2c36d" stroke-width="1.5" stroke-linecap="round"/></symbol>
-    <symbol id="i-cap" viewBox="0 0 32 32"><path d="M16 5L1.5 12 16 19l14.5-7z" fill="url(#g-gold)"/><path d="M7 15.5v6c2.2 2.4 5.3 3.6 9 3.6s6.8-1.2 9-3.6v-6L16 20z" fill="url(#g-gold)"/><path d="M28 13v8" stroke="#f2c052" stroke-width="1.6" stroke-linecap="round"/><circle cx="28" cy="22" r="1.5" fill="#f2c052"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 2.5l11.5 4.2v8.5c0 7.2-4.8 12.4-11.5 14.3C9.3 27.6 4.5 22.4 4.5 15.2V6.7z" fill="url(#g-gold)"/><path d="M16 9.5v13M11 14.5c1.5 1.8 3.2 2.6 5 2.6s3.5-.8 5-2.6" fill="none" stroke="#241807" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-cards" viewBox="0 0 32 32"><rect x="3.5" y="7" width="13" height="19" rx="2" transform="rotate(-12 10 16.5)" fill="none" stroke="url(#g-gold)" stroke-width="2.2"/><rect x="13.5" y="5" width="14" height="20" rx="2" transform="rotate(8 20.5 15)" fill="none" stroke="url(#g-gold)" stroke-width="2.2"/><path d="M20.8 10.8c1.5 1.9 3.2 3.2 3.2 4.8 0 1-.8 1.8-1.8 1.8-.6 0-1-.2-1.3-.6l.5 2.4h-2.3l.5-2.4c-.3.4-.8.6-1.3.6-1 0-1.8-.8-1.8-1.8 0-1.6 1.7-2.9 3.2-4.8z" fill="url(#g-gold)" transform="rotate(8 20.5 15)"/></symbol>
-    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0012 2z" fill="currentColor"/></symbol>
-    <symbol id="i-youtube" viewBox="0 0 24 24"><path d="M22.5 7.2a2.8 2.8 0 00-2-2C18.8 4.7 12 4.7 12 4.7s-6.8 0-8.5.5a2.8 2.8 0 00-2 2A29 29 0 001 12a29 29 0 00.5 4.8 2.8 2.8 0 002 2c1.7.5 8.5.5 8.5.5s6.8 0 8.5-.5a2.8 2.8 0 002-2A29 29 0 0023 12a29 29 0 00-.5-4.8zM9.8 15.1V8.9l5.6 3.1z" fill="currentColor"/></symbol>
-    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M19.6 5.3A17 17 0 0015.4 4l-.5 1.1a15.7 15.7 0 00-5.8 0L8.6 4a17 17 0 00-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 005.2 2.6l1.1-1.8a11 11 0 01-1.7-.8l.4-.3a12.2 12.2 0 0011.4 0l.4.3a11 11 0 01-1.7.8l1.1 1.8a17 17 0 005.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1z" fill="currentColor"/></symbol>
-  </svg>
-
-  <a class="skip-link" href="#tresc">Przejdź do treści</a>
-
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="logo home-header-logo" href="/" aria-label="gracz.pl — strona główna">gracz<span>.pl</span></a>
-
-      <a class="mobile-header-search" href="/szukaj/" aria-label="Szukaj w serwisie"><svg aria-hidden="true"><use href="#i-search"/></svg></a>
-      <a class="comic-header-profile" href="https://gracz-contact-api.onrender.com/konto/" aria-label="Konto gracza"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></svg></a>
-
-      <button class="icon-btn burger" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Otwórz menu">
-        <svg class="burger-open" aria-hidden="true"><use href="#i-menu"/></svg>
-        <svg class="burger-close" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-
-      <div class="menu-panel" id="menu-panel">
-        <nav class="main-nav" aria-label="Główna nawigacja">
-          <ul class="nav-list">
-            <li class="nav-item has-menu">
-              <a class="nav-link" href="/gry/">Gry</a>
-              <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-gry" aria-label="Rozwiń menu Gry">
-                <svg aria-hidden="true"><use href="#i-chevron"/></svg>
-              </button>
-              <ul class="dropdown" id="menu-gry">
-                <li><a href="/gry/">Wszystkie gry</a></li>
-                <li><a href="/gry/poker-treningowy/">Poker treningowy</a></li>
-                <li><a href="/gry/tysiac/">Tysiąc</a></li>
-                <li><a href="/gry/warcaby/">Warcaby</a></li>
-                <li><a href="https://gracz-contact-api.onrender.com/konto/lobby/">Lobby graczy — graj online</a></li>
-                <li><a href="/gry/gomoku/">Gomoku</a></li>
-              </ul>
-            </li>
-
-            <li class="nav-item has-menu">
-              <a class="nav-link" href="/gry-karciane/">Gry karciane</a>
-              <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-karciane" aria-label="Rozwiń menu Gry karciane">
-                <svg aria-hidden="true"><use href="#i-chevron"/></svg>
-              </button>
-              <ul class="dropdown" id="menu-karciane">
-                <li><a href="/gry-karciane/">Gry karciane</a></li>
-                <li><a href="/gry/poker-treningowy/">Poker treningowy</a></li>
-                <li><a href="/gry-karciane/#poker-academy">Poker Academy</a></li>
-                <li><a href="/gry/tysiac/">Tysiąc</a></li>
-              </ul>
-            </li>
-
-            <li class="nav-item"><a class="nav-link" href="/poradniki/">Poradniki</a></li>
-            <li class="nav-item"><a class="nav-link" href="#aktualnosci">Blog</a></li>
-
-            <li class="nav-item"><a class="nav-link" href="#spolecznosc">Społeczność</a></li>
-
-            <li class="nav-item"><button class="nav-link forum-trigger newsletter-trigger" type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal">Newsletter</button></li>
-          </ul>
-        </nav>
-
-        <div class="header-actions">
-          <a class="icon-btn search-btn search-btn--desktop" href="/szukaj/" aria-label="Szukaj w serwisie">
-            <svg aria-hidden="true"><use href="#i-search"/></svg><span class="r4-search-label" aria-hidden="true">Wyszukiwarka</span>
-          </a>
-          <a class="btn btn--outline btn--head" href="https://gracz-contact-api.onrender.com/konto/?widok=login">Zaloguj się</a>
-          <a class="btn btn--gold btn--head" href="https://gracz-contact-api.onrender.com/konto/">Załóż konto</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="tresc" tabindex="-1" class="r4-homepage">
-    <section class="comic-mobile" aria-labelledby="comic-mobile-title">
-  <div class="comic-scene-wrap">
-    <svg class="comic-scene-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 338" role="img" aria-label="Rysunkowy gracz w słuchawkach przy stanowisku komputerowym">
-<defs>
-<pattern id="comicDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#151515" opacity=".43"/></pattern>
-<pattern id="comicStripe" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M0 0v18" stroke="#101010" opacity=".25" stroke-width="2"/></pattern>
-<linearGradient id="comicTeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16b7b7"/><stop offset="1" stop-color="#034c55"/></linearGradient>
-</defs>
-<rect width="720" height="338" fill="#fffaf3"/><path d="M0 8h720v320H0Z" fill="url(#comicDots)" opacity=".42"/>
-<path d="M0 0 270 20 160 98 0 80Z" fill="#04a7ad" stroke="#111" stroke-width="5"/><path d="M492 0 720 0 720 75 570 96Z" fill="#ef2433" stroke="#111" stroke-width="5"/>
-<path d="M0 104 147 75 0 190Z" fill="#f22532"/><path d="M720 124 579 89 720 225Z" fill="#02a8af"/>
-<path d="M0 306 215 243 134 338H0ZM542 280 720 238v100H620Z" fill="#eb2933" stroke="#111" stroke-width="5"/>
-<path d="M210 320H720" stroke="#131313" stroke-width="9"/><path d="M205 330 720 301 720 338H205Z" fill="#f6dcb1" stroke="#111" stroke-width="5"/>
-<!-- monitor -->
-<g transform="translate(326 16) rotate(-3 174 129)">
-<path d="M8 4 361 0l15 240H0Z" fill="#081d22" stroke="#101010" stroke-width="11" stroke-linejoin="round"/>
-<path d="M23 20 348 13l8 204-332 5Z" fill="#fffefb" stroke="#1a1a1a" stroke-width="3"/>
-<path d="M23 20 93 20 27 76ZM348 20 298 17l54 64Z" fill="#0badb8"/>
-<path d="M30 139 123 197 25 218ZM343 136 257 206 354 218Z" fill="#f22c38"/>
-<path d="M22 29 115 27M289 20h52" stroke="#171717" stroke-width="7"/>
-<path d="M130 243h113l10 32h-133Z" fill="#313c3f" stroke="#101010" stroke-width="5"/>
-<path d="M96 274h188l10 11H90Z" fill="#566b6d" stroke="#101010" stroke-width="4"/>
-</g>
-<!-- gaming chair -->
-<path d="M33 112Q3 98 17 158L6 290Q34 321 99 303L121 149Z" fill="#111" stroke="#070707" stroke-width="10"/><path d="M27 122 27 283q35 11 58-10l16-137Z" fill="#dd2633" stroke="#fff" stroke-width="6"/>
-<!-- gamer body -->
-<path d="M121 216Q77 198 62 246L47 320 328 320l-55-98-60-32Z" fill="url(#comicTeal)" stroke="#121212" stroke-width="9"/>
-<path d="M77 283 241 324" stroke="#0a1516" stroke-width="11"/><path d="M115 225q68 25 100 9" stroke="#fff" stroke-width="10"/><path d="M90 259q71 32 131 45" stroke="#e92737" stroke-width="12"/>
-<!-- neck and face -->
-<path d="M179 191 164 236q-36 22-46-4l17-44Z" fill="#e8ae75" stroke="#101010" stroke-width="7"/>
-<path d="M107 76q41-51 111 0l25 55-12 43q-24 40-70 43l-34-38-13-49Z" fill="#f3bb86" stroke="#101010" stroke-width="8"/>
-<!-- hair ink -->
-<path d="m99 110 3-53 19 14 13-40 18 25 20-34 15 29 32-17-5 35 37-10-23 40 7 19-20-12-13-20-38 12-15 23-7-14-21 17Z" fill="#1a1a1a" stroke="#0a0a0a" stroke-width="6"/>
-<path d="m111 89 24-28 2 17 34-29-4 18 29-19" stroke="#f18d32" stroke-width="7" fill="none"/>
-<path d="m180 124 23 0m-23 17 20 4" stroke="#151515" stroke-width="5"/><circle cx="202" cy="126" r="3" fill="#121212"/>
-<path d="m210 168-26 3q-3 9 25 6" stroke="#131313" stroke-width="4" fill="none"/>
-<!-- headphones -->
-<path d="M111 150q-19-83 44-103" stroke="#0e0e0e" stroke-width="18" fill="none"/><path d="M108 112q-27 11-15 55l16 8q19 0 22-35l-9-18Z" fill="#e22335" stroke="#141414" stroke-width="9"/><path d="M103 137q15-3 14 17" stroke="#13bcc1" stroke-width="6"/>
-<!-- arm thumbs-up -->
-<path d="M239 224 277 192l-17-42q-5-19 13-25 14-6 22 13l13 42 30-8q26 0 19 20l-29 15q3 28-20 40l-52 15Z" fill="#ecc18f" stroke="#111" stroke-width="8"/>
-<path d="M218 224q14 3 27 20" stroke="#d92e38" stroke-width="14"/>
-<!-- desk and items -->
-<path d="M322 306 720 295" stroke="#101010" stroke-width="7"/><path d="M384 294 551 280l17 20-184 8Z" fill="#f1ebdb" stroke="#111" stroke-width="5"/>
-<path d="M564 276q26-28 52 0t-24 20q-27 0-28-20Z" fill="#1b2225" stroke="#141414" stroke-width="6"/>
-<path d="M651 203h33l4 69h-39Z" fill="#faf5e8" stroke="#141414" stroke-width="5"/><path d="M688 212q20 3 18 18t-17 14" fill="none" stroke="#141414" stroke-width="6"/>
-<path d="M643 214h46v15h-46Z" fill="#10adb5"/>
-<path d="M664 178q17-26 30-16m-14 38q-12-29 9-44" stroke="#318a56" stroke-width="8" fill="none"/>
-</svg>
-    <div class="comic-screen-copy"><span class="comic-screen-star" aria-hidden="true">★</span><div id="comic-mobile-title" role="heading" aria-level="1">Polskie Centrum <span>Gracza</span></div><span class="comic-screen-stroke" aria-hidden="true"></span></div>
-  </div>
-  <p class="comic-tagline">Graj online <b>•</b> Rywalizuj <b>•</b> Poznawaj graczy</p>
-  <div class="comic-auth">
-    <a class="comic-btn comic-login" href="https://gracz-contact-api.onrender.com/konto/?widok=login">Zaloguj się</a>
-    <a class="comic-btn comic-register" href="https://gracz-contact-api.onrender.com/konto/">Zarejestruj się</a>
-  </div>
-  <section class="comic-games" aria-labelledby="comic-games-title" id="comic-games">
-    <h2 id="comic-games-title">Nasze gry</h2>
-    <div class="comic-game-grid">
-      <article class="comic-game-card">
-        <img src="/assets/home-board-gomoku.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Gomoku GRACZ.PL">
-        <h3>Gomoku</h3><a href="https://gracz-contact-api.onrender.com/konto/gomoku/">ZAGRAJ</a>
-      </article>
-      <article class="comic-game-card">
-        <img src="/assets/home-board-checkers.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Warcabów GRACZ.PL">
-        <h3>Warcaby</h3><a href="https://gracz-contact-api.onrender.com/konto/warcaby/">ZAGRAJ</a>
-      </article>
-      <article class="comic-game-card">
-        <img src="/assets/home-board-chess.svg" width="220" height="220" loading="eager" alt="Oryginalna szachownica GRACZ.PL">
-        <h3>Szachy</h3><a href="https://gracz-contact-api.onrender.com/konto/szachy/">ZAGRAJ</a>
-      </article>
-    </div>
-  </section>
-  <section class="comic-newsletter" aria-labelledby="comic-newsletter-title">
-    <div><h2 id="comic-newsletter-title">Newsletter</h2><p>Bądź na bieżąco z nowościami, turniejami i aktualizacjami!</p></div>
-    <button type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal">Zapisz się</button>
-  </section>
-  <nav class="comic-bottom-nav" aria-label="Szybka nawigacja mobilna">
-    <a href="/" aria-current="page"><span aria-hidden="true">⌂</span>Start</a>
-    <a href="#comic-games"><span aria-hidden="true">⚄</span>Nasze gry</a>
-    <a href="/poradniki/"><span aria-hidden="true">▤</span>Poradnik</a>
-    <a href="#aktualnosci"><span aria-hidden="true">▣</span>Blog</a>
-    <button type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal"><span aria-hidden="true">✉</span>Newsletter</button>
-  </nav>
-</section>
-
-    <div id="public-portal" data-page="home" class="gracz-legacy-next-home">
-  <section class="r4-hero owner-accepted-hero" aria-labelledby="hero-title" data-hero-slide="warcaby">
-  <div class="r4-hero-copy">
-    <h1 id="hero-title">Polskie Centrum <span>Gracza</span></h1>
-    <p class="r4-hero-motto">Graj, ucz się, rywalizuj.</p>
-    <div class="r4-hero-rule" aria-hidden="true"><img class="owner-crown" src="/assets/gracz-crown-premium.svg" width="60" height="49" alt=""></div>
-    <p class="r4-hero-claim">ZOSTAŃ NAJLEPSZYM GRACZEM!</p>
-    <p class="r4-hero-description"><strong>gracz<span>.pl</span></strong> to miejsce dla prawdziwych pasjonatów gier.<br>Graj, ucz się, rywalizuj i poznawaj nowych ludzi.<br>Dołącz do Polskiego Centrum Gracza i twórz z nami wyjątkową społeczność!</p>
-    <div class="r4-hero-actions">
-      <a href="#nasze-gry" class="r4-btn r4-btn-gold">Nasze gry</a>
-      <a href="/poradniki/" class="r4-btn r4-btn-outline">Poznaj poradniki</a>
-      <span class="r4-game-cta-stack">
-        <a href="https://gracz-contact-api.onrender.com/konto/warcaby/" class="r4-btn r4-btn-gomoku" data-game="warcaby">Zagraj w warcaby</a>
-        <a href="https://gracz-contact-api.onrender.com/konto/szachy/" class="r4-btn r4-btn-gomoku" data-game="szachy">Zagraj w szachy</a>
-        <a href="https://gracz-contact-api.onrender.com/konto/gomoku/" class="r4-btn r4-btn-gomoku" data-game="gomoku">Zagraj w gomoku</a>
-        <a href="/gry/" class="r4-btn r4-btn-gomoku" data-game="soon">Poznaj kolejne gry</a>
-      </span>
-      <a href="/gry/" class="r4-btn owner-quick">Szybka gra</a>
-    </div>
-  </div>
-  <div class="owner-console">
-    <div class="owner-console-toplinks" aria-hidden="true"><span>Start</span><span>Nasze gry</span><span>Poradnik</span><span>Blog</span><span>Newsletter</span></div>
-    <div class="owner-console-body">
-      <div class="owner-console-board">
-        <div class="owner-slide owner-square-board" data-owner-slide="warcaby" role="img" aria-label="Plansza warcabów GRACZ.PL z literami i cyframi wewnątrz pól"><span class="owner-square"><span class="owner-axis-num">1</span></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square dark"><span class="owner-axis-num">2</span><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">3</span></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square dark"><span class="owner-axis-num">4</span></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">5</span></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square dark"><span class="owner-axis-num">6</span><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">7</span></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square dark"><span class="owner-axis-num">8</span><i class="owner-piece white"></i><span class="owner-axis-file">h</span></span><span class="owner-square"><span class="owner-axis-file">g</span></span><span class="owner-square dark"><i class="owner-piece white"></i><span class="owner-axis-file">f</span></span><span class="owner-square"><span class="owner-axis-file">e</span></span><span class="owner-square dark"><i class="owner-piece white"></i><span class="owner-axis-file">d</span></span><span class="owner-square"><span class="owner-axis-file">c</span></span><span class="owner-square dark"><i class="owner-piece white"></i><span class="owner-axis-file">b</span></span><span class="owner-square"><span class="owner-axis-file">a</span></span></div>
-        <div class="owner-slide owner-square-board" data-owner-slide="szachy" role="img" aria-label="Plansza szachów GRACZ.PL z literami i cyframi wewnątrz pól"><span class="owner-square"><span class="owner-axis-num">8</span><span class="owner-chess-piece" data-piece="r" aria-hidden="true">♜</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="n" aria-hidden="true">♞</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="b" aria-hidden="true">♝</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="q" aria-hidden="true">♛</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="k" aria-hidden="true">♚</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="b" aria-hidden="true">♝</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="n" aria-hidden="true">♞</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="r" aria-hidden="true">♜</span></span><span class="owner-square dark"><span class="owner-axis-num">7</span><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-axis-num">6</span></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square dark"><span class="owner-axis-num">5</span></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">4</span></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square dark"><span class="owner-axis-num">3</span></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">2</span><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-axis-num">1</span><span class="owner-chess-piece white" data-piece="R" aria-hidden="true">♖</span><span class="owner-axis-file">a</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="N" aria-hidden="true">♘</span><span class="owner-axis-file">b</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="B" aria-hidden="true">♗</span><span class="owner-axis-file">c</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="Q" aria-hidden="true">♕</span><span class="owner-axis-file">d</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="K" aria-hidden="true">♔</span><span class="owner-axis-file">e</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="B" aria-hidden="true">♗</span><span class="owner-axis-file">f</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="N" aria-hidden="true">♘</span><span class="owner-axis-file">g</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="R" aria-hidden="true">♖</span><span class="owner-axis-file">h</span></span></div>
-        <div class="owner-slide owner-gomoku" data-owner-slide="gomoku" role="img" aria-label="Plansza Gomoku GRACZ.PL z kamieniami na przecięciach"><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span></div>
-        <div class="owner-slide owner-soon" data-owner-slide="soon" role="img" aria-label="W niedługim czasie więcej gier!">
-          <strong>W niedługim czasie<br>więcej gier!</strong>
-        </div>
-      </div>
-      <div class="owner-console-panel">
-        <div class="owner-clocks" aria-label="Poglądowe zegary partii">
-          <div class="owner-clock-bot"><b aria-label="Zegar bota, demonstracja">07:00</b><small>Zagraj z botem</small><span class="owner-clock-bot-name">Mila</span></div><div class="owner-clock-player"><b aria-label="Zegar gracza, demonstracja">07:00</b><small>gracz</small></div>
-        </div>
-        <div class="owner-mode" aria-hidden="true"><span>Graj z botem</span><span>Graj ze znajomymi</span></div>
-        <div class="owner-controls" aria-hidden="true"><span>⊞<br>Nowa gra</span><span>↻<br>Rewanż</span><span>↗<br>Zaproś</span><span>↶<br>Cofnij</span><span>☰<br>Remis</span></div>
-        <p class="owner-panel-caption">Wybierz grę i rozpocznij rozgrywkę.</p>
-        <div class="owner-tabs" aria-hidden="true"><span>Czat</span><span>Ruchy</span><span>Info</span></div>
-        <aside class="owner-bot-ad" aria-label="Reklama gry z botami">
-          <a class="owner-bot-person" href="https://gracz-contact-api.onrender.com/konto/warcaby/?bot=N1" aria-label="Zagraj w warcaby z botem Mila"><img src="/assets/checkers-bot-mila-n1.webp" width="106" height="108" alt="Mila N1 — bot Warcabów GRACZ.PL" loading="lazy"><span class="owner-bot-greeting" aria-live="off">Jestem Mila, zagraj ze mną!</span></a>
-          <div class="owner-ad-copy">
-            <h2>Zagraj z <span>botami!</span></h2><p class="owner-bot-name">Mila · N1</p>
-            <ul><li>Różne poziomy trudności</li><li>Trenuj swoje umiejętności</li><li>Graj o dowolnej porze</li></ul>
-            <a href="https://gracz-contact-api.onrender.com/konto/warcaby/">Wybierz bota</a>
-          </div>
-        </aside>
-        <aside class="owner-newsletter-promo" aria-label="Inteligentna wyszukiwarka i newsletter GRACZ.PL">
-          <span class="owner-newsletter-icon" aria-hidden="true">⌕</span>
-          <h2>Skorzystaj z naszej inteligentnej wyszukiwarki</h2>
-          <p class="owner-hero-search-intro">Znajdź gry, zasady, poradniki i odpowiedzi na swoje pytania.</p>
-          <form class="owner-hero-search" data-hero-search-form role="search" action="/szukaj/" method="get">
-            <label for="owner-hero-search-query">Co chcesz znaleźć?</label>
-            <input id="owner-hero-search-query" type="search" name="q" maxlength="160" placeholder="Wpisz grę lub pytanie…" autocomplete="off" required>
-            <button type="submit">Szukaj</button>
-          </form>
-          <p class="owner-hero-search-note">Wyniki otworzą się w wyszukiwarce GRACZ.PL.</p>
-          <div class="owner-hero-newsletter">
-            <strong>Więcej gier już wkrótce!</strong>
-            <button type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal">Zapisz się do newslettera</button>
-            <small>Zapisy są obecnie chwilowo wstrzymane.</small>
-          </div>
-        </aside>
-        <div class="owner-chat-input" role="status" aria-live="polite" aria-atomic="true">Cześć! Jestem Mila, chętnie z Tobą zagram w warcaby.</div>
-        <div class="owner-tools" aria-hidden="true"><span>⚙<br>Ustawienia</span><span>▦<br>Plansza</span><span>♙<br>Pionki</span><span>☼<br>Motyw</span><span>⛶<br>Pełny ekran</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-</div>
-
-
-    <section class="mobile-illustrated-featured" aria-labelledby="mobile-featured-title">
-      <h2 id="mobile-featured-title"><span class="mobile-featured-crown" aria-hidden="true">♛</span><span>Polecane gry</span></h2>
-      <div class="mobile-featured-grid">
-        <a class="mobile-featured-card" href="https://gracz-contact-api.onrender.com/konto/gomoku/" aria-label="Zagraj w Gomoku">
-          <svg viewBox="0 0 108 110" class="mobile-card-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-            <rect width="108" height="110" fill="#a87635"/><path d="M0 0H108V110H0z" fill="#d9a45d" opacity=".5"/><g stroke="#674c2a" stroke-width="1.2" opacity=".86"><path d="M13 0v110M32 0v110M51 0v110M70 0v110M89 0v110M0 14h108M0 33h108M0 52h108M0 71h108M0 90h108"/></g>
-            <g stroke="#e9c67d" stroke-width="1.3"><circle cx="32" cy="33" r="10" fill="#f6ead0"/><circle cx="51" cy="52" r="10" fill="#0b2528"/><circle cx="70" cy="52" r="10" fill="#0d2629"/><circle cx="32" cy="71" r="10" fill="#f2e3c4"/><circle cx="70" cy="71" r="10" fill="#f5e5c9"/><circle cx="51" cy="90" r="10" fill="#0b282b"/></g>
-          </svg>
-          <strong>Gomoku</strong><span class="mobile-featured-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="mobile-featured-card" href="https://gracz-contact-api.onrender.com/konto/warcaby/" aria-label="Zagraj w Warcaby">
-          <svg viewBox="0 0 108 110" class="mobile-card-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-            <rect width="108" height="110" fill="#bf9664"/><g fill="#4b3931"><path d="M0 0h27v27H0zm54 0h27v27H54zM27 27h27v27H27zm54 0h27v27H81zM0 54h27v27H0zm54 0h27v27H54zM27 81h27v29H27zm54 0h27v29H81z"/></g>
-            <g stroke="#e2b971" stroke-width="1.7"><ellipse cx="22" cy="41" rx="17" ry="11" fill="#102f32"/><path d="M5 37v-5h34v5" fill="#184348"/><ellipse cx="22" cy="32" rx="17" ry="10" fill="#25555a"/><ellipse cx="74" cy="22" rx="17" ry="11" fill="#e9c782"/><path d="M57 18v-5h34v5" fill="#d5aa67"/><ellipse cx="74" cy="13" rx="17" ry="10" fill="#f3e4be"/><ellipse cx="63" cy="82" rx="18" ry="12" fill="#0e3336"/><path d="M45 77v-5h36v5" fill="#19494d"/><ellipse cx="63" cy="72" rx="18" ry="11" fill="#23555a"/></g>
-          </svg>
-          <strong>Warcaby</strong><span class="mobile-featured-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="mobile-featured-card" href="https://gracz-contact-api.onrender.com/konto/szachy/" aria-label="Zagraj w Szachy">
-          <svg viewBox="0 0 108 110" class="mobile-card-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-            <rect width="108" height="110" fill="#c39b67"/><path d="M0 0h27v27H0zm54 0h27v27H54zM27 27h27v27H27zm54 0h27v27H81zM0 54h27v27H0zm54 0h27v27H54zM27 81h27v29H27zm54 0h27v29H81z" fill="#624e3d"/>
-            <g font-family="Georgia,serif" font-size="79" stroke="#cc9e58" stroke-width="1.4"><text x="0" y="93" fill="#f6e4b7">♔</text><text x="46" y="96" fill="#112c2e">♞</text></g>
-          </svg>
-          <strong>Szachy</strong><span class="mobile-featured-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </section>
-
-    <nav class="r4-shortcuts" aria-label="Najważniejsze działy Polskiego Centrum Gracza">
-      <a href="#nasze-gry"><svg aria-hidden="true"><use href="#i-gamepad"/></svg><span><strong>Gry online</strong><small>Szachy, Warcaby, Gomoku, Tysiąc, Poker i inne</small></span></a>
-      <a href="#poradniki-academy"><svg aria-hidden="true"><use href="#i-cap"/></svg><span><strong>Poradniki i Academy</strong><small>Rozwijaj swoje umiejętności</small></span></a>
-      <a href="#spolecznosc"><svg aria-hidden="true"><use href="#i-people"/></svg><span><strong>Społeczność</strong><small>Poznaj plany dla graczy</small></span></a>
-      <a href="#gracz-next"><svg aria-hidden="true"><use href="#i-bars"/></svg><span><strong>Rankingi i statystyki</strong><small>Funkcje w przygotowaniu</small></span></a>
-      <a href="#aktualnosci"><svg aria-hidden="true"><use href="#i-cards"/></svg><span><strong>Aktualności</strong><small>Nowości i rozwój serwisu</small></span></a>
-    </nav>
-
-    <section class="r4-section r4-games" id="nasze-gry" aria-labelledby="r4-games-title">
-      <div class="r4-section-title"><h2 id="r4-games-title"><span>Nasze</span> <span>gry</span></h2><a href="/gry/">Zobacz wszystkie gry</a></div>
-      <div class="r4-games-grid">
-        <article class="r4-game r4-game-premium r4-game-chess">
-          <div class="r4-game-image r4-img-chess" role="img" aria-label="Konsola Szachy Online z szachownicą i figurami"></div>
-          <div class="r4-game-preview"><img src="/assets/home-chess-console-preview.webp" width="588" height="329" alt="Powiększony podgląd konsoli Szachy online Gracz.pl" loading="lazy" decoding="async"></div>
-          <div class="r4-game-body">
-            <div class="r4-game-title-row"><h3>Szachy online</h3><a class="r4-game-play" href="https://gracz-contact-api.onrender.com/konto/szachy/" aria-label="Zagraj w szachy">Zagraj w grę</a></div>
-            <p>Klasyczna strategia, która nigdy się nie nudzi.</p>
-            <a class="r4-game-academy" href="/poradniki/" aria-label="Akademia szachów — poradniki"><span aria-hidden="true">♙</span> Akademia szachów</a>
-          </div>
-        </article>
-        <article class="r4-game r4-game-premium r4-game-checkers">
-          <div class="r4-game-image r4-img-checkers" role="img" aria-label="Konsola Warcaby Online z planszą i pionkami"></div>
-          <div class="r4-game-preview"><img src="/assets/home-checkers-console-preview.svg" width="588" height="329" alt="Powiększony podgląd konsoli Warcaby online GRACZ.PL" loading="lazy" decoding="async"></div>
-          <div class="r4-game-body">
-            <div class="r4-game-title-row"><h3>Warcaby</h3><a class="r4-game-play" href="https://gracz-contact-api.onrender.com/konto/warcaby/" aria-label="Zagraj w warcaby">Zagraj w grę</a></div>
-            <p>Popularna gra logiczna dla każdego.</p>
-            <a class="r4-game-academy" href="/gry/warcaby/zasady/"><span aria-hidden="true">♟</span> Akademia warcabów</a>
-          </div>
-        </article>
-        <article class="r4-game r4-game-premium r4-game-gomoku">
-          <div class="r4-game-image r4-img-gomoku" role="img" aria-label="Konsola Gomoku Online z siatką i kamieniami"></div>
-          <div class="r4-game-preview"><img src="/assets/home-gomoku-console-preview.svg" width="588" height="329" alt="Powiększony podgląd konsoli Gomoku online GRACZ.PL" loading="lazy" decoding="async"></div>
-          <div class="r4-game-body">
-            <div class="r4-game-title-row"><h3>Gomoku</h3><a class="r4-game-play" href="https://gracz-contact-api.onrender.com/konto/gomoku/" aria-label="Zagraj w gomoku">Zagraj w grę</a></div>
-            <p>Prosta zasada, głęboka strategia.</p>
-            <a class="r4-game-academy" href="/gry/gomoku/zasady/"><span aria-hidden="true">✦</span> Akademia gomoku</a>
-          </div>
-        </article>
-        <article class="r4-game r4-game-premium r4-game-thousand">
-          <div class="r4-game-image r4-img-thousand" role="img" aria-label="Konsola gry karcianej Tysiąc"></div>
-          <div class="r4-game-preview"><img src="/assets/home-thousand-console-preview.svg" width="588" height="329" alt="Powiększony podgląd planowanej konsoli Tysiąc GRACZ.PL — wkrótce" loading="lazy" decoding="async"></div>
-          <div class="r4-game-body">
-            <div class="r4-game-title-row"><h3>Tysiąc</h3><button type="button" class="r4-game-play r4-game-coming" disabled aria-label="Tysiąc — wkrótce">Wkrótce</button></div>
-            <p>Kultowa polska gra karciana w wersji online.</p>
-            <a class="r4-game-academy" href="/gry/tysiac/zasady/"><span aria-hidden="true">♠</span> Akademia tysiąca</a>
-          </div>
-        </article>
-        <article class="r4-game r4-game-premium r4-game-poker">
-          <div class="r4-game-image r4-img-poker" role="img" aria-label="Konsola treningowego pokera z kartami i żetonami"></div>
-          <div class="r4-game-preview"><img src="/assets/home-poker-training-console-preview.svg" width="588" height="329" alt="Powiększony podgląd planowanej konsoli Poker treningowy — wkrótce, bez gry na pieniądze" loading="lazy" decoding="async"></div>
-          <div class="r4-game-body">
-            <div class="r4-game-title-row"><h3>Poker treningowy</h3><button type="button" class="r4-game-play r4-game-coming" disabled aria-label="Poker treningowy — wkrótce">Wkrótce</button></div>
-            <p>Poznaj pokera krok po kroku i rozwijaj swoje umiejętności.</p>
-            <a class="r4-game-academy" href="/gry/poker-treningowy/"><span aria-hidden="true">♠</span> Trening pokera</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-
-    <section class="r4-section r4-community" id="spolecznosc" aria-labelledby="r4-community-title">
-      <img class="r4-community-art" src="/assets/gracz-community-owner-accepted-20261028.avif"
-           width="1383" height="631" alt="" aria-hidden="true"
-           loading="lazy" decoding="async" fetchpriority="low">
-      <div class="r4-community-copy">
-        <div class="r4-community-brand" aria-label="gracz.pl">
-          <span>gracz<span class="r4-brand-pl">.pl</span></span>
-        </div>
-        <h2 id="r4-community-title">Społeczność <span>GRACZ.PL</span></h2>
-        <p>Rozmowy o grach, strategie, doświadczenie i wspólna pasja.</p>
-        <button type="button" class="r4-btn r4-btn-gold" data-modal="forum" aria-haspopup="dialog" aria-controls="modal">
-          Dołącz do rozmowy
-        </button>
-        <div class="r4-community-tags" aria-label="Status społeczności">
-          <span><svg aria-hidden="true"><use href="#i-people"/></svg>Społeczność graczy</span>
-          <span class="r4-community-soon"><svg aria-hidden="true"><use href="#i-people"/></svg>Forum w przygotowaniu</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="r4-section r4-guides" id="poradniki-academy" aria-labelledby="r4-guides-title">
-      <div class="r4-section-title">
-        <div><h2 id="r4-guides-title">Poradniki i <span>Academy</span></h2>
-          <p>Poznaj zasady gier, ucz się strategii i stale rozwijaj swoje umiejętności.<br>Nasze poradniki pomogą Ci wejść na wyższy poziom — niezależnie od Twojego doświadczenia.</p></div>
-        <a class="r4-premium-section-link" href="/poradniki/" aria-label="Zobacz wszystkie poradniki"><span aria-hidden="true">→</span></a>
-      </div>
-      <div class="r4-guides-grid">
-        <a class="r4-guide" href="/poradniki/" aria-label="Szachy — odkryj poradniki">
-          <span class="r4-guide-photo r4-approved-guide-chess" aria-hidden="true"></span>
-          <span class="r4-guide-body"><small>SZACHY</small><strong>10 zasad skutecznego rozwoju w szachach</strong><span>Poznaj kluczowe wskazówki, które przyspieszą Twój postęp.</span></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="r4-guide" href="/gry/warcaby/zasady/">
-          <span class="r4-guide-photo r4-approved-guide-checkers" aria-hidden="true"></span>
-          <span class="r4-guide-body"><small>WARCABY</small><strong>Strategie w warcabach — od podstaw do zaawansowanych taktyk</strong><span>Sprawdź sprawdzone metody i naucz się wygrywać częściej.</span></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="r4-guide" href="/gry/poker-treningowy/">
-          <span class="r4-guide-photo r4-approved-guide-poker" aria-hidden="true"></span>
-          <span class="r4-guide-body"><small>POKER</small><strong>Jak czytać przeciwników w pokerze?</strong><span>Odkryj psychologię gry i strategie, które działają.</span></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="r4-section r4-updates" id="aktualnosci" aria-labelledby="r4-updates-title">
-      <div class="r4-updates-main">
-        <div class="r4-section-title"><div>
-          <h2 id="r4-updates-title">Blog i <span>aktualności</span></h2>
-          <p>Bądź na bieżąco z nowościami, turniejami, aktualizacjami i ciekawostkami ze świata gier.</p>
-        </div><a class="r4-premium-section-link" href="/poradniki/" aria-label="Zobacz wszystkie wpisy"><span aria-hidden="true">→</span></a></div>
-        <div class="r4-updates-grid">
-          <a class="r4-update" href="/gry/">
-            <span class="r4-update-photo r4-approved-blog-tournament" aria-hidden="true"></span>
-            <span class="r4-update-body"><small>ACADEMY · STRATEGIA</small><strong>Turnieje szachowe — jak przygotować dobrą strategię?</strong><em>Poznaj zasady treningu i rozwijaj swoje umiejętności.</em></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="r4-update" href="/poradniki/">
-            <img class="r4-update-photo r4-approved-blog-analysis" src="/assets/gracz-news-analysis-premium-r1.webp" alt="" width="720" height="720" loading="lazy" decoding="async" aria-hidden="true">
-            <span class="r4-update-body"><small>PORADNIKI · ANALIZA</small><strong>Analiza partii szachowych krok po kroku</strong><em>Dowiedz się, jak analizować swoje partie i wyciągać lepsze wnioski.</em></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="r4-update" href="/gry/tysiac/zasady/">
-            <img class="r4-update-photo r4-approved-blog-thousand" src="/assets/gracz-news-thousand-premium-r1.webp" alt="" width="720" height="720" loading="lazy" decoding="async" aria-hidden="true">
-            <span class="r4-update-body"><small>TYSIĄC · KARCIANE</small><strong>Tysiąc — zasady, taktyka i najważniejsze wskazówki</strong><em>Poznaj tajniki jednej z najpopularniejszych polskich gier karcianych.</em></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
-      <aside class="r4-phone" aria-label="Podgląd strony gracz.pl na telefonie">
-        <div class="r4-phone-top"><strong>gracz<span>.pl</span></strong><span aria-hidden="true">⌕ &nbsp;☰</span></div>
-        <strong class="r4-phone-title">ZOSTAŃ<br>NAJLEPSZYM<br>GRACZEM!</strong>
-        <p>gracz.pl — gry online, poradniki, społeczność i więcej — wszystko w jednym miejscu. Gracz Next połączy w przyszłości gry, rywalizację i wiedzę.</p>
-        <a class="r4-card-action" href="https://gracz-contact-api.onrender.com/konto/">Załóż konto →</a>
-        <a class="r4-card-action r4-card-action-outline" href="/poradniki/">Poznaj poradniki →</a>
-        <strong class="r4-phone-heading">Nasze gry</strong>
-        <span class="r4-phone-image r4-img-chess" aria-hidden="true"></span>
-        <strong>Szachy · Warcaby · Gomoku</strong>
-        <small class="r4-phone-claim">Academy dostępne · gry online w przygotowaniu</small>
-        <a class="r4-card-action" href="/gry/">Przejdź do gier →</a>
-        <strong class="r4-phone-heading">Społeczność i forum</strong>
-        <div class="r4-phone-community"><svg aria-hidden="true"><use href="#i-people"/></svg><span>Dołącz do rozmowy<br><small>Forum w przygotowaniu</small></span></div>
-        <a class="r4-card-action" href="/o-gracz-pl/">Poznaj społeczność →</a>
-      </aside>
-    </section>
-
-    <section class="r4-section r4-next" id="gracz-next" aria-labelledby="r4-next-title">
-      <div>
-        <h2 id="r4-next-title">Jedno konto Gracz<span>Next</span></h2>
-        <p>Twoje gry. Twoja społeczność. Twoje statystyki. Więcej możliwości.</p>
-        <p>Jedno konto do wszystkich gier — gry online, forum, profil i statystyki w jednym ekosystemie. System kont użytkowników jest jeszcze przygotowywany.</p>
-        <a class="r4-btn r4-btn-gold" href="https://gracz-contact-api.onrender.com/konto/">Załóż konto za darmo <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="r4-next-icons">
-        <div><svg aria-hidden="true"><use href="#i-people"/></svg><strong>Twój profil</strong><small>Zapis postępów i osiągnięcia — planowane</small></div>
-        <div><svg aria-hidden="true"><use href="#i-shield"/></svg><strong>Bezpieczeństwo</strong><small>Twoje dane pod naszą kontrolą</small></div>
-        <div><svg aria-hidden="true"><use href="#i-bars"/></svg><strong>Statystyki</strong><small>Śledź swoje wyniki w przyszłości</small></div>
-        <div><svg aria-hidden="true"><use href="#i-people"/></svg><strong>Społeczność</strong><small>Poznawaj graczy i dołączaj do dyskusji</small></div>
-      </div>
-    </section>
-  </main>
-
-
-
-  <footer class="site-footer">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a class="logo" href="/" aria-label="gracz.pl — strona główna">gracz<span>.pl</span></a>
-        <p>Gry. Wiedza. Społeczność.</p>
-      </div>
-
-      <nav class="footer-col" aria-labelledby="f-nav">
-        <h2 id="f-nav" class="footer-title">Nawigacja</h2>
-        <ul>
-          <li><a href="/" aria-current="page">Start</a></li>
-          <li><a href="/gry/">Gry</a></li>
-          <li><a href="/gry-karciane/">Gry karciane</a></li>
-          <li><a href="/poradniki/">Poradniki</a></li>
-          <li><button type="button" class="link-btn" data-modal="community">Społeczność</button></li>
-          <li><a href="/o-gracz-pl/">O gracz.pl</a></li>
-        </ul>
-      </nav>
-
-      <nav class="footer-col" aria-labelledby="f-popular">
-        <h2 id="f-popular" class="footer-title">Popularne działy</h2>
-        <ul>
-          <li><a href="/gry/poker-treningowy/">Poker treningowy</a></li>
-          <li><a href="/gry/tysiac/">Tysiąc</a></li>
-          <li><a href="/gry/warcaby/">Warcaby</a></li>
-          <li><a href="/gry/gomoku/">Gomoku</a></li>
-          <li><a href="/poradniki/">Poradniki</a></li>
-          <li><button type="button" class="link-btn" data-modal="updates">Aktualności</button></li>
-        </ul>
-      </nav>
-
-      <div class="footer-col footer-news footer-news--fullmax-r1" id="newsletter-home" aria-labelledby="f-news">
-        <picture class="footer-news-fullmax-scene" aria-hidden="true">
-          <source media="(max-width:960px)" type="image/webp" srcset="/assets/gracz-newsletter-phone-approved-r15.webp">
-          <source type="image/avif" srcset="/assets/gracz-newsletter-fullmax-scene-r1-1690.avif 1690w, /assets/gracz-newsletter-fullmax-scene-r1-3380.avif 3380w" sizes="(min-width:1200px) 1360px, 100vw">
-          <source type="image/webp" srcset="/assets/gracz-newsletter-fullmax-scene-r1-1690.webp 1690w, /assets/gracz-newsletter-fullmax-scene-r1-3380.webp 3380w" sizes="(min-width:1200px) 1360px, 100vw">
-          <img src="/assets/gracz-newsletter-fullmax-scene-r1-1690.webp" width="1690" height="709" alt="" loading="lazy" decoding="async">
-        </picture>
-        <div class="footer-news-fullmax-content">
-          <h2 id="f-news" class="footer-title"><span>Bądź na bieżąco</span><span>z nowościami, <em>turniejami</em></span><span><em>i wydarzeniami!</em></span></h2>
-          <p class="footer-news-fullmax-lead">Bądź pierwszy, który dowie się o nowych turniejach, aktualizacjach i wydarzeniach. Zapisz się do newslettera i nie przegap informacji ze świata gier.</p>
-          <form class="news-form" data-newsletter aria-labelledby="f-news" novalidate>
-            <label class="sr-only" for="news-email">Twój adres e-mail</label>
-            <input id="news-email" type="email" autocomplete="email" placeholder="Twój adres e-mail" maxlength="254" required>
-            <button class="btn btn--gold btn--news" type="submit">Zapisz się</button>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <a class="footer-signature-logo" href="/" aria-label="gracz.pl — strona główna">gracz<span>.pl</span></a>
-      <p class="copy">© 2026 gracz.pl — Wszelkie prawa zastrzeżone.</p>
-      <ul class="legal">
-        <li><button type="button" class="link-btn" data-modal="privacy">Polityka prywatności</button></li>
-        <li><button type="button" class="link-btn" data-modal="terms">Regulamin</button></li>
-        <li><button type="button" class="link-btn" data-modal="contact">Kontakt</button></li>
-      </ul>
-      <ul class="social">
-        <li><button type="button" class="social-btn" data-modal="social-facebook" aria-label="gracz.pl na Facebooku"><svg aria-hidden="true"><use href="#i-facebook"/></svg></button></li>
-        <li><button type="button" class="social-btn" data-modal="social-youtube" aria-label="gracz.pl na YouTube"><svg aria-hidden="true"><use href="#i-youtube"/></svg></button></li>
-        <li><button type="button" class="social-btn" data-modal="social-discord" aria-label="gracz.pl na Discordzie"><svg aria-hidden="true"><use href="#i-discord"/></svg></button></li>
-      </ul>
-    </div>
-  </footer>
-
-  <dialog class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-text">
-    <div class="modal-box">
-      <button class="icon-btn modal-x" type="button" data-close aria-label="Zamknij okno">
-        <svg aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-      <span class="logo logo--static modal-logo" aria-hidden="true">gracz<span>.PL</span></span>
-      <h2 id="modal-title" class="modal-title">Informacja</h2>
-      <p id="modal-text" class="modal-text"></p>
-      <button class="btn btn--gold modal-ok" type="button" data-close>Rozumiem</button>
-    </div>
-  </dialog>
   <!-- Approved GRACZ NEXT mobile view from developergracz/gracz-next@b007f4272dcf41e2e06ff8ac9ffaed934acc1538. -->
   <div id="next-mobile-home">
     <template shadowrootmode="open">
@@ -1925,5 +1416,515 @@
       </div>
     </template>
   </div>
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe6a1"/>
+        <stop offset=".5" stop-color="#f2c052"/>
+        <stop offset="1" stop-color="#c98b25"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14.5M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M15.8 15.8l4.6 4.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 32 32"><path d="M9.5 8h13c4.3 0 6.8 3.6 7.6 9.4.6 4.3-.9 7.1-3.4 7.1-2.1 0-3.3-1.8-4.7-3.8-.6-.9-1.4-1.3-2.6-1.3h-6.8c-1.2 0-2 .4-2.6 1.3-1.4 2-2.6 3.8-4.7 3.8-2.5 0-4-2.8-3.4-7.1C2.7 11.6 5.2 8 9.5 8z" fill="url(#g-gold)"/><path d="M10 12.3v5.4M7.3 15h5.4" stroke="#241807" stroke-width="2" stroke-linecap="round"/><circle cx="21.2" cy="13.2" r="1.5" fill="#241807"/><circle cx="24.2" cy="16.2" r="1.5" fill="#241807"/></symbol>
+    <symbol id="i-people" viewBox="0 0 32 32"><circle cx="16" cy="9.5" r="4.2" fill="url(#g-gold)"/><circle cx="7.5" cy="12" r="3.2" fill="url(#g-gold)" opacity=".85"/><circle cx="24.5" cy="12" r="3.2" fill="url(#g-gold)" opacity=".85"/><path d="M8.5 26c.4-5.4 3.3-8.5 7.5-8.5s7.1 3.1 7.5 8.5z" fill="url(#g-gold)"/><path d="M1.5 25c.3-4.3 2.5-6.8 5.8-6.8 1.1 0 2.1.3 2.9.8-1.5 1.6-2.4 3.6-2.7 6z" fill="url(#g-gold)" opacity=".85"/><path d="M30.5 25c-.3-4.3-2.5-6.8-5.8-6.8-1.1 0-2.1.3-2.9.8 1.5 1.6 2.4 3.6 2.7 6z" fill="url(#g-gold)" opacity=".85"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 32 32"><rect x="4" y="15" width="5" height="13" rx="1" fill="url(#g-gold)"/><rect x="11" y="9" width="5" height="19" rx="1" fill="url(#g-gold)"/><rect x="18" y="4" width="5" height="24" rx="1" fill="url(#g-gold)"/><rect x="25" y="12" width="5" height="16" rx="1" fill="url(#g-gold)"/></symbol>
+    <symbol id="i-book" viewBox="0 0 32 32"><path d="M16 7c-3-2-8.1-2.7-12.5-1.9v19c4.5-.9 9.5-.1 12.5 2 3-2.1 8-2.9 12.5-2v-19C24.1 4.3 19 5 16 7z" fill="none" stroke="#f2c36d" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 7v19M6.8 10c2.8-.2 4.6.1 6.4.8M19 10.8c1.8-.7 3.6-1 6.3-.8" fill="none" stroke="#f2c36d" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 32 32"><path d="M16 5L1.5 12 16 19l14.5-7z" fill="url(#g-gold)"/><path d="M7 15.5v6c2.2 2.4 5.3 3.6 9 3.6s6.8-1.2 9-3.6v-6L16 20z" fill="url(#g-gold)"/><path d="M28 13v8" stroke="#f2c052" stroke-width="1.6" stroke-linecap="round"/><circle cx="28" cy="22" r="1.5" fill="#f2c052"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 2.5l11.5 4.2v8.5c0 7.2-4.8 12.4-11.5 14.3C9.3 27.6 4.5 22.4 4.5 15.2V6.7z" fill="url(#g-gold)"/><path d="M16 9.5v13M11 14.5c1.5 1.8 3.2 2.6 5 2.6s3.5-.8 5-2.6" fill="none" stroke="#241807" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 32 32"><rect x="3.5" y="7" width="13" height="19" rx="2" transform="rotate(-12 10 16.5)" fill="none" stroke="url(#g-gold)" stroke-width="2.2"/><rect x="13.5" y="5" width="14" height="20" rx="2" transform="rotate(8 20.5 15)" fill="none" stroke="url(#g-gold)" stroke-width="2.2"/><path d="M20.8 10.8c1.5 1.9 3.2 3.2 3.2 4.8 0 1-.8 1.8-1.8 1.8-.6 0-1-.2-1.3-.6l.5 2.4h-2.3l.5-2.4c-.3.4-.8.6-1.3.6-1 0-1.8-.8-1.8-1.8 0-1.6 1.7-2.9 3.2-4.8z" fill="url(#g-gold)" transform="rotate(8 20.5 15)"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0012 2z" fill="currentColor"/></symbol>
+    <symbol id="i-youtube" viewBox="0 0 24 24"><path d="M22.5 7.2a2.8 2.8 0 00-2-2C18.8 4.7 12 4.7 12 4.7s-6.8 0-8.5.5a2.8 2.8 0 00-2 2A29 29 0 001 12a29 29 0 00.5 4.8 2.8 2.8 0 002 2c1.7.5 8.5.5 8.5.5s6.8 0 8.5-.5a2.8 2.8 0 002-2A29 29 0 0023 12a29 29 0 00-.5-4.8zM9.8 15.1V8.9l5.6 3.1z" fill="currentColor"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M19.6 5.3A17 17 0 0015.4 4l-.5 1.1a15.7 15.7 0 00-5.8 0L8.6 4a17 17 0 00-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 005.2 2.6l1.1-1.8a11 11 0 01-1.7-.8l.4-.3a12.2 12.2 0 0011.4 0l.4.3a11 11 0 01-1.7.8l1.1 1.8a17 17 0 005.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1z" fill="currentColor"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo home-header-logo" href="/" aria-label="gracz.pl — strona główna">gracz<span>.pl</span></a>
+
+      <a class="mobile-header-search" href="/szukaj/" aria-label="Szukaj w serwisie"><svg aria-hidden="true"><use href="#i-search"/></svg></a>
+      <a class="comic-header-profile" href="https://gracz-contact-api.onrender.com/konto/" aria-label="Konto gracza"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></svg></a>
+
+      <button class="icon-btn burger" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Otwórz menu">
+        <svg class="burger-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="burger-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+
+      <div class="menu-panel" id="menu-panel">
+        <nav class="main-nav" aria-label="Główna nawigacja">
+          <ul class="nav-list">
+            <li class="nav-item has-menu">
+              <a class="nav-link" href="/gry/">Gry</a>
+              <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-gry" aria-label="Rozwiń menu Gry">
+                <svg aria-hidden="true"><use href="#i-chevron"/></svg>
+              </button>
+              <ul class="dropdown" id="menu-gry">
+                <li><a href="/gry/">Wszystkie gry</a></li>
+                <li><a href="/gry/poker-treningowy/">Poker treningowy</a></li>
+                <li><a href="/gry/tysiac/">Tysiąc</a></li>
+                <li><a href="/gry/warcaby/">Warcaby</a></li>
+                <li><a href="https://gracz-contact-api.onrender.com/konto/lobby/">Lobby graczy — graj online</a></li>
+                <li><a href="/gry/gomoku/">Gomoku</a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item has-menu">
+              <a class="nav-link" href="/gry-karciane/">Gry karciane</a>
+              <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-karciane" aria-label="Rozwiń menu Gry karciane">
+                <svg aria-hidden="true"><use href="#i-chevron"/></svg>
+              </button>
+              <ul class="dropdown" id="menu-karciane">
+                <li><a href="/gry-karciane/">Gry karciane</a></li>
+                <li><a href="/gry/poker-treningowy/">Poker treningowy</a></li>
+                <li><a href="/gry-karciane/#poker-academy">Poker Academy</a></li>
+                <li><a href="/gry/tysiac/">Tysiąc</a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item"><a class="nav-link" href="/poradniki/">Poradniki</a></li>
+            <li class="nav-item"><a class="nav-link" href="#aktualnosci">Blog</a></li>
+
+            <li class="nav-item"><a class="nav-link" href="#spolecznosc">Społeczność</a></li>
+
+            <li class="nav-item"><button class="nav-link forum-trigger newsletter-trigger" type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal">Newsletter</button></li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <a class="icon-btn search-btn search-btn--desktop" href="/szukaj/" aria-label="Szukaj w serwisie">
+            <svg aria-hidden="true"><use href="#i-search"/></svg><span class="r4-search-label" aria-hidden="true">Wyszukiwarka</span>
+          </a>
+          <a class="btn btn--outline btn--head" href="https://gracz-contact-api.onrender.com/konto/?widok=login">Zaloguj się</a>
+          <a class="btn btn--gold btn--head" href="https://gracz-contact-api.onrender.com/konto/">Załóż konto</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="tresc" tabindex="-1" class="r4-homepage">
+    <section class="comic-mobile" aria-labelledby="comic-mobile-title">
+  <div class="comic-scene-wrap">
+    <svg class="comic-scene-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 338" role="img" aria-label="Rysunkowy gracz w słuchawkach przy stanowisku komputerowym">
+<defs>
+<pattern id="comicDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#151515" opacity=".43"/></pattern>
+<pattern id="comicStripe" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M0 0v18" stroke="#101010" opacity=".25" stroke-width="2"/></pattern>
+<linearGradient id="comicTeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16b7b7"/><stop offset="1" stop-color="#034c55"/></linearGradient>
+</defs>
+<rect width="720" height="338" fill="#fffaf3"/><path d="M0 8h720v320H0Z" fill="url(#comicDots)" opacity=".42"/>
+<path d="M0 0 270 20 160 98 0 80Z" fill="#04a7ad" stroke="#111" stroke-width="5"/><path d="M492 0 720 0 720 75 570 96Z" fill="#ef2433" stroke="#111" stroke-width="5"/>
+<path d="M0 104 147 75 0 190Z" fill="#f22532"/><path d="M720 124 579 89 720 225Z" fill="#02a8af"/>
+<path d="M0 306 215 243 134 338H0ZM542 280 720 238v100H620Z" fill="#eb2933" stroke="#111" stroke-width="5"/>
+<path d="M210 320H720" stroke="#131313" stroke-width="9"/><path d="M205 330 720 301 720 338H205Z" fill="#f6dcb1" stroke="#111" stroke-width="5"/>
+<!-- monitor -->
+<g transform="translate(326 16) rotate(-3 174 129)">
+<path d="M8 4 361 0l15 240H0Z" fill="#081d22" stroke="#101010" stroke-width="11" stroke-linejoin="round"/>
+<path d="M23 20 348 13l8 204-332 5Z" fill="#fffefb" stroke="#1a1a1a" stroke-width="3"/>
+<path d="M23 20 93 20 27 76ZM348 20 298 17l54 64Z" fill="#0badb8"/>
+<path d="M30 139 123 197 25 218ZM343 136 257 206 354 218Z" fill="#f22c38"/>
+<path d="M22 29 115 27M289 20h52" stroke="#171717" stroke-width="7"/>
+<path d="M130 243h113l10 32h-133Z" fill="#313c3f" stroke="#101010" stroke-width="5"/>
+<path d="M96 274h188l10 11H90Z" fill="#566b6d" stroke="#101010" stroke-width="4"/>
+</g>
+<!-- gaming chair -->
+<path d="M33 112Q3 98 17 158L6 290Q34 321 99 303L121 149Z" fill="#111" stroke="#070707" stroke-width="10"/><path d="M27 122 27 283q35 11 58-10l16-137Z" fill="#dd2633" stroke="#fff" stroke-width="6"/>
+<!-- gamer body -->
+<path d="M121 216Q77 198 62 246L47 320 328 320l-55-98-60-32Z" fill="url(#comicTeal)" stroke="#121212" stroke-width="9"/>
+<path d="M77 283 241 324" stroke="#0a1516" stroke-width="11"/><path d="M115 225q68 25 100 9" stroke="#fff" stroke-width="10"/><path d="M90 259q71 32 131 45" stroke="#e92737" stroke-width="12"/>
+<!-- neck and face -->
+<path d="M179 191 164 236q-36 22-46-4l17-44Z" fill="#e8ae75" stroke="#101010" stroke-width="7"/>
+<path d="M107 76q41-51 111 0l25 55-12 43q-24 40-70 43l-34-38-13-49Z" fill="#f3bb86" stroke="#101010" stroke-width="8"/>
+<!-- hair ink -->
+<path d="m99 110 3-53 19 14 13-40 18 25 20-34 15 29 32-17-5 35 37-10-23 40 7 19-20-12-13-20-38 12-15 23-7-14-21 17Z" fill="#1a1a1a" stroke="#0a0a0a" stroke-width="6"/>
+<path d="m111 89 24-28 2 17 34-29-4 18 29-19" stroke="#f18d32" stroke-width="7" fill="none"/>
+<path d="m180 124 23 0m-23 17 20 4" stroke="#151515" stroke-width="5"/><circle cx="202" cy="126" r="3" fill="#121212"/>
+<path d="m210 168-26 3q-3 9 25 6" stroke="#131313" stroke-width="4" fill="none"/>
+<!-- headphones -->
+<path d="M111 150q-19-83 44-103" stroke="#0e0e0e" stroke-width="18" fill="none"/><path d="M108 112q-27 11-15 55l16 8q19 0 22-35l-9-18Z" fill="#e22335" stroke="#141414" stroke-width="9"/><path d="M103 137q15-3 14 17" stroke="#13bcc1" stroke-width="6"/>
+<!-- arm thumbs-up -->
+<path d="M239 224 277 192l-17-42q-5-19 13-25 14-6 22 13l13 42 30-8q26 0 19 20l-29 15q3 28-20 40l-52 15Z" fill="#ecc18f" stroke="#111" stroke-width="8"/>
+<path d="M218 224q14 3 27 20" stroke="#d92e38" stroke-width="14"/>
+<!-- desk and items -->
+<path d="M322 306 720 295" stroke="#101010" stroke-width="7"/><path d="M384 294 551 280l17 20-184 8Z" fill="#f1ebdb" stroke="#111" stroke-width="5"/>
+<path d="M564 276q26-28 52 0t-24 20q-27 0-28-20Z" fill="#1b2225" stroke="#141414" stroke-width="6"/>
+<path d="M651 203h33l4 69h-39Z" fill="#faf5e8" stroke="#141414" stroke-width="5"/><path d="M688 212q20 3 18 18t-17 14" fill="none" stroke="#141414" stroke-width="6"/>
+<path d="M643 214h46v15h-46Z" fill="#10adb5"/>
+<path d="M664 178q17-26 30-16m-14 38q-12-29 9-44" stroke="#318a56" stroke-width="8" fill="none"/>
+</svg>
+    <div class="comic-screen-copy"><span class="comic-screen-star" aria-hidden="true">★</span><div id="comic-mobile-title" role="heading" aria-level="1">Polskie Centrum <span>Gracza</span></div><span class="comic-screen-stroke" aria-hidden="true"></span></div>
+  </div>
+  <p class="comic-tagline">Graj online <b>•</b> Rywalizuj <b>•</b> Poznawaj graczy</p>
+  <div class="comic-auth">
+    <a class="comic-btn comic-login" href="https://gracz-contact-api.onrender.com/konto/?widok=login">Zaloguj się</a>
+    <a class="comic-btn comic-register" href="https://gracz-contact-api.onrender.com/konto/">Zarejestruj się</a>
+  </div>
+  <section class="comic-games" aria-labelledby="comic-games-title" id="comic-games">
+    <h2 id="comic-games-title">Nasze gry</h2>
+    <div class="comic-game-grid">
+      <article class="comic-game-card">
+        <img src="/assets/home-board-gomoku.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Gomoku GRACZ.PL">
+        <h3>Gomoku</h3><a href="https://gracz-contact-api.onrender.com/konto/gomoku/">ZAGRAJ</a>
+      </article>
+      <article class="comic-game-card">
+        <img src="/assets/home-board-checkers.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Warcabów GRACZ.PL">
+        <h3>Warcaby</h3><a href="https://gracz-contact-api.onrender.com/konto/warcaby/">ZAGRAJ</a>
+      </article>
+      <article class="comic-game-card">
+        <img src="/assets/home-board-chess.svg" width="220" height="220" loading="eager" alt="Oryginalna szachownica GRACZ.PL">
+        <h3>Szachy</h3><a href="https://gracz-contact-api.onrender.com/konto/szachy/">ZAGRAJ</a>
+      </article>
+    </div>
+  </section>
+  <section class="comic-newsletter" aria-labelledby="comic-newsletter-title">
+    <div><h2 id="comic-newsletter-title">Newsletter</h2><p>Bądź na bieżąco z nowościami, turniejami i aktualizacjami!</p></div>
+    <button type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal">Zapisz się</button>
+  </section>
+  <nav class="comic-bottom-nav" aria-label="Szybka nawigacja mobilna">
+    <a href="/" aria-current="page"><span aria-hidden="true">⌂</span>Start</a>
+    <a href="#comic-games"><span aria-hidden="true">⚄</span>Nasze gry</a>
+    <a href="/poradniki/"><span aria-hidden="true">▤</span>Poradnik</a>
+    <a href="#aktualnosci"><span aria-hidden="true">▣</span>Blog</a>
+    <button type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal"><span aria-hidden="true">✉</span>Newsletter</button>
+  </nav>
+</section>
+
+    <div id="public-portal" data-page="home" class="gracz-legacy-next-home">
+  <section class="r4-hero owner-accepted-hero" aria-labelledby="hero-title" data-hero-slide="warcaby">
+  <div class="r4-hero-copy">
+    <h1 id="hero-title">Polskie Centrum <span>Gracza</span></h1>
+    <p class="r4-hero-motto">Graj, ucz się, rywalizuj.</p>
+    <div class="r4-hero-rule" aria-hidden="true"><img class="owner-crown" src="/assets/gracz-crown-premium.svg" width="60" height="49" alt=""></div>
+    <p class="r4-hero-claim">ZOSTAŃ NAJLEPSZYM GRACZEM!</p>
+    <p class="r4-hero-description"><strong>gracz<span>.pl</span></strong> to miejsce dla prawdziwych pasjonatów gier.<br>Graj, ucz się, rywalizuj i poznawaj nowych ludzi.<br>Dołącz do Polskiego Centrum Gracza i twórz z nami wyjątkową społeczność!</p>
+    <div class="r4-hero-actions">
+      <a href="#nasze-gry" class="r4-btn r4-btn-gold">Nasze gry</a>
+      <a href="/poradniki/" class="r4-btn r4-btn-outline">Poznaj poradniki</a>
+      <span class="r4-game-cta-stack">
+        <a href="https://gracz-contact-api.onrender.com/konto/warcaby/" class="r4-btn r4-btn-gomoku" data-game="warcaby">Zagraj w warcaby</a>
+        <a href="https://gracz-contact-api.onrender.com/konto/szachy/" class="r4-btn r4-btn-gomoku" data-game="szachy">Zagraj w szachy</a>
+        <a href="https://gracz-contact-api.onrender.com/konto/gomoku/" class="r4-btn r4-btn-gomoku" data-game="gomoku">Zagraj w gomoku</a>
+        <a href="/gry/" class="r4-btn r4-btn-gomoku" data-game="soon">Poznaj kolejne gry</a>
+      </span>
+      <a href="/gry/" class="r4-btn owner-quick">Szybka gra</a>
+    </div>
+  </div>
+  <div class="owner-console">
+    <div class="owner-console-toplinks" aria-hidden="true"><span>Start</span><span>Nasze gry</span><span>Poradnik</span><span>Blog</span><span>Newsletter</span></div>
+    <div class="owner-console-body">
+      <div class="owner-console-board">
+        <div class="owner-slide owner-square-board" data-owner-slide="warcaby" role="img" aria-label="Plansza warcabów GRACZ.PL z literami i cyframi wewnątrz pól"><span class="owner-square"><span class="owner-axis-num">1</span></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square dark"><span class="owner-axis-num">2</span><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">3</span></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece black"></i></span><span class="owner-square dark"><span class="owner-axis-num">4</span></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">5</span></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square dark"><span class="owner-axis-num">6</span><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">7</span></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square"></span><span class="owner-square dark"><i class="owner-piece white"></i></span><span class="owner-square dark"><span class="owner-axis-num">8</span><i class="owner-piece white"></i><span class="owner-axis-file">h</span></span><span class="owner-square"><span class="owner-axis-file">g</span></span><span class="owner-square dark"><i class="owner-piece white"></i><span class="owner-axis-file">f</span></span><span class="owner-square"><span class="owner-axis-file">e</span></span><span class="owner-square dark"><i class="owner-piece white"></i><span class="owner-axis-file">d</span></span><span class="owner-square"><span class="owner-axis-file">c</span></span><span class="owner-square dark"><i class="owner-piece white"></i><span class="owner-axis-file">b</span></span><span class="owner-square"><span class="owner-axis-file">a</span></span></div>
+        <div class="owner-slide owner-square-board" data-owner-slide="szachy" role="img" aria-label="Plansza szachów GRACZ.PL z literami i cyframi wewnątrz pól"><span class="owner-square"><span class="owner-axis-num">8</span><span class="owner-chess-piece" data-piece="r" aria-hidden="true">♜</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="n" aria-hidden="true">♞</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="b" aria-hidden="true">♝</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="q" aria-hidden="true">♛</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="k" aria-hidden="true">♚</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="b" aria-hidden="true">♝</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="n" aria-hidden="true">♞</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="r" aria-hidden="true">♜</span></span><span class="owner-square dark"><span class="owner-axis-num">7</span><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square dark"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-chess-piece" data-piece="p" aria-hidden="true">♟</span></span><span class="owner-square"><span class="owner-axis-num">6</span></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square dark"><span class="owner-axis-num">5</span></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">4</span></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square dark"><span class="owner-axis-num">3</span></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square dark"></span><span class="owner-square"></span><span class="owner-square"><span class="owner-axis-num">2</span><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="P" aria-hidden="true">♙</span></span><span class="owner-square dark"><span class="owner-axis-num">1</span><span class="owner-chess-piece white" data-piece="R" aria-hidden="true">♖</span><span class="owner-axis-file">a</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="N" aria-hidden="true">♘</span><span class="owner-axis-file">b</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="B" aria-hidden="true">♗</span><span class="owner-axis-file">c</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="Q" aria-hidden="true">♕</span><span class="owner-axis-file">d</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="K" aria-hidden="true">♔</span><span class="owner-axis-file">e</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="B" aria-hidden="true">♗</span><span class="owner-axis-file">f</span></span><span class="owner-square dark"><span class="owner-chess-piece white" data-piece="N" aria-hidden="true">♘</span><span class="owner-axis-file">g</span></span><span class="owner-square"><span class="owner-chess-piece white" data-piece="R" aria-hidden="true">♖</span><span class="owner-axis-file">h</span></span></div>
+        <div class="owner-slide owner-gomoku" data-owner-slide="gomoku" role="img" aria-label="Plansza Gomoku GRACZ.PL z kamieniami na przecięciach"><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone white"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"><i class="owner-gomoku-stone"></i></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span><span class="owner-gomoku-cell"></span></div>
+        <div class="owner-slide owner-soon" data-owner-slide="soon" role="img" aria-label="W niedługim czasie więcej gier!">
+          <strong>W niedługim czasie<br>więcej gier!</strong>
+        </div>
+      </div>
+      <div class="owner-console-panel">
+        <div class="owner-clocks" aria-label="Poglądowe zegary partii">
+          <div class="owner-clock-bot"><b aria-label="Zegar bota, demonstracja">07:00</b><small>Zagraj z botem</small><span class="owner-clock-bot-name">Mila</span></div><div class="owner-clock-player"><b aria-label="Zegar gracza, demonstracja">07:00</b><small>gracz</small></div>
+        </div>
+        <div class="owner-mode" aria-hidden="true"><span>Graj z botem</span><span>Graj ze znajomymi</span></div>
+        <div class="owner-controls" aria-hidden="true"><span>⊞<br>Nowa gra</span><span>↻<br>Rewanż</span><span>↗<br>Zaproś</span><span>↶<br>Cofnij</span><span>☰<br>Remis</span></div>
+        <p class="owner-panel-caption">Wybierz grę i rozpocznij rozgrywkę.</p>
+        <div class="owner-tabs" aria-hidden="true"><span>Czat</span><span>Ruchy</span><span>Info</span></div>
+        <aside class="owner-bot-ad" aria-label="Reklama gry z botami">
+          <a class="owner-bot-person" href="https://gracz-contact-api.onrender.com/konto/warcaby/?bot=N1" aria-label="Zagraj w warcaby z botem Mila"><img src="/assets/checkers-bot-mila-n1.webp" width="106" height="108" alt="Mila N1 — bot Warcabów GRACZ.PL" loading="lazy"><span class="owner-bot-greeting" aria-live="off">Jestem Mila, zagraj ze mną!</span></a>
+          <div class="owner-ad-copy">
+            <h2>Zagraj z <span>botami!</span></h2><p class="owner-bot-name">Mila · N1</p>
+            <ul><li>Różne poziomy trudności</li><li>Trenuj swoje umiejętności</li><li>Graj o dowolnej porze</li></ul>
+            <a href="https://gracz-contact-api.onrender.com/konto/warcaby/">Wybierz bota</a>
+          </div>
+        </aside>
+        <aside class="owner-newsletter-promo" aria-label="Inteligentna wyszukiwarka i newsletter GRACZ.PL">
+          <span class="owner-newsletter-icon" aria-hidden="true">⌕</span>
+          <h2>Skorzystaj z naszej inteligentnej wyszukiwarki</h2>
+          <p class="owner-hero-search-intro">Znajdź gry, zasady, poradniki i odpowiedzi na swoje pytania.</p>
+          <form class="owner-hero-search" data-hero-search-form role="search" action="/szukaj/" method="get">
+            <label for="owner-hero-search-query">Co chcesz znaleźć?</label>
+            <input id="owner-hero-search-query" type="search" name="q" maxlength="160" placeholder="Wpisz grę lub pytanie…" autocomplete="off" required>
+            <button type="submit">Szukaj</button>
+          </form>
+          <p class="owner-hero-search-note">Wyniki otworzą się w wyszukiwarce GRACZ.PL.</p>
+          <div class="owner-hero-newsletter">
+            <strong>Więcej gier już wkrótce!</strong>
+            <button type="button" data-newsletter-open aria-haspopup="dialog" aria-controls="newsletter-signup-modal">Zapisz się do newslettera</button>
+            <small>Zapisy są obecnie chwilowo wstrzymane.</small>
+          </div>
+        </aside>
+        <div class="owner-chat-input" role="status" aria-live="polite" aria-atomic="true">Cześć! Jestem Mila, chętnie z Tobą zagram w warcaby.</div>
+        <div class="owner-tools" aria-hidden="true"><span>⚙<br>Ustawienia</span><span>▦<br>Plansza</span><span>♙<br>Pionki</span><span>☼<br>Motyw</span><span>⛶<br>Pełny ekran</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+
+    <section class="mobile-illustrated-featured" aria-labelledby="mobile-featured-title">
+      <h2 id="mobile-featured-title"><span class="mobile-featured-crown" aria-hidden="true">♛</span><span>Polecane gry</span></h2>
+      <div class="mobile-featured-grid">
+        <a class="mobile-featured-card" href="https://gracz-contact-api.onrender.com/konto/gomoku/" aria-label="Zagraj w Gomoku">
+          <svg viewBox="0 0 108 110" class="mobile-card-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <rect width="108" height="110" fill="#a87635"/><path d="M0 0H108V110H0z" fill="#d9a45d" opacity=".5"/><g stroke="#674c2a" stroke-width="1.2" opacity=".86"><path d="M13 0v110M32 0v110M51 0v110M70 0v110M89 0v110M0 14h108M0 33h108M0 52h108M0 71h108M0 90h108"/></g>
+            <g stroke="#e9c67d" stroke-width="1.3"><circle cx="32" cy="33" r="10" fill="#f6ead0"/><circle cx="51" cy="52" r="10" fill="#0b2528"/><circle cx="70" cy="52" r="10" fill="#0d2629"/><circle cx="32" cy="71" r="10" fill="#f2e3c4"/><circle cx="70" cy="71" r="10" fill="#f5e5c9"/><circle cx="51" cy="90" r="10" fill="#0b282b"/></g>
+          </svg>
+          <strong>Gomoku</strong><span class="mobile-featured-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="mobile-featured-card" href="https://gracz-contact-api.onrender.com/konto/warcaby/" aria-label="Zagraj w Warcaby">
+          <svg viewBox="0 0 108 110" class="mobile-card-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <rect width="108" height="110" fill="#bf9664"/><g fill="#4b3931"><path d="M0 0h27v27H0zm54 0h27v27H54zM27 27h27v27H27zm54 0h27v27H81zM0 54h27v27H0zm54 0h27v27H54zM27 81h27v29H27zm54 0h27v29H81z"/></g>
+            <g stroke="#e2b971" stroke-width="1.7"><ellipse cx="22" cy="41" rx="17" ry="11" fill="#102f32"/><path d="M5 37v-5h34v5" fill="#184348"/><ellipse cx="22" cy="32" rx="17" ry="10" fill="#25555a"/><ellipse cx="74" cy="22" rx="17" ry="11" fill="#e9c782"/><path d="M57 18v-5h34v5" fill="#d5aa67"/><ellipse cx="74" cy="13" rx="17" ry="10" fill="#f3e4be"/><ellipse cx="63" cy="82" rx="18" ry="12" fill="#0e3336"/><path d="M45 77v-5h36v5" fill="#19494d"/><ellipse cx="63" cy="72" rx="18" ry="11" fill="#23555a"/></g>
+          </svg>
+          <strong>Warcaby</strong><span class="mobile-featured-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="mobile-featured-card" href="https://gracz-contact-api.onrender.com/konto/szachy/" aria-label="Zagraj w Szachy">
+          <svg viewBox="0 0 108 110" class="mobile-card-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <rect width="108" height="110" fill="#c39b67"/><path d="M0 0h27v27H0zm54 0h27v27H54zM27 27h27v27H27zm54 0h27v27H81zM0 54h27v27H0zm54 0h27v27H54zM27 81h27v29H27zm54 0h27v29H81z" fill="#624e3d"/>
+            <g font-family="Georgia,serif" font-size="79" stroke="#cc9e58" stroke-width="1.4"><text x="0" y="93" fill="#f6e4b7">♔</text><text x="46" y="96" fill="#112c2e">♞</text></g>
+          </svg>
+          <strong>Szachy</strong><span class="mobile-featured-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <nav class="r4-shortcuts" aria-label="Najważniejsze działy Polskiego Centrum Gracza">
+      <a href="#nasze-gry"><svg aria-hidden="true"><use href="#i-gamepad"/></svg><span><strong>Gry online</strong><small>Szachy, Warcaby, Gomoku, Tysiąc, Poker i inne</small></span></a>
+      <a href="#poradniki-academy"><svg aria-hidden="true"><use href="#i-cap"/></svg><span><strong>Poradniki i Academy</strong><small>Rozwijaj swoje umiejętności</small></span></a>
+      <a href="#spolecznosc"><svg aria-hidden="true"><use href="#i-people"/></svg><span><strong>Społeczność</strong><small>Poznaj plany dla graczy</small></span></a>
+      <a href="#gracz-next"><svg aria-hidden="true"><use href="#i-bars"/></svg><span><strong>Rankingi i statystyki</strong><small>Funkcje w przygotowaniu</small></span></a>
+      <a href="#aktualnosci"><svg aria-hidden="true"><use href="#i-cards"/></svg><span><strong>Aktualności</strong><small>Nowości i rozwój serwisu</small></span></a>
+    </nav>
+
+    <section class="r4-section r4-games" id="nasze-gry" aria-labelledby="r4-games-title">
+      <div class="r4-section-title"><h2 id="r4-games-title"><span>Nasze</span> <span>gry</span></h2><a href="/gry/">Zobacz wszystkie gry</a></div>
+      <div class="r4-games-grid">
+        <article class="r4-game r4-game-premium r4-game-chess">
+          <div class="r4-game-image r4-img-chess" role="img" aria-label="Konsola Szachy Online z szachownicą i figurami"></div>
+          <div class="r4-game-preview"><img src="/assets/home-chess-console-preview.webp" width="588" height="329" alt="Powiększony podgląd konsoli Szachy online Gracz.pl" loading="lazy" decoding="async"></div>
+          <div class="r4-game-body">
+            <div class="r4-game-title-row"><h3>Szachy online</h3><a class="r4-game-play" href="https://gracz-contact-api.onrender.com/konto/szachy/" aria-label="Zagraj w szachy">Zagraj w grę</a></div>
+            <p>Klasyczna strategia, która nigdy się nie nudzi.</p>
+            <a class="r4-game-academy" href="/poradniki/" aria-label="Akademia szachów — poradniki"><span aria-hidden="true">♙</span> Akademia szachów</a>
+          </div>
+        </article>
+        <article class="r4-game r4-game-premium r4-game-checkers">
+          <div class="r4-game-image r4-img-checkers" role="img" aria-label="Konsola Warcaby Online z planszą i pionkami"></div>
+          <div class="r4-game-preview"><img src="/assets/home-checkers-console-preview.svg" width="588" height="329" alt="Powiększony podgląd konsoli Warcaby online GRACZ.PL" loading="lazy" decoding="async"></div>
+          <div class="r4-game-body">
+            <div class="r4-game-title-row"><h3>Warcaby</h3><a class="r4-game-play" href="https://gracz-contact-api.onrender.com/konto/warcaby/" aria-label="Zagraj w warcaby">Zagraj w grę</a></div>
+            <p>Popularna gra logiczna dla każdego.</p>
+            <a class="r4-game-academy" href="/gry/warcaby/zasady/"><span aria-hidden="true">♟</span> Akademia warcabów</a>
+          </div>
+        </article>
+        <article class="r4-game r4-game-premium r4-game-gomoku">
+          <div class="r4-game-image r4-img-gomoku" role="img" aria-label="Konsola Gomoku Online z siatką i kamieniami"></div>
+          <div class="r4-game-preview"><img src="/assets/home-gomoku-console-preview.svg" width="588" height="329" alt="Powiększony podgląd konsoli Gomoku online GRACZ.PL" loading="lazy" decoding="async"></div>
+          <div class="r4-game-body">
+            <div class="r4-game-title-row"><h3>Gomoku</h3><a class="r4-game-play" href="https://gracz-contact-api.onrender.com/konto/gomoku/" aria-label="Zagraj w gomoku">Zagraj w grę</a></div>
+            <p>Prosta zasada, głęboka strategia.</p>
+            <a class="r4-game-academy" href="/gry/gomoku/zasady/"><span aria-hidden="true">✦</span> Akademia gomoku</a>
+          </div>
+        </article>
+        <article class="r4-game r4-game-premium r4-game-thousand">
+          <div class="r4-game-image r4-img-thousand" role="img" aria-label="Konsola gry karcianej Tysiąc"></div>
+          <div class="r4-game-preview"><img src="/assets/home-thousand-console-preview.svg" width="588" height="329" alt="Powiększony podgląd planowanej konsoli Tysiąc GRACZ.PL — wkrótce" loading="lazy" decoding="async"></div>
+          <div class="r4-game-body">
+            <div class="r4-game-title-row"><h3>Tysiąc</h3><button type="button" class="r4-game-play r4-game-coming" disabled aria-label="Tysiąc — wkrótce">Wkrótce</button></div>
+            <p>Kultowa polska gra karciana w wersji online.</p>
+            <a class="r4-game-academy" href="/gry/tysiac/zasady/"><span aria-hidden="true">♠</span> Akademia tysiąca</a>
+          </div>
+        </article>
+        <article class="r4-game r4-game-premium r4-game-poker">
+          <div class="r4-game-image r4-img-poker" role="img" aria-label="Konsola treningowego pokera z kartami i żetonami"></div>
+          <div class="r4-game-preview"><img src="/assets/home-poker-training-console-preview.svg" width="588" height="329" alt="Powiększony podgląd planowanej konsoli Poker treningowy — wkrótce, bez gry na pieniądze" loading="lazy" decoding="async"></div>
+          <div class="r4-game-body">
+            <div class="r4-game-title-row"><h3>Poker treningowy</h3><button type="button" class="r4-game-play r4-game-coming" disabled aria-label="Poker treningowy — wkrótce">Wkrótce</button></div>
+            <p>Poznaj pokera krok po kroku i rozwijaj swoje umiejętności.</p>
+            <a class="r4-game-academy" href="/gry/poker-treningowy/"><span aria-hidden="true">♠</span> Trening pokera</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+
+    <section class="r4-section r4-community" id="spolecznosc" aria-labelledby="r4-community-title">
+      <img class="r4-community-art" src="/assets/gracz-community-owner-accepted-20261028.avif"
+           width="1383" height="631" alt="" aria-hidden="true"
+           loading="lazy" decoding="async" fetchpriority="low">
+      <div class="r4-community-copy">
+        <div class="r4-community-brand" aria-label="gracz.pl">
+          <span>gracz<span class="r4-brand-pl">.pl</span></span>
+        </div>
+        <h2 id="r4-community-title">Społeczność <span>GRACZ.PL</span></h2>
+        <p>Rozmowy o grach, strategie, doświadczenie i wspólna pasja.</p>
+        <button type="button" class="r4-btn r4-btn-gold" data-modal="forum" aria-haspopup="dialog" aria-controls="modal">
+          Dołącz do rozmowy
+        </button>
+        <div class="r4-community-tags" aria-label="Status społeczności">
+          <span><svg aria-hidden="true"><use href="#i-people"/></svg>Społeczność graczy</span>
+          <span class="r4-community-soon"><svg aria-hidden="true"><use href="#i-people"/></svg>Forum w przygotowaniu</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="r4-section r4-guides" id="poradniki-academy" aria-labelledby="r4-guides-title">
+      <div class="r4-section-title">
+        <div><h2 id="r4-guides-title">Poradniki i <span>Academy</span></h2>
+          <p>Poznaj zasady gier, ucz się strategii i stale rozwijaj swoje umiejętności.<br>Nasze poradniki pomogą Ci wejść na wyższy poziom — niezależnie od Twojego doświadczenia.</p></div>
+        <a class="r4-premium-section-link" href="/poradniki/" aria-label="Zobacz wszystkie poradniki"><span aria-hidden="true">→</span></a>
+      </div>
+      <div class="r4-guides-grid">
+        <a class="r4-guide" href="/poradniki/" aria-label="Szachy — odkryj poradniki">
+          <span class="r4-guide-photo r4-approved-guide-chess" aria-hidden="true"></span>
+          <span class="r4-guide-body"><small>SZACHY</small><strong>10 zasad skutecznego rozwoju w szachach</strong><span>Poznaj kluczowe wskazówki, które przyspieszą Twój postęp.</span></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="r4-guide" href="/gry/warcaby/zasady/">
+          <span class="r4-guide-photo r4-approved-guide-checkers" aria-hidden="true"></span>
+          <span class="r4-guide-body"><small>WARCABY</small><strong>Strategie w warcabach — od podstaw do zaawansowanych taktyk</strong><span>Sprawdź sprawdzone metody i naucz się wygrywać częściej.</span></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="r4-guide" href="/gry/poker-treningowy/">
+          <span class="r4-guide-photo r4-approved-guide-poker" aria-hidden="true"></span>
+          <span class="r4-guide-body"><small>POKER</small><strong>Jak czytać przeciwników w pokerze?</strong><span>Odkryj psychologię gry i strategie, które działają.</span></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="r4-section r4-updates" id="aktualnosci" aria-labelledby="r4-updates-title">
+      <div class="r4-updates-main">
+        <div class="r4-section-title"><div>
+          <h2 id="r4-updates-title">Blog i <span>aktualności</span></h2>
+          <p>Bądź na bieżąco z nowościami, turniejami, aktualizacjami i ciekawostkami ze świata gier.</p>
+        </div><a class="r4-premium-section-link" href="/poradniki/" aria-label="Zobacz wszystkie wpisy"><span aria-hidden="true">→</span></a></div>
+        <div class="r4-updates-grid">
+          <a class="r4-update" href="/gry/">
+            <span class="r4-update-photo r4-approved-blog-tournament" aria-hidden="true"></span>
+            <span class="r4-update-body"><small>ACADEMY · STRATEGIA</small><strong>Turnieje szachowe — jak przygotować dobrą strategię?</strong><em>Poznaj zasady treningu i rozwijaj swoje umiejętności.</em></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="r4-update" href="/poradniki/">
+            <img class="r4-update-photo r4-approved-blog-analysis" src="/assets/gracz-news-analysis-premium-r1.webp" alt="" width="720" height="720" loading="lazy" decoding="async" aria-hidden="true">
+            <span class="r4-update-body"><small>PORADNIKI · ANALIZA</small><strong>Analiza partii szachowych krok po kroku</strong><em>Dowiedz się, jak analizować swoje partie i wyciągać lepsze wnioski.</em></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="r4-update" href="/gry/tysiac/zasady/">
+            <img class="r4-update-photo r4-approved-blog-thousand" src="/assets/gracz-news-thousand-premium-r1.webp" alt="" width="720" height="720" loading="lazy" decoding="async" aria-hidden="true">
+            <span class="r4-update-body"><small>TYSIĄC · KARCIANE</small><strong>Tysiąc — zasady, taktyka i najważniejsze wskazówki</strong><em>Poznaj tajniki jednej z najpopularniejszych polskich gier karcianych.</em></span><span class="r4-premium-card-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+      <aside class="r4-phone" aria-label="Podgląd strony gracz.pl na telefonie">
+        <div class="r4-phone-top"><strong>gracz<span>.pl</span></strong><span aria-hidden="true">⌕ &nbsp;☰</span></div>
+        <strong class="r4-phone-title">ZOSTAŃ<br>NAJLEPSZYM<br>GRACZEM!</strong>
+        <p>gracz.pl — gry online, poradniki, społeczność i więcej — wszystko w jednym miejscu. Gracz Next połączy w przyszłości gry, rywalizację i wiedzę.</p>
+        <a class="r4-card-action" href="https://gracz-contact-api.onrender.com/konto/">Załóż konto →</a>
+        <a class="r4-card-action r4-card-action-outline" href="/poradniki/">Poznaj poradniki →</a>
+        <strong class="r4-phone-heading">Nasze gry</strong>
+        <span class="r4-phone-image r4-img-chess" aria-hidden="true"></span>
+        <strong>Szachy · Warcaby · Gomoku</strong>
+        <small class="r4-phone-claim">Academy dostępne · gry online w przygotowaniu</small>
+        <a class="r4-card-action" href="/gry/">Przejdź do gier →</a>
+        <strong class="r4-phone-heading">Społeczność i forum</strong>
+        <div class="r4-phone-community"><svg aria-hidden="true"><use href="#i-people"/></svg><span>Dołącz do rozmowy<br><small>Forum w przygotowaniu</small></span></div>
+        <a class="r4-card-action" href="/o-gracz-pl/">Poznaj społeczność →</a>
+      </aside>
+    </section>
+
+    <section class="r4-section r4-next" id="gracz-next" aria-labelledby="r4-next-title">
+      <div>
+        <h2 id="r4-next-title">Jedno konto Gracz<span>Next</span></h2>
+        <p>Twoje gry. Twoja społeczność. Twoje statystyki. Więcej możliwości.</p>
+        <p>Jedno konto do wszystkich gier — gry online, forum, profil i statystyki w jednym ekosystemie. System kont użytkowników jest jeszcze przygotowywany.</p>
+        <a class="r4-btn r4-btn-gold" href="https://gracz-contact-api.onrender.com/konto/">Załóż konto za darmo <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="r4-next-icons">
+        <div><svg aria-hidden="true"><use href="#i-people"/></svg><strong>Twój profil</strong><small>Zapis postępów i osiągnięcia — planowane</small></div>
+        <div><svg aria-hidden="true"><use href="#i-shield"/></svg><strong>Bezpieczeństwo</strong><small>Twoje dane pod naszą kontrolą</small></div>
+        <div><svg aria-hidden="true"><use href="#i-bars"/></svg><strong>Statystyki</strong><small>Śledź swoje wyniki w przyszłości</small></div>
+        <div><svg aria-hidden="true"><use href="#i-people"/></svg><strong>Społeczność</strong><small>Poznawaj graczy i dołączaj do dyskusji</small></div>
+      </div>
+    </section>
+  </main>
+
+
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/" aria-label="gracz.pl — strona główna">gracz<span>.pl</span></a>
+        <p>Gry. Wiedza. Społeczność.</p>
+      </div>
+
+      <nav class="footer-col" aria-labelledby="f-nav">
+        <h2 id="f-nav" class="footer-title">Nawigacja</h2>
+        <ul>
+          <li><a href="/" aria-current="page">Start</a></li>
+          <li><a href="/gry/">Gry</a></li>
+          <li><a href="/gry-karciane/">Gry karciane</a></li>
+          <li><a href="/poradniki/">Poradniki</a></li>
+          <li><button type="button" class="link-btn" data-modal="community">Społeczność</button></li>
+          <li><a href="/o-gracz-pl/">O gracz.pl</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-labelledby="f-popular">
+        <h2 id="f-popular" class="footer-title">Popularne działy</h2>
+        <ul>
+          <li><a href="/gry/poker-treningowy/">Poker treningowy</a></li>
+          <li><a href="/gry/tysiac/">Tysiąc</a></li>
+          <li><a href="/gry/warcaby/">Warcaby</a></li>
+          <li><a href="/gry/gomoku/">Gomoku</a></li>
+          <li><a href="/poradniki/">Poradniki</a></li>
+          <li><button type="button" class="link-btn" data-modal="updates">Aktualności</button></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col footer-news footer-news--fullmax-r1" id="newsletter-home" aria-labelledby="f-news">
+        <picture class="footer-news-fullmax-scene" aria-hidden="true">
+          <source media="(max-width:960px)" type="image/webp" srcset="/assets/gracz-newsletter-phone-approved-r15.webp">
+          <source type="image/avif" srcset="/assets/gracz-newsletter-fullmax-scene-r1-1690.avif 1690w, /assets/gracz-newsletter-fullmax-scene-r1-3380.avif 3380w" sizes="(min-width:1200px) 1360px, 100vw">
+          <source type="image/webp" srcset="/assets/gracz-newsletter-fullmax-scene-r1-1690.webp 1690w, /assets/gracz-newsletter-fullmax-scene-r1-3380.webp 3380w" sizes="(min-width:1200px) 1360px, 100vw">
+          <img src="/assets/gracz-newsletter-fullmax-scene-r1-1690.webp" width="1690" height="709" alt="" loading="lazy" decoding="async">
+        </picture>
+        <div class="footer-news-fullmax-content">
+          <h2 id="f-news" class="footer-title"><span>Bądź na bieżąco</span><span>z nowościami, <em>turniejami</em></span><span><em>i wydarzeniami!</em></span></h2>
+          <p class="footer-news-fullmax-lead">Bądź pierwszy, który dowie się o nowych turniejach, aktualizacjach i wydarzeniach. Zapisz się do newslettera i nie przegap informacji ze świata gier.</p>
+          <form class="news-form" data-newsletter aria-labelledby="f-news" novalidate>
+            <label class="sr-only" for="news-email">Twój adres e-mail</label>
+            <input id="news-email" type="email" autocomplete="email" placeholder="Twój adres e-mail" maxlength="254" required>
+            <button class="btn btn--gold btn--news" type="submit">Zapisz się</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <a class="footer-signature-logo" href="/" aria-label="gracz.pl — strona główna">gracz<span>.pl</span></a>
+      <p class="copy">© 2026 gracz.pl — Wszelkie prawa zastrzeżone.</p>
+      <ul class="legal">
+        <li><button type="button" class="link-btn" data-modal="privacy">Polityka prywatności</button></li>
+        <li><button type="button" class="link-btn" data-modal="terms">Regulamin</button></li>
+        <li><button type="button" class="link-btn" data-modal="contact">Kontakt</button></li>
+      </ul>
+      <ul class="social">
+        <li><button type="button" class="social-btn" data-modal="social-facebook" aria-label="gracz.pl na Facebooku"><svg aria-hidden="true"><use href="#i-facebook"/></svg></button></li>
+        <li><button type="button" class="social-btn" data-modal="social-youtube" aria-label="gracz.pl na YouTube"><svg aria-hidden="true"><use href="#i-youtube"/></svg></button></li>
+        <li><button type="button" class="social-btn" data-modal="social-discord" aria-label="gracz.pl na Discordzie"><svg aria-hidden="true"><use href="#i-discord"/></svg></button></li>
+      </ul>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-text">
+    <div class="modal-box">
+      <button class="icon-btn modal-x" type="button" data-close aria-label="Zamknij okno">
+        <svg aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <span class="logo logo--static modal-logo" aria-hidden="true">gracz<span>.PL</span></span>
+      <h2 id="modal-title" class="modal-title">Informacja</h2>
+      <p id="modal-text" class="modal-text"></p>
+      <button class="btn btn--gold modal-ok" type="button" data-close>Rozumiem</button>
+    </div>
+  </dialog>
 </body>
 </html>

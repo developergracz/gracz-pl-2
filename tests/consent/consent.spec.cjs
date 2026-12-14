@@ -224,7 +224,6 @@ test('Mobile homepage waits for its styles before showing the first view', async
     });
     await page.goto('/', { waitUntil: 'commit' });
     await stylesRequested;
-    await expect(page.locator('#hero-title')).toHaveCount(1);
     const mobileHeader = page.locator('#next-mobile-home header.site');
     // Parsing the declarative shadow root may pause at the pending stylesheet.
     // Neither an absent nor a CSS-hidden header may appear before CSS is ready.
@@ -235,6 +234,8 @@ test('Mobile homepage waits for its styles before showing the first view', async
     await expect(mobileHeader).toHaveCount(1);
     await expect(mobileHeader).toBeVisible();
     await expect(mobileHeader).toHaveCSS('background-color', 'rgb(0, 59, 64)');
+    await expect(page.locator('#hero-title')).toHaveCount(1);
+    await expect(page.locator('#hero-title')).toBeHidden();
     await expect(page).toHaveURL('http://127.0.0.1:4173/');
   } finally {
     releaseStyles();
@@ -264,6 +265,51 @@ test('Mobile homepage paints before delayed deferred scripts complete', async ({
     await page.waitForLoadState('load');
   } finally {
     releaseScript();
+    await page.close();
+  }
+});
+
+test('Google-referrer mobile entry prioritizes the real homepage and never reveals the legacy hero', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  let releaseFonts;
+  const fontsPending = new Promise(resolve => { releaseFonts = resolve; });
+  try {
+    await page.addInitScript(() => {
+      window.__homeFrames = { styled: 0, legacy: 0, unstyled: 0 };
+      const visible = el => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
+      function sample() {
+        const legacy = document.querySelector('#hero-title');
+        const mobile = document.querySelector('#next-mobile-home')?.shadowRoot?.querySelector('header.site');
+        if (visible(legacy)) window.__homeFrames.legacy++;
+        if (visible(mobile)) {
+          if (getComputedStyle(mobile).backgroundColor === 'rgb(0, 59, 64)') window.__homeFrames.styled++;
+          else window.__homeFrames.unstyled++;
+        }
+        requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
+    await page.route('**/assets/fonts/*.woff2', async route => {
+      await fontsPending;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit', referer: 'https://www.google.com/' });
+    const mobile = page.locator('#next-mobile-home');
+    await expect(mobile.locator('header.site')).toBeVisible();
+    await expect(mobile.locator('header.site')).toHaveCSS('background-color', 'rgb(0, 59, 64)');
+    await expect.poll(() => page.evaluate(() => window.__homeFrames.styled)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => ({
+      legacy: window.__homeFrames.legacy,
+      unstyled: window.__homeFrames.unstyled,
+      first: document.body.firstElementChild.id,
+      scheme: getComputedStyle(document.documentElement).colorScheme
+    }))).toEqual({ legacy: 0, unstyled: 0, first: 'next-mobile-home', scheme: 'light' });
+    releaseFonts();
+    await page.waitForLoadState('load');
+    await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
+    await expect(page).toHaveURL('http://127.0.0.1:4173/');
+  } finally {
+    releaseFonts();
     await page.close();
   }
 });
