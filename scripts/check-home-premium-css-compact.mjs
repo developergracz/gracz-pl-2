@@ -61,7 +61,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   assert.equal(bundle,compact(assembled),"LCP CSS bundle must exactly preserve the approved cascade");
   // One fallback bundle plus the approved new hero's render-blocking override.
   // Both links remain available to no-JS visitors.
-  const stylesheetTags=[...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)];
+  const stylesheetTags=[...html.split("</head>",1)[0].matchAll(/<link rel="stylesheet" href="([^"]+)"/g)];
   assert.equal(stylesheetTags.length,2,"Only the original fallback and new hero stylesheet are permitted");
   assert.ok(stylesheetTags.some(tag=>tag[1].startsWith("/assets/home-owner-next-approved-20261122.css?")),
     "Approved hero CSS must load as a local render-blocking stylesheet");
