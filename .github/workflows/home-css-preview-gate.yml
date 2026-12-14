@@ -18,6 +18,9 @@ on:
       - "maintenance-site/assets/r4-game-thousand.webp"
       - "maintenance-site/assets/r4-game-poker.webp"
       - "maintenance-site/assets/home.js"
+      - "maintenance-site/assets/home-css-viewport.js"
+      - "maintenance-site/assets/direct-home.js"
+      - "maintenance-site/assets/home-direct-mobile-shell-r5.css"
       - "maintenance-site/assets/global-header-r1.css"
       - "maintenance-site/assets/legal-links.js"
       - "maintenance-site/assets/home-premium-max.min.css"
@@ -109,6 +112,16 @@ jobs:
                 --max-wait-for-load=20000
             done
           done
+          # Additional paired audit of the actual public mobile entry, not /index.html.
+          for version in original compact; do
+            port=4173
+            [ "$version" = "compact" ] && port=4174
+            npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
+              --quiet --only-categories=performance --output=json \
+              --output-path="$RUNNER_TEMP/css-reports/root-$version.json" \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --max-wait-for-load=20000
+          done
           node --input-type=module <<'JS'
           import fs from "node:fs";
           import path from "node:path";
@@ -137,6 +150,23 @@ jobs:
             const median=(key)=>records.map(r=>r[key]).sort((a,b)=>a-b)[1];
             return {records,lcp:median("lcp"),cls:median("cls")};
           };
+          const rootCheck=(kind)=>{
+            const d=JSON.parse(fs.readFileSync(path.join(dir,"root-"+kind+".json"),"utf8"));
+            const requests=d.audits?.["network-requests"]?.details?.items||[];
+            const fast=requests.some(r=>r.statusCode===200&&r.url?.includes("/assets/home-direct-mobile-shell-r5.css?"));
+            const legacy=requests.some(r=>/\/assets\/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(r.url||""));
+            if(kind==="compact"&&(!fast||legacy)) throw Error("Direct mobile root must use only the lightweight shell");
+            const fcp=d.audits?.["first-contentful-paint"]?.numericValue;
+            const lcp=d.audits?.["largest-contentful-paint"]?.numericValue;
+            const cls=d.audits?.["cumulative-layout-shift"]?.numericValue;
+            if(![fcp,lcp,cls].every(Number.isFinite)) throw Error("Root metrics unavailable");
+            return {fcp,lcp,cls,fast,legacy,cssBytes:requests.filter(r=>r.resourceType==="Stylesheet").reduce((n,r)=>n+(r.transferSize||0),0)};
+          };
+          const rootBase=rootCheck("original"),rootPR=rootCheck("compact");
+          console.log("HOME_ROOT_MAIN_VS_PR "+JSON.stringify({base:rootBase,pr:rootPR}));
+          if(rootPR.cls>rootBase.cls+0.03) throw Error("Direct mobile root CLS regression");
+          if(rootPR.fcp>rootBase.fcp*1.10+100 || rootPR.lcp>rootBase.lcp*1.10+100)
+            throw Error("Direct mobile root paint regression exceeds 10% + 100ms noise allowance");
           const original=check("original"),compact=check("compact");
           console.log("HOME_MAIN_VS_PR "+JSON.stringify({base:original,pr:compact,
             lcpDeltaMs:compact.lcp-original.lcp,clsDelta:compact.cls-original.cls}));

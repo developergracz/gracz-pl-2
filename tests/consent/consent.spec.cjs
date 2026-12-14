@@ -339,6 +339,35 @@ test('Dark OS mobile entry has a light canvas before and after the legacy styles
   }
 });
 
+test('Direct mobile root loads the lightweight shell without legacy bundles', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  const urls = [];
+  page.on('request', request => urls.push(request.url()));
+  try {
+    await page.goto('/', { referer: 'https://www.google.com/' });
+    await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(241, 244, 242)');
+    await expect(page.locator('#hero-title')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
+    expect(urls.some(url => url.includes('/assets/home-direct-mobile-shell-r5.css?'))).toBe(true);
+    expect(urls.some(url => /\/assets\/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(url))).toBe(false);
+    await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
+    await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeHidden();
+  } finally { await page.close(); }
+});
+
+test('Failed mobile stylesheet restores the styled classic homepage', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.route('**/assets/next-mobile-home/home.css?*', route => route.abort());
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-classic-home', '');
+    await expect(page.locator('#hero-title')).toBeVisible();
+    await expect(page.locator('#next-mobile-home')).toBeHidden();
+    await expect(page.locator('link[data-home-css-viewport]')).toHaveAttribute('href', /home-lcp-bundle-r1-mobile\.css/);
+  } finally { await page.close(); }
+});
+
 test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   try {

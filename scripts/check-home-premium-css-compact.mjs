@@ -80,7 +80,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     "Approved hero CSS must load as a local render-blocking stylesheet");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
-  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=20261109-large-news-r1"></script>'),
+  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=fast-mobile-r5"></script>'),
     "Parser-early single stylesheet selector required");
   const selector=fs.readFileSync("maintenance-site/assets/home-css-viewport.js","utf8");
   assert.ok(selector.includes('matchMedia("(max-width:680px)")') &&
@@ -89,6 +89,14 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     "Selector must request only one of the two approved files");
   assert.ok(selector.includes("document.write(") && selector.includes("data-home-css-viewport"),
     "Parser-early stylesheet must be render blocking, avoiding first-paint CLS");
+  const shell=fs.readFileSync("maintenance-site/assets/home-direct-mobile-shell-r5.css","utf8");
+  const consent=fs.readFileSync("maintenance-site/assets/cookie-consent.css","utf8");
+  assert.ok(shell.includes(consent),"Direct mobile shell must preserve the complete consent stylesheet");
+  assert.ok(Buffer.byteLength(shell)<10*1024 && !/@import\b/i.test(shell),
+    "Mobile shell must be smaller than 10 KiB and have no imported styles");
+  assert.ok(selector.includes('/assets/home-direct-mobile-shell-r5.css?v=r5') &&
+    selector.includes('location.pathname === "/"') && selector.includes('shadowRootMode'),
+    "Direct mobile CSS selection must preserve explicit classic and unsupported-browser fallback");
   const mobile=fs.readFileSync("maintenance-site/assets/home-lcp-bundle-r1-mobile.css","utf8");
   assert.equal(mobile,mobileCss(bundle).css,"Mobile stylesheet must preserve approved rule order");
   assert.ok(mobile.length<bundle.length*.80,"Mobile CSS must save at least 20%");
