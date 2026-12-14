@@ -220,7 +220,7 @@ test('Mobile homepage waits for its styles before showing the first view', async
       await stylesPending;
       await route.continue();
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'commit' });
     const mobileHeader = page.locator('#next-mobile-home header.site');
     await expect(mobileHeader).toHaveCount(1);
     await expect(mobileHeader).toBeHidden();
@@ -232,6 +232,29 @@ test('Mobile homepage waits for its styles before showing the first view', async
     await expect(page).toHaveURL('http://127.0.0.1:4173/');
   } finally {
     releaseStyles();
+    await page.close();
+  }
+});
+
+test('Mobile homepage paints before delayed deferred scripts complete', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let releaseScript;
+  const scriptPending = new Promise(resolve => { releaseScript = resolve; });
+  try {
+    await page.route('**/assets/home.js?*', async route => {
+      await scriptPending;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    const mobileHeader = page.locator('#next-mobile-home header.site');
+    await expect(mobileHeader).toBeVisible();
+    await expect(mobileHeader).toHaveCSS('background-color', 'rgb(0, 59, 64)');
+    await expect(page.locator('#hero-title')).toBeHidden();
+    expect(await page.evaluate(() => document.readyState)).toBe('loading');
+    releaseScript();
+    await page.waitForLoadState('load');
+  } finally {
+    releaseScript();
     await page.close();
   }
 });

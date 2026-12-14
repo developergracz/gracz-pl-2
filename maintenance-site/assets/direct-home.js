@@ -26,9 +26,7 @@
       function initialize() {
         if (!mobile.matches) return;
         mobile.removeEventListener("change", initialize);
-        const styles = document.createElement("link");
-        styles.rel = "stylesheet";
-        styles.href = stylesheet;
+        const styles = root.querySelector('link[rel="stylesheet"]');
         styles.addEventListener(
           "error",
           () => {
@@ -36,7 +34,13 @@
           },
           { once: true },
         );
-        root.prepend(styles);
+        // The declarative shadow root already owns the stylesheet. Detect an
+        // earlier failed request as well as future errors.
+        const checkStyles = () => {
+          if (!styles.sheet) document.documentElement.dataset.classicHome = "";
+        };
+        if (document.readyState === "complete") checkStyles();
+        else window.addEventListener("load", checkStyles, { once: true });
         import("./next-mobile-home/home.mjs").then(({ mountMobileHome }) =>
           mountMobileHome(root),
         );
