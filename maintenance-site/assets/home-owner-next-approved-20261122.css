@@ -1450,6 +1450,7 @@
   html:not([data-classic-home]),
   html:not([data-classic-home]) body {
     background: #f1f4f2;
+    color-scheme: light;
   }
 
   html:not([data-classic-home]) #next-mobile-home {
