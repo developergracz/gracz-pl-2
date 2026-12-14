@@ -356,6 +356,22 @@ test('Direct mobile root loads the lightweight shell without legacy bundles', as
   } finally { await page.close(); }
 });
 
+test('Mobile direct root never initializes the hidden classic account header', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto('/', { referer: 'https://www.google.com/' });
+    await page.waitForLoadState('load');
+    const header = page.locator('header.site-header');
+    await expect(header).toBeHidden();
+    expect(await header.getAttribute('data-session-header')).toBeNull();
+    await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
+    await expect(page.locator('#next-mobile-home a[href*="/konto/"]').first()).toHaveAttribute('href', /gracz-contact-api\.onrender\.com\/konto\//);
+    await expect(page).toHaveURL('http://127.0.0.1:4173/');
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await expect(header).toHaveAttribute('data-session-header', 'out');
+  } finally { await page.close(); }
+});
+
 test('Failed mobile stylesheet restores the styled classic homepage', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
@@ -363,6 +379,7 @@ test('Failed mobile stylesheet restores the styled classic homepage', async ({ b
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-classic-home', '');
     await expect(page.locator('#hero-title')).toBeVisible();
+    await expect(page.locator('header.site-header')).toHaveAttribute('data-session-header', 'out');
     await expect(page.locator('#next-mobile-home')).toBeHidden();
     await expect(page.locator('link[data-home-css-viewport]')).toHaveAttribute('href', /home-lcp-bundle-r1-mobile\.css/);
   } finally { await page.close(); }
