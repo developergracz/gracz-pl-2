@@ -21,6 +21,8 @@ on:
       - "maintenance-site/assets/home-css-viewport.js"
       - "maintenance-site/assets/direct-home.js"
       - "maintenance-site/assets/home-direct-mobile-shell-r5.css"
+      - "maintenance-site/assets/next-mobile-home/home.css"
+      - "maintenance-site/assets/next-mobile-home/home.min.css"
       - "maintenance-site/assets/global-header-r1.css"
       - "maintenance-site/assets/legal-links.js"
       - "maintenance-site/assets/home-premium-max.min.css"
