@@ -15,12 +15,36 @@
   const selectedHref = () => supportsDirect && direct.matches &&
     !document.documentElement.hasAttribute("data-classic-home") ? fastHref : classicHref();
   const selected = selectedHref();
+  const ownerHref = "/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r3";
+  const ownerMarkup = '<link rel="stylesheet" data-home-owner-css href="' + ownerHref + '">';
   // This script is synchronous in <head>; document.write injects a parser-
   // inserted stylesheet, unlike appendChild which caused an observed CLS.
-  document.write('<link rel="stylesheet" data-home-css-viewport href="' + selected + '">');
+  document.write('<link rel="stylesheet" data-home-css-viewport href="' + selected + '">' +
+    (selected === fastHref ? "" : ownerMarkup));
+  let ownerReady;
+  function ensureOwnerStyles() {
+    const existing = document.querySelector("link[data-home-owner-css]");
+    if (existing && existing.sheet) return Promise.resolve();
+    if (ownerReady) return ownerReady;
+    ownerReady = new Promise(resolve => {
+      const link = existing || document.createElement("link");
+      link.addEventListener("load", resolve, { once: true });
+      link.addEventListener("error", resolve, { once: true });
+      if (!existing) {
+        link.rel = "stylesheet";
+        link.dataset.homeOwnerCss = "";
+        link.href = ownerHref;
+        document.head.appendChild(link);
+      }
+    });
+    return ownerReady;
+  }
+  let restoring = false;
   const switchAtBreakpoint = () => {
+    if (restoring) return;
     const link = document.querySelector("link[data-home-css-viewport]");
     const href = selectedHref();
+    if (href !== fastHref) ensureOwnerStyles();
     if (link && link.getAttribute("href") !== href) link.href = href;
   };
   for (const query of [media, direct]) {
@@ -29,12 +53,18 @@
   }
   // Load the classic bundle before revealing the fallback after a mobile CSS error.
   window.graczRestoreClassicHome = () => {
-    if (document.documentElement.hasAttribute("data-classic-home")) return;
+    if (restoring || document.documentElement.hasAttribute("data-classic-home")) return;
+    restoring = true;
     const link = document.querySelector("link[data-home-css-viewport]");
-    const reveal = () => { document.documentElement.dataset.classicHome = ""; };
-    if (!link || link.getAttribute("href") === classicHref()) { reveal(); return; }
-    link.addEventListener("load", reveal, { once: true });
-    link.addEventListener("error", reveal, { once: true });
-    link.href = classicHref();
+    const bundleReady = new Promise(resolve => {
+      if (!link || (link.getAttribute("href") === classicHref() && link.sheet)) { resolve(); return; }
+      link.addEventListener("load", resolve, { once: true });
+      link.addEventListener("error", resolve, { once: true });
+      if (link.getAttribute("href") !== classicHref()) link.href = classicHref();
+    });
+    Promise.all([bundleReady, ensureOwnerStyles()]).then(() => {
+      document.documentElement.dataset.classicHome = "";
+      restoring = false;
+    });
   };
 })();

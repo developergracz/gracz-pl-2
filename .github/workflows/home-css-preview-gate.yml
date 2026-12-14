@@ -155,12 +155,13 @@ jobs:
             const requests=d.audits?.["network-requests"]?.details?.items||[];
             const fast=requests.some(r=>r.statusCode===200&&r.url?.includes("/assets/home-direct-mobile-shell-r5.css?"));
             const legacy=requests.some(r=>/\/assets\/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(r.url||""));
-            if(kind==="compact"&&(!fast||legacy)) throw Error("Direct mobile root must use only the lightweight shell");
+            const owner=requests.some(r=>r.url?.includes("/assets/home-owner-next-approved-20261122.css?"));
+            if(kind==="compact"&&(!fast||legacy||owner)) throw Error("Direct mobile root must use only the lightweight shell, without classic hero CSS");
             const fcp=d.audits?.["first-contentful-paint"]?.numericValue;
             const lcp=d.audits?.["largest-contentful-paint"]?.numericValue;
             const cls=d.audits?.["cumulative-layout-shift"]?.numericValue;
             if(![fcp,lcp,cls].every(Number.isFinite)) throw Error("Root metrics unavailable");
-            return {fcp,lcp,cls,fast,legacy,cssBytes:requests.filter(r=>r.resourceType==="Stylesheet").reduce((n,r)=>n+(r.transferSize||0),0)};
+            return {fcp,lcp,cls,fast,legacy,owner,cssBytes:requests.filter(r=>r.resourceType==="Stylesheet").reduce((n,r)=>n+(r.transferSize||0),0)};
           };
           const rootBase=rootCheck("original"),rootPR=rootCheck("compact");
           console.log("HOME_ROOT_MAIN_VS_PR "+JSON.stringify({base:rootBase,pr:rootPR}));
