@@ -314,6 +314,31 @@ test('Google-referrer mobile entry prioritizes the real homepage and never revea
   }
 });
 
+test('Dark OS mobile entry has a light canvas before and after the legacy stylesheet', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+  let releaseScript;
+  const scriptPending = new Promise(resolve => { releaseScript = resolve; });
+  try {
+    await page.route('**/assets/direct-home.js?*', async route => {
+      await scriptPending;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit', referer: 'https://www.google.com/' });
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+    await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(241, 244, 242)');
+    releaseScript();
+    await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
+    await page.waitForLoadState('load');
+    await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(241, 244, 242)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(241, 244, 242)');
+    await expect(page.locator('#hero-title')).toBeHidden();
+  } finally {
+    releaseScript();
+    await page.close();
+  }
+});
+
 test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   try {

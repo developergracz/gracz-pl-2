@@ -62,7 +62,20 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   // One fallback bundle plus the approved new hero's render-blocking override.
   // Both links remain available to no-JS visitors.
   const stylesheetTags=[...html.split("</head>",1)[0].matchAll(/<link rel="stylesheet" href="([^"]+)"/g)];
-  assert.equal(stylesheetTags.length,2,"Only the original fallback and new hero stylesheet are permitted");
+  // The R4 canvas sheet is the sole additional render-blocking asset.
+  assert.equal(stylesheetTags.length,3,"Only the early canvas, original fallback and approved hero stylesheet are permitted");
+  assert.equal(stylesheetTags[0][1],"/assets/home-first-canvas-r4.css?v=r4",
+    "The early mobile canvas must precede the legacy stylesheets");
+  const canvas=fs.readFileSync("maintenance-site/assets/home-first-canvas-r4.css","utf8");
+  assert.ok(Buffer.byteLength(canvas)<=1024 && !/@import\b|url\s*\(/i.test(canvas),
+    "Early canvas CSS must stay under 1 KiB and have no external dependencies");
+  assert.ok(canvas.includes("background: #f1f4f2 !important") &&
+    canvas.includes("html:not([data-classic-home]) body.homepage-premium-max") &&
+    canvas.includes("color-scheme: light"),
+    "Early canvas must override legacy dark mobile background");
+  assert.ok(html.indexOf('content="light"') < html.indexOf('src="/assets/direct-home.js?') &&
+    html.includes('<meta name="color-scheme" content="light">'),
+    "Light canvas hint must precede blocking homepage scripts");
   assert.ok(stylesheetTags.some(tag=>tag[1].startsWith("/assets/home-owner-next-approved-20261122.css?")),
     "Approved hero CSS must load as a local render-blocking stylesheet");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
