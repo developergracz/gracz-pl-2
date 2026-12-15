@@ -38,7 +38,7 @@ jobs:
   css-review:
     name: SEO + deterministic CSS + main-to-PR mobile regression check
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -114,15 +114,19 @@ jobs:
                 --max-wait-for-load=20000
             done
           done
-          # Additional paired audit of the actual public mobile entry, not /index.html.
-          for version in original compact; do
-            port=4173
-            [ "$version" = "compact" ] && port=4174
-            npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
-              --quiet --only-categories=performance --output=json \
-              --output-path="$RUNNER_TEMP/css-reports/root-$version.json" \
-              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
-              --max-wait-for-load=20000
+          # Three paired cold mobile root audits. Alternate order to limit runner drift.
+          for sample in 1 2 3; do
+            versions="original compact"
+            [ "$sample" = "2" ] && versions="compact original"
+            for version in $versions; do
+              port=4173
+              [ "$version" = "compact" ] && port=4174
+              npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
+                --quiet --only-categories=performance --output=json \
+                --output-path="$RUNNER_TEMP/css-reports/root-$version-$sample.json" \
+                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+                --max-wait-for-load=20000
+            done
           done
           node --input-type=module <<'JS'
           import fs from "node:fs";
@@ -152,8 +156,8 @@ jobs:
             const median=(key)=>records.map(r=>r[key]).sort((a,b)=>a-b)[1];
             return {records,lcp:median("lcp"),cls:median("cls")};
           };
-          const rootCheck=(kind)=>{
-            const d=JSON.parse(fs.readFileSync(path.join(dir,"root-"+kind+".json"),"utf8"));
+          const rootSample=(kind,i)=>{
+            const d=JSON.parse(fs.readFileSync(path.join(dir,"root-"+kind+"-"+i+".json"),"utf8"));
             const requests=d.audits?.["network-requests"]?.details?.items||[];
             const fast=requests.some(r=>r.statusCode===200&&r.url?.includes("/assets/home-direct-mobile-shell-r5.css?"));
             const legacy=requests.some(r=>/\/assets\/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(r.url||""));
@@ -163,7 +167,15 @@ jobs:
             const lcp=d.audits?.["largest-contentful-paint"]?.numericValue;
             const cls=d.audits?.["cumulative-layout-shift"]?.numericValue;
             if(![fcp,lcp,cls].every(Number.isFinite)) throw Error("Root metrics unavailable");
-            return {fcp,lcp,cls,fast,legacy,owner,cssBytes:requests.filter(r=>r.resourceType==="Stylesheet").reduce((n,r)=>n+(r.transferSize||0),0)};
+            const fonts=requests.filter(r=>/opensans|montserrat/.test(r.url||"")).map(r=>({name:r.url.split("/").at(-1),start:r.startTime,end:r.endTime,bytes:r.transferSize,priority:r.priority}));
+            const result={fcp,lcp,cls,fast,legacy,owner,cssBytes:requests.filter(r=>r.resourceType==="Stylesheet").reduce((n,r)=>n+(r.transferSize||0),0),fonts};
+            console.log("R10_FONT_SAMPLE "+JSON.stringify({kind,i,...result}));
+            return result;
+          };
+          const rootCheck=(kind)=>{
+            const records=[1,2,3].map(i=>rootSample(kind,i));
+            const median=key=>records.map(r=>r[key]).sort((a,b)=>a-b)[1];
+            return {records,fcp:median("fcp"),lcp:median("lcp"),cls:median("cls"),cssBytes:median("cssBytes")};
           };
           const rootBase=rootCheck("original"),rootPR=rootCheck("compact");
           console.log("HOME_ROOT_MAIN_VS_PR "+JSON.stringify({base:rootBase,pr:rootPR}));

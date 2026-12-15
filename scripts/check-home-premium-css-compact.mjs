@@ -115,8 +115,10 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   assert.equal(html.split("/assets/next-mobile-home/home.min.css?v=critical-r9").length-1,2,
     "Preload and declarative shadow stylesheet must use the exact same compact resource");
   for (const font of ["opensans-latin.woff2","opensans-latin-ext.woff2"]) {
-    assert.ok(html.includes('href="/assets/fonts/'+font+'" as="font" type="font/woff2" crossorigin fetchpriority="low" media="(max-width: 680px)'),
-      "Consent font preload must be mobile scoped and lower priority than homepage CSS");
+    assert.ok(!html.includes('rel="preload" href="/assets/fonts/'+font+'"'),
+      "R10: Open Sans must load on demand, not compete with first-paint styles");
+    assert.ok(shell.includes('/assets/fonts/'+font),
+      "R10: preserve the existing Open Sans font face and source");
   }
   assert.ok(html.indexOf('href="/assets/next-mobile-home/home.min.css?')<html.indexOf('<title>'),
     "Discover mobile critical resources before SEO metadata");
