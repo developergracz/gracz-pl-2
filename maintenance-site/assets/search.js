@@ -908,7 +908,12 @@
     var game=item.game?('<span class="gracz-search__game">'+escapeHtml(item.game==='tysiac'?'Tysiąc':item.game.charAt(0).toUpperCase()+item.game.slice(1))+'</span>'):'';
     idPrefix=idPrefix||'gracz-search-result-';
     var art=['poker','tysiac','warcaby','gomoku','szachy'].indexOf(item.game)!==-1?item.game:item.category==='informacje'?'info':'guide';
-    var icon=mobile?'<svg class="mobile-r3-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=1#'+art+'"/></svg>':iconFor(item);
+    if(mobile){
+      var topic=normalize(item.title+' '+item.type);
+      if(/\b(zegar\w*|czas\w*|turniej\w*|tempo|ranking\w*)\b/.test(topic))art='clock';
+      else if(item.category==='zasady'||item.category==='poradniki'||item.category==='academy')art=item.game==='szachy'?'chess-guide':'guide';
+    }
+    var icon=mobile?'<svg class="mobile-r3-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=2#'+art+'"/></svg>':iconFor(item);
     return '<a class="gracz-search__result'+(best?' is-best':'')+'" href="'+escapeHtml(item.url)+'" data-search-result data-index="'+index+'" role="option" id="'+idPrefix+index+'">'+
       '<span class="gracz-search__result-icon" aria-hidden="true">'+icon+'</span>'+
       '<span class="gracz-search__result-main">'+
@@ -1420,7 +1425,7 @@
     var body=settings.lastElementChild;
     var title=document.createElement('div');
     title.className='mobile-r3-title';
-    title.innerHTML='<strong>Wyszukiwarka <b>GRACZ.PL</b></strong>';
+    title.innerHTML='<div class="mobile-r3-title-copy"><strong>Wyszukiwarka <b>GRACZ.PL</b></strong><span>Znajdź gry, zasady i poradniki.</span></div><svg class="mobile-r3-hero-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=2#hero"/></svg>';
     title.appendChild(pick('[data-search-close]'));
     var actions=pick('.gracz-search__field-actions');
     var clear=pick('[data-search-clear]');
