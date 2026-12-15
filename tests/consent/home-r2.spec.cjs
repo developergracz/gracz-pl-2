@@ -1420,3 +1420,59 @@ test('PR920 Kaja portrait opens an existing Warcaby T1 bot deep link',async({bro
   await expect(hero.locator('.owner-ad-copy a')).toHaveAttribute('href','https://gracz-contact-api.onrender.com/konto/warcaby/?bot=T1');
  }finally{await ctx.close()}
 });
+// Regression: the expanded mobile preview keeps its ticking clocks and starts a timed game.
+for (const [game, route] of [
+  ['szachy', '/gry/szachy/lokalnie/'],
+  ['warcaby', '/gry/warcaby/boty/'],
+  ['gomoku', '/gry/gomoku/boty/'],
+]) {
+  test('Mobile magnifier clocks and timed Remis entry: ' + game, async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'no-preference',
+    });
+    try {
+      const page = await context.newPage();
+      const gameOrigin = 'https://gracz-next-mobile-panel.onrender.com';
+      await page.route(gameOrigin + '/**', request => request.fulfill({
+        status: 200, contentType: 'text/html', body: '<html><body>Timed game entry</body></html>',
+      }));
+      await page.goto('/');
+      const dismiss = page.getByRole('button', { name: 'Odrzuć wszystko' });
+      if (await dismiss.isVisible()) await dismiss.click();
+      const root = page.locator('#next-mobile-home');
+      const card = root.locator('.card[data-game="' + game + '"]');
+      const trigger = card.locator('.bot-chat-magnifier');
+      await expect(trigger).toBeVisible();
+      await trigger.click();
+      const modal = root.locator('.chat-dialog');
+      await expect(modal).toBeVisible();
+      const clocks = modal.locator('.clocks b');
+      await expect(clocks).toHaveCount(2);
+      await expect(clocks.first()).toBeVisible();
+      await expect(clocks.last()).toBeVisible();
+      await expect(modal.locator('.clocks > .active')).toHaveCount(1);
+      const before = await clocks.allTextContents();
+      await expect.poll(async () => (await clocks.allTextContents()).join('|'), {
+        timeout: 5000,
+      }).not.toBe(before.join('|'));
+      await modal.locator('.chat-close').click();
+      await expect(modal).toBeHidden();
+      await expect(card.locator('.clocks b')).toHaveCount(2);
+      await trigger.click();
+      await Promise.all([
+        page.waitForURL(url => url.origin === gameOrigin && url.pathname === route),
+        modal.locator('.controls button').filter({ hasText: 'Remis' }).click(),
+      ]);
+      const url = new URL(page.url());
+      expect(url.searchParams.get('quick')).toBe('1');
+      expect(url.searchParams.get('bot')).toBe('N1');
+      expect(url.searchParams.get('minutes')).toBe('7');
+      if (game === 'szachy') expect(url.searchParams.get('mode')).toBe('bot');
+    } finally {
+      await context.close();
+    }
+  });
+}
