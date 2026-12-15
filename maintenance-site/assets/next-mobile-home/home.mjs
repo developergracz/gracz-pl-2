@@ -3,6 +3,16 @@ import { BOTS } from "./bot-catalog.mjs";
 
 const GAME_ORIGIN = "https://gracz-next-mobile-panel.onrender.com";
 
+// Preview actions open a real training game, never an untimed fallback.
+export function timedPreviewGameHref(href, game) {
+  const url = new URL(href, GAME_ORIGIN);
+  url.searchParams.set("quick", "1");
+  url.searchParams.set("bot", BOTS[0].id);
+  url.searchParams.set("minutes", "7");
+  if (game === "szachy") url.searchParams.set("mode", "bot");
+  return url.href;
+}
+
 export function mountMobileHome(root) {
   (() => {
     const seq = {
@@ -154,7 +164,7 @@ export function mountMobileHome(root) {
         tabs = [...c.card.querySelectorAll(".tabs button")],
         chat = c.card.querySelector(".chat"),
         play = c.card.querySelector(".play");
-      const openGame = () => location.assign(play.href);
+      const openGame = () => location.assign(timedPreviewGameHref(play.href, c.name));
       controls[0].onclick = openGame;
       controls[1].onclick = () => {
         reset(c);
@@ -484,6 +494,8 @@ export function mountMobileHome(root) {
   let chatTrigger = null;
   let movedPanel = null;
   let placeholder = null;
+  let movedClocks = null;
+  let clocksPlaceholder = null;
   chatDialog
     .querySelector(".chat-close")
     .addEventListener("click", () => chatDialog.close());
@@ -492,6 +504,9 @@ export function mountMobileHome(root) {
     .addEventListener("submit", (event) => event.preventDefault());
   chatDialog.addEventListener("close", () => {
     if (movedPanel && placeholder) placeholder.replaceWith(movedPanel);
+    if (movedClocks && clocksPlaceholder) clocksPlaceholder.replaceWith(movedClocks);
+    movedClocks = null;
+    clocksPlaceholder = null;
     movedPanel = null;
     placeholder = null;
     chatTrigger?.focus({ preventScroll: true });
@@ -499,9 +514,10 @@ export function mountMobileHome(root) {
   function showExpandedChat(card, trigger) {
     if (chatDialog.open) return;
     const panel = card.querySelector(".panel");
+    const clocks = card.querySelector(".clocks");
     const chatTab = panel?.querySelector(".tabs button:first-child");
     const liveLink = panel?.querySelector(".mode a:last-child");
-    if (!panel || !chatTab || !liveLink) return;
+    if (!panel || !clocks || !chatTab || !liveLink) return;
     chatTab.click();
     chatGameLink.href = liveLink.href;
     chatGameLink.textContent = "Przejdź do modułu gry ze znajomymi";
@@ -514,7 +530,10 @@ export function mountMobileHome(root) {
     placeholder = document.createComment("game console position");
     panel.replaceWith(placeholder);
     movedPanel = panel;
-    chatSlot.append(panel);
+    clocksPlaceholder = document.createComment("game clocks position");
+    clocks.replaceWith(clocksPlaceholder);
+    movedClocks = clocks;
+    chatSlot.append(clocks, panel);
     chatDialog.showModal();
   }
   const magnifier =

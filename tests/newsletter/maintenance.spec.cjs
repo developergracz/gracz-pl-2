@@ -365,7 +365,7 @@ test('direct mobile newsletter link opens its dedicated page, with no hidden rea
   expect(readiness).toBe(0);
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   await mobile.locator('#home-menu summary').click();
-  await mobile.getByRole('link',{name:'Newsletter',exact:true}).click();
+  await mobile.getByRole('navigation',{name:'Menu dodatkowe'}).getByRole('link',{name:'Newsletter',exact:true}).click();
   await expect(page).toHaveURL(/\/newsletter\/$/);
   await expect(page.locator('#nl-submit')).toBeEnabled();
   await expect(page.locator('#nl-consent')).toBeEnabled();
