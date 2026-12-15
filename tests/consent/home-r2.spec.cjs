@@ -1420,13 +1420,13 @@ test('PR920 Kaja portrait opens an existing Warcaby T1 bot deep link',async({bro
   await expect(hero.locator('.owner-ad-copy a')).toHaveAttribute('href','https://gracz-contact-api.onrender.com/konto/warcaby/?bot=T1');
  }finally{await ctx.close()}
 });
-// Regression: the expanded mobile preview keeps its ticking clocks and starts a timed game.
+// Regression: clocks stay on the board, the expanded console has none, and Remis starts a timed game.
 for (const [game, route] of [
   ['szachy', '/gry/szachy/lokalnie/'],
   ['warcaby', '/gry/warcaby/boty/'],
   ['gomoku', '/gry/gomoku/boty/'],
 ]) {
-  test('Mobile magnifier clocks and timed Remis entry: ' + game, async ({ browser }) => {
+  test('Mobile magnifier without clocks and timed Remis entry: ' + game, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -1449,11 +1449,10 @@ for (const [game, route] of [
       await trigger.click();
       const modal = root.locator('.chat-dialog');
       await expect(modal).toBeVisible();
-      const clocks = modal.locator('.clocks b');
+      await expect(modal.locator('.clocks')).toHaveCount(0);
+      const clocks = card.locator('.clocks b');
       await expect(clocks).toHaveCount(2);
-      await expect(clocks.first()).toBeVisible();
-      await expect(clocks.last()).toBeVisible();
-      await expect(modal.locator('.clocks > .active')).toHaveCount(1);
+      await expect(card.locator('.clocks > .active')).toHaveCount(1);
       const before = await clocks.allTextContents();
       await expect.poll(async () => (await clocks.allTextContents()).join('|'), {
         timeout: 5000,
