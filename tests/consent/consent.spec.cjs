@@ -195,6 +195,10 @@ for (const width of [320, 390, 680, 681]) {
         const mobile = page.locator('#next-mobile-home');
         await expect(mobile.getByRole('heading', { name: 'Zostań najlepszym graczem' })).toBeVisible();
         await expect(mobile.locator('header.site')).toHaveCSS('background-color', 'rgb(0, 59, 64)');
+        const reject = page.getByRole('button', { name: 'Odrzuć wszystko' });
+        await expect(reject).toBeVisible();
+        await reject.click();
+        await expect(page.locator('#gracz-cookie-consent')).toBeHidden();
         await expect(mobile.locator('dialog.account-dialog')).toBeAttached();
         for (const [view, name, notice] of [
           ['login', 'Logowanie', 'Logowanie jest jeszcze nieaktywne.'],
