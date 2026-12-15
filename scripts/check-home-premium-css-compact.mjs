@@ -82,12 +82,12 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     canvas.includes("visibility: hidden") && canvas.includes("body > :not(#next-mobile-home, .gcc-overlay, .gcc-inline-settings)"),
     "Early canvas must isolate the two homepage views without the classic override");
   assert.ok(html.includes('<link rel="preload" href="/assets/home-direct-mobile-shell-r5.css?v=r5" as="style"') &&
-    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=turbo-mobile-r8" as="script">') &&
+    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=mobile-r11a" as="script">') &&
     html.includes('<script src="/assets/direct-home.js?v=mobile-r10b" defer></script>'),
     "Mobile shell must be discovered early and mobile initializer must not block parsing");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
-  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=turbo-mobile-r8"></script>'),
+  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=mobile-r11a"></script>'),
     "Parser-early single stylesheet selector required");
   const selector=fs.readFileSync("maintenance-site/assets/home-css-viewport.js","utf8");
   assert.ok(selector.includes('matchMedia("(max-width:680px)")') &&
@@ -100,6 +100,10 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     "Classic stylesheet is required for classic rendering and fallback, not direct mobile");
   assert.ok(selector.includes("if (!supportsDirect) document.documentElement.dataset.classicHome") && selector.includes("window.graczWhenClassicHome"),
     "Classic marker must be parser-early and hidden classic scripts must have a resume guard");
+  for (const name of ["home.js","newsletter-interactive-r30-loader.js","home-owner-next-rotator-20261122.js"]) {
+    assert.ok(!html.includes('<script src="/assets/'+name+'?') && selector.includes('/assets/'+name+'?'),
+      "R11: classic-only script must be requested exclusively by the classic selector: "+name);
+  }
   const shell=fs.readFileSync("maintenance-site/assets/home-direct-mobile-shell-r5.css","utf8");
   const consent=fs.readFileSync("maintenance-site/assets/cookie-consent.css","utf8");
   assert.ok(shell.includes(consent),"Direct mobile shell must preserve the complete consent stylesheet");
