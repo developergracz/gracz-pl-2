@@ -110,6 +110,8 @@
   ];
 
   var mobileCtx=null;
+  var mobileCorpus=[];
+  var mobileCorpusUnavailable=0;
   var modalCtx=null;
   var pageCtx=null;
   var resultsWindowCtx=null;
@@ -704,6 +706,27 @@
       return true;
     });
 
+    // Keep the verified web index and ranking; add exact full-text public matches
+    // from the mobile allowlisted corpus without expanding the fuzzy dictionary.
+    if(ctx.mode==='mobile'&&q){
+      var terms=meaningfulTokens(q);
+      var seen=new Set(rows.map(function(row){return row.item.url;}));
+      mobileCorpus.forEach(function(entry){
+        if(!terms.length||seen.has(entry.url))return;
+        if(scope&&!entry.games.includes(scope))return;
+        var category=entry.url.includes('/zasady/')?'zasady':
+          /^\/gry\/[^/]+\/(?:#.*)?$/.test(entry.url)?'academy':
+          entry.url==='/gry/'||entry.url==='/gry-karciane/'?'gry':entry.category;
+        if(!categoryAllowed({category:category},filter))return;
+        var hay=normalize(entry.title+' '+entry.text);
+        if(!terms.every(function(t){return hay.includes(t);}))return;
+        var term=terms[0],at=hay.indexOf(term),start=Math.max(0,at-50);
+        var description=entry.text.slice(start,start+210);
+        rows.push({item:{url:entry.url,title:entry.title,description:description,category:category,
+          type:categoryLabel(category),game:entry.games.length===1?entry.games[0]:'',priority:40},score:12});
+        seen.add(entry.url);
+      });
+    }
     rows.sort(function(a,b){
       if(ctx.sort==='title')return a.item.title.localeCompare(b.item.title,'pl');
       if(b.score!==a.score)return b.score-a.score;
@@ -796,7 +819,7 @@
       buttons.push('<button type="button" class="gracz-search__scope'+(ctx.scope===contextual.key?' is-active':'')+'" data-search-scope="'+contextual.key+'" aria-pressed="'+(ctx.scope===contextual.key?'true':'false')+'">Tylko '+escapeHtml(contextual.label)+'</button>');
     }
     if(ctx.scope){
-      var labels={poker:'Poker',tysiac:'Tysiąc',warcaby:'Warcaby',gomoku:'Gomoku'};
+      var labels={poker:'Poker',tysiac:'Tysiąc',warcaby:'Warcaby',gomoku:'Gomoku',szachy:'Szachy'};
       if(!contextual||contextual.key!==ctx.scope){
         buttons.push('<button type="button" class="gracz-search__scope is-active" data-search-scope="'+ctx.scope+'" aria-pressed="true">Tylko '+escapeHtml(labels[ctx.scope]||ctx.scope)+'</button>');
       }
@@ -904,6 +927,7 @@
 
     renderFilters(ctx);
     renderScope(ctx);
+    if(ctx.mobileGame)ctx.mobileGame.value=ctx.scope;
     renderRecent(ctx);
     renderSuggestions(ctx,result);
     renderSmart(ctx,result);
@@ -915,6 +939,8 @@
 
     if(!ctx.query)ctx.status.textContent=ctx.scope?'Popularne treści w wybranym zakresie':'Popularne miejsca w gracz.pl';
     else ctx.status.textContent=rows.length?('Znaleziono '+rows.length+(rows.length===1?' wynik':' wyników')):'Brak wyników';
+
+    if(ctx.mode==='mobile'&&mobileCorpusUnavailable)ctx.status.textContent+=' · Część pełnych tekstów niedostępna';
 
     if(ctx.commandInfo){
       var parsed=result.parsed;
@@ -1343,6 +1369,7 @@
       '<div class="gracz-search__recent" data-search-recent hidden></div>'+
       '<div class="gracz-search__suggestions" data-search-suggestions hidden></div>'+
       '<div class="gracz-search__smart" data-search-smart hidden></div>'+
+      (mobile?'<label class="mobile-search-game">Gra <select data-mobile-search-game><option value="">Wszystkie gry</option><option value="szachy">Szachy</option><option value="warcaby">Warcaby</option><option value="gomoku">Gomoku</option><option value="tysiac">Tysiąc</option><option value="poker">Poker</option></select></label>':'')+
       '<div class="gracz-search__scope-wrap" data-search-scope-wrap hidden></div>'+
       '<div class="gracz-search__filters" data-search-filters aria-label="Filtry wyszukiwarki"></div>'+
       '<div class="gracz-search__results-window-bar"><button type="button" data-search-results-window hidden>Pokaż wyniki w nowym oknie</button></div>'+
@@ -1376,7 +1403,7 @@
       active:-1
     };
     if(!FILTERS.some(function(f){return f.key===ctx.filter;}))ctx.filter='all';
-    if(['','poker','tysiac','warcaby','gomoku'].indexOf(ctx.scope)===-1)ctx.scope='';
+    if(['','poker','tysiac','warcaby','gomoku'].concat(mode==='mobile'?['szachy']:[]).indexOf(ctx.scope)===-1)ctx.scope='';
     if(['relevance','title'].indexOf(ctx.sort)===-1)ctx.sort='relevance';
 
     ctx.input=root.querySelector('[data-search-input]');
@@ -1387,6 +1414,8 @@
     ctx.suggestions=root.querySelector('[data-search-suggestions]');
     ctx.smart=root.querySelector('[data-search-smart]');
     ctx.scopeWrap=root.querySelector('[data-search-scope-wrap]');
+    ctx.mobileGame=root.querySelector('[data-mobile-search-game]');
+    if(ctx.mobileGame)ctx.mobileGame.addEventListener('change',function(){ctx.scope=ctx.mobileGame.value;render(ctx);});
     ctx.commandInfo=root.querySelector('[data-search-command-info]');
     ctx.resultsWindowButton=root.querySelector('[data-search-results-window]');
     ctx.more=root.querySelector('[data-search-more]');
@@ -1502,6 +1531,11 @@
       root.closest('details')?.addEventListener('toggle',function(){if(!root.closest('details').open)root.classList.remove('is-search-fullscreen');});
       root.addEventListener('keydown',function(event){if(event.key==='Escape'){root.closest('details').open=false;root.closest('details').querySelector('summary').focus();}});
       return mobileCtx;
+    },
+    setMobileCorpus:function(items,unavailable){
+      mobileCorpus=Array.isArray(items)?items:[];
+      mobileCorpusUnavailable=Number(unavailable)||0;
+      if(mobileCtx)render(mobileCtx);
     },
     open:openModal,
     close:closeModal,
