@@ -109,6 +109,7 @@
     {key:'gomoku-tactics',game:'gomoku',signals:['atak czy obrona','atakowac','bronic','zagrozenie'],targets:['atak','obrona','zagrozenie','strategia']}
   ];
 
+  var mobileCtx=null;
   var modalCtx=null;
   var pageCtx=null;
   var resultsWindowCtx=null;
@@ -154,6 +155,7 @@
     adaptiveViewportFrame=window.requestAnimationFrame(function(){
       adaptiveViewportFrame=0;
       applyAdaptiveViewport(modalCtx);
+      applyAdaptiveViewport(mobileCtx);
       applyAdaptiveViewport(pageCtx);
       applyAdaptiveViewport(resultsWindowCtx);
     });
@@ -171,7 +173,7 @@
   }
 
   function resultsResizeAvailable(ctx){
-    if(!ctx||ctx.mode!=='modal'||!ctx.resultsPane||!ctx.resultsResizer||!ctx.panel)return false;
+    if(!ctx||(ctx.mode!=='modal'&&ctx.mode!=='mobile')||!ctx.resultsPane||!ctx.resultsResizer||!ctx.panel)return false;
     var m=viewportMetrics();
     return m.device==='tablet'||m.device==='desktop'||m.device==='wide';
   }
@@ -384,7 +386,7 @@
   }
 
   function setSearchFullscreen(ctx,enabled){
-    if(!ctx||ctx.mode!=='modal')return;
+    if(!ctx||(ctx.mode!=='modal'&&ctx.mode!=='mobile'))return;
     ctx.root.classList.toggle('is-search-fullscreen',!!enabled);
     applyAdaptiveViewport(ctx);
     if(ctx.maximizeButton){
@@ -896,7 +898,7 @@
   function render(ctx){
     var result=compute(ctx,false);
     var rows=result.rows;
-    var limit=ctx.mode==='page'?PAGE_LIMIT:MODAL_LIMIT;
+    var limit=(ctx.mode==='page'||ctx.mode==='mobile')?PAGE_LIMIT:MODAL_LIMIT;
     var shown=rows.slice(0,limit);
     ctx.active=-1;
 
@@ -947,7 +949,7 @@
     }
 
     if(ctx.sortWrap){
-      ctx.sortWrap.hidden=ctx.mode!=='page';
+      ctx.sortWrap.hidden=ctx.mode!=='page'&&ctx.mode!=='mobile';
       if(ctx.sortSelect)ctx.sortSelect.value=ctx.sort;
     }
 
@@ -982,6 +984,7 @@
 
   function copySearchLink(ctx,button){
     var url=window.location.origin+searchUrl(ctx);
+    if(ctx.mode==='mobile')url=window.location.origin+'/?mobile-search=1&'+searchUrl(ctx).split('?').slice(1).join('?');
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(function(){
         var old=button.textContent;
@@ -1016,7 +1019,8 @@
     var dialog=document.createElement('dialog');
     dialog.className='gracz-search-results-window';
     dialog.innerHTML=resultsWindowMarkup();
-    document.body.appendChild(dialog);
+    (mobileCtx?mobileCtx.root.getRootNode():document.body).appendChild(dialog);
+    if(mobileCtx)dialog.classList.add('mobile-search-results');
 
     var ctx={
       root:dialog,
@@ -1056,7 +1060,7 @@
 
     dialog.addEventListener('close',function(){
       document.body.classList.remove('gracz-results-window-open');
-      if(resultsWindowLastTrigger&&document.contains(resultsWindowLastTrigger)){
+      if(resultsWindowLastTrigger&&resultsWindowLastTrigger.isConnected){
         try{resultsWindowLastTrigger.focus();}catch(_){}
       }
       resultsWindowLastTrigger=null;
@@ -1232,6 +1236,7 @@
       var copy=event.target.closest('[data-search-copy]');
       if(copy){copySearchLink(ctx,copy);return;}
 
+      if(ctx.mode==='mobile'&&event.target.closest('[data-search-close]')){ctx.root.classList.remove('is-search-fullscreen');ctx.root.closest('details').open=false;return;}
       if(ctx.mode==='modal'&&(event.target===ctx.root||event.target.closest('[data-search-close]')))closeModal();
     });
 
@@ -1253,9 +1258,10 @@
   }
 
   function shellMarkup(mode){
+    var mobile=mode==='mobile';
     var page=mode==='page';
     return '<div class="'+(page?'gracz-search-page__panel':'gracz-search__panel')+'">'+
-      (page?'':'<nav class="gracz-search__portal-nav" aria-label="Główna nawigacja gracz.pl">'+
+      (page||mobile?'':'<nav class="gracz-search__portal-nav" aria-label="Główna nawigacja gracz.pl">'+
         '<a class="gracz-search__portal-logo" href="/" aria-label="gracz.pl — strona główna"><span>gracz</span><b>.pl</b></a>'+
         '<a class="is-active" href="/">Start</a>'+
         '<div class="gracz-search__portal-nav-item">'+
@@ -1343,14 +1349,14 @@
       '<div class="gracz-search__meta">'+
         '<span data-search-status aria-live="polite"></span>'+
         '<span data-search-command-info hidden></span>'+
-        (page?'<span class="gracz-search__sort" data-search-sort-wrap><label for="gracz-search-sort">Sortuj</label><select id="gracz-search-sort" data-search-sort><option value="relevance">Trafność</option><option value="title">A–Z</option></select></span>':'<span class="gracz-search__hint"><kbd>↑</kbd><kbd>↓</kbd> wybór <kbd>Enter</kbd> otwórz <kbd>Esc</kbd> zamknij</span>')+
+        (page||mobile?'<span class="gracz-search__sort" data-search-sort-wrap><label for="gracz-search-sort">Sortuj</label><select id="gracz-search-sort" data-search-sort><option value="relevance">Trafność</option><option value="title">A–Z</option></select></span>':'<span class="gracz-search__hint"><kbd>↑</kbd><kbd>↓</kbd> wybór <kbd>Enter</kbd> otwórz <kbd>Esc</kbd> zamknij</span>')+
       '</div>'+
       '<div class="gracz-search__results-pane" data-search-results-pane>'+
         (page?'':'<div class="gracz-search__results-resizer" data-search-results-resizer role="separator" aria-orientation="horizontal" aria-label="Zmień wysokość pola wyników. Przeciągnij listewkę w górę, aby powiększyć wyniki." aria-valuemin="0" aria-valuenow="0" tabindex="0"><span aria-hidden="true"></span></div>')+
         '<div class="gracz-search__results" data-search-results role="listbox" aria-label="Wyniki wyszukiwania"></div>'+
         '<div class="gracz-search__actions-row">'+
           '<a class="gracz-search__more" data-search-more href="/szukaj/" hidden></a>'+
-          (page?'<button type="button" class="gracz-search__copy" data-search-copy>Skopiuj link do wyników</button>':'')+
+          (page||mobile?'<button type="button" class="gracz-search__copy" data-search-copy>Skopiuj link do wyników</button>':'')+
         '</div>'+
       '</div>'+
       '<div class="gracz-search__foot"><span>SEARCH R3 działa lokalnie w gracz.pl. Rozumie pytania, intencję i kontekst bez wysyłania frazy do zewnętrznego AI.</span><strong>R3 · Ctrl K</strong></div>'+
@@ -1358,14 +1364,15 @@
   }
 
   function contextFromRoot(root,mode){
-    var params=mode==='page'?new URLSearchParams(window.location.search):new URLSearchParams();
+    var params=(mode==='page'||mode==='mobile')?new URLSearchParams(window.location.search):new URLSearchParams();
+    var fromUrl=mode==='page'||(mode==='mobile'&&params.get('mobile-search')==='1');
     var ctx={
       root:root,
       mode:mode,
-      query:mode==='page'?(params.get('q')||''):'',
-      filter:mode==='page'?(params.get('filter')||'all'):'all',
-      scope:mode==='page'?(params.get('scope')||''):'',
-      sort:mode==='page'?(params.get('sort')||'relevance'):'relevance',
+      query:fromUrl?(params.get('q')||''):'',
+      filter:fromUrl?(params.get('filter')||'all'):'all',
+      scope:fromUrl?(params.get('scope')||''):'',
+      sort:fromUrl?(params.get('sort')||'relevance'):'relevance',
       active:-1
     };
     if(!FILTERS.some(function(f){return f.key===ctx.filter;}))ctx.filter='all';
@@ -1457,7 +1464,9 @@
     window.setTimeout(function(){if(!document.body.classList.contains('search-access-pending'))pageCtx.input.focus();},0);
   }
 
-  document.addEventListener('click',function(event){
+  // The mobile caller imports this shared engine lazily. Classic pages retain their existing initialization.
+  var mobileHomeImport=!!document.getElementById('next-mobile-home')?.shadowRoot && window.location.pathname==='/';
+  if(!mobileHomeImport)document.addEventListener('click',function(event){
     var trigger=event.target.closest('[data-modal="search"],[data-gracz-search]');
     if(!trigger)return;
     event.preventDefault();
@@ -1465,7 +1474,7 @@
     openModal(trigger,trigger.getAttribute('data-search-preset')||'');
   },true);
 
-  document.addEventListener('keydown',function(event){
+  if(!mobileHomeImport)document.addEventListener('keydown',function(event){
     if(document.body.classList.contains('search-access-pending'))return;
     var target=event.target;
     var typing=target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable);
@@ -1482,9 +1491,18 @@
     }
   },true);
 
-  initPage();
+  if(!mobileHomeImport)initPage();
 
   window.GraczSearch={
+    mountMobile:function(root){
+      if(mobileCtx)return mobileCtx;
+      root.classList.add('mobile-search-r3');
+      root.innerHTML=shellMarkup('mobile');
+      mobileCtx=contextFromRoot(root,'mobile');
+      root.closest('details')?.addEventListener('toggle',function(){if(!root.closest('details').open)root.classList.remove('is-search-fullscreen');});
+      root.addEventListener('keydown',function(event){if(event.key==='Escape'){root.closest('details').open=false;root.closest('details').querySelector('summary').focus();}});
+      return mobileCtx;
+    },
     open:openModal,
     close:closeModal,
     search:function(query){openModal(null,query||'');},
