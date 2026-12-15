@@ -1476,3 +1476,37 @@ for (const [game, route] of [
     }
   });
 }
+
+
+// The expanded mobile console must never relocate the board clocks.
+test('Mobile chat magnifiers keep both clocks on every game board', async ({browser}) => {
+  const context = await browser.newContext({viewport:{width:390,height:844}, reducedMotion:'no-preference'});
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    const home = page.locator('#next-mobile-home');
+    await expect(home.locator('.bot-chat-magnifier')).toHaveCount(3);
+    const reject = page.getByRole('button', {name:'Odrzuć wszystko'}).first();
+    if (await reject.isVisible()) await reject.click();
+    const dialog = home.locator('.chat-dialog');
+    for (const [game, label] of [['szachy','Szachy'],['warcaby','Warcaby'],['gomoku','Gomoku']]) {
+      const card = home.locator('.card[data-game="'+game+'"]');
+      for (const trigger of ['.bot-chat-magnifier','.panel-chat-magnifier']) {
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        await card.locator(trigger).click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.locator('h2')).toHaveText('Konsola i czat — '+label);
+        await expect(dialog.locator('.clocks')).toHaveCount(0);
+        await expect(dialog.locator('.chat-console-slot > .panel')).toBeVisible();
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        const before = await card.locator('.clocks b').allTextContents();
+        await expect.poll(() => card.locator('.clocks b').allTextContents(), {timeout:6000}).not.toEqual(before);
+        await dialog.locator('.chat-close').click();
+        await expect(dialog).not.toBeVisible();
+        await expect(card.locator('.panel')).toBeVisible();
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        await expect(card.locator(trigger)).toBeFocused();
+      }
+    }
+  } finally { await context.close(); }
+});
