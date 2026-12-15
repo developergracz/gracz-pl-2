@@ -1420,13 +1420,13 @@ test('PR920 Kaja portrait opens an existing Warcaby T1 bot deep link',async({bro
   await expect(hero.locator('.owner-ad-copy a')).toHaveAttribute('href','https://gracz-contact-api.onrender.com/konto/warcaby/?bot=T1');
  }finally{await ctx.close()}
 });
-// Regression: the expanded mobile preview keeps its ticking clocks and starts a timed game.
+// Regression: clocks stay on the board, the expanded console has none, and Remis starts a timed game.
 for (const [game, route] of [
   ['szachy', '/gry/szachy/lokalnie/'],
   ['warcaby', '/gry/warcaby/boty/'],
   ['gomoku', '/gry/gomoku/boty/'],
 ]) {
-  test('Mobile magnifier clocks and timed Remis entry: ' + game, async ({ browser }) => {
+  test('Mobile magnifier without clocks and timed Remis entry: ' + game, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -1449,11 +1449,10 @@ for (const [game, route] of [
       await trigger.click();
       const modal = root.locator('.chat-dialog');
       await expect(modal).toBeVisible();
-      const clocks = modal.locator('.clocks b');
+      await expect(modal.locator('.clocks')).toHaveCount(0);
+      const clocks = card.locator('.clocks b');
       await expect(clocks).toHaveCount(2);
-      await expect(clocks.first()).toBeVisible();
-      await expect(clocks.last()).toBeVisible();
-      await expect(modal.locator('.clocks > .active')).toHaveCount(1);
+      await expect(card.locator('.clocks > .active')).toHaveCount(1);
       const before = await clocks.allTextContents();
       await expect.poll(async () => (await clocks.allTextContents()).join('|'), {
         timeout: 5000,
@@ -1476,3 +1475,37 @@ for (const [game, route] of [
     }
   });
 }
+
+
+// The expanded mobile console must never relocate the board clocks.
+test('Mobile chat magnifiers keep both clocks on every game board', async ({browser}) => {
+  const context = await browser.newContext({viewport:{width:390,height:844}, reducedMotion:'no-preference'});
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    const home = page.locator('#next-mobile-home');
+    await expect(home.locator('.bot-chat-magnifier')).toHaveCount(3);
+    const reject = page.getByRole('button', {name:'Odrzuć wszystko'}).first();
+    if (await reject.isVisible()) await reject.click();
+    const dialog = home.locator('.chat-dialog');
+    for (const [game, label] of [['szachy','Szachy'],['warcaby','Warcaby'],['gomoku','Gomoku']]) {
+      const card = home.locator('.card[data-game="'+game+'"]');
+      for (const trigger of ['.bot-chat-magnifier','.panel-chat-magnifier']) {
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        await card.locator(trigger).click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.locator('h2')).toHaveText('Konsola i czat — '+label);
+        await expect(dialog.locator('.clocks')).toHaveCount(0);
+        await expect(dialog.locator('.chat-console-slot > .panel')).toBeVisible();
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        const before = await card.locator('.clocks b').allTextContents();
+        await expect.poll(() => card.locator('.clocks b').allTextContents(), {timeout:6000}).not.toEqual(before);
+        await dialog.locator('.chat-close').click();
+        await expect(dialog).not.toBeVisible();
+        await expect(card.locator('.panel')).toBeVisible();
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        await expect(card.locator(trigger)).toBeFocused();
+      }
+    }
+  } finally { await context.close(); }
+});
