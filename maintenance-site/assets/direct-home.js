@@ -37,6 +37,9 @@
         };
         if (document.readyState === "complete") checkStyles();
         else window.addEventListener("load", checkStyles, { once: true });
+        import("./next-mobile-home/account-dialogs.mjs?v=account-r1").then(({ mountAccountDialogs }) =>
+          mountAccountDialogs(root),
+        );
         import("./next-mobile-home/home.mjs?v=mobile-r10b").then(({ mountMobileHome }) =>
           mountMobileHome(root),
         );

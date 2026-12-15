@@ -195,9 +195,26 @@ for (const width of [320, 390, 680, 681]) {
         const mobile = page.locator('#next-mobile-home');
         await expect(mobile.getByRole('heading', { name: 'Zostań najlepszym graczem' })).toBeVisible();
         await expect(mobile.locator('header.site')).toHaveCSS('background-color', 'rgb(0, 59, 64)');
-        await expect(mobile.getByRole('link', { name: 'Logowanie' })).toHaveAttribute(
-          'href', 'https://gracz-contact-api.onrender.com/konto/?widok=login',
-        );
+        const reject = page.getByRole('button', { name: 'Odrzuć wszystko' });
+        await expect(reject).toBeVisible();
+        await reject.click();
+        await expect(page.locator('#gracz-cookie-consent')).toBeHidden();
+        await expect(mobile.locator('dialog.account-dialog')).toBeAttached();
+        for (const [view, name, notice] of [
+          ['login', 'Logowanie', 'Logowanie jest jeszcze nieaktywne.'],
+          ['register', 'Rejestracja', 'Rejestracja jest jeszcze nieaktywna.'],
+        ]) {
+          const trigger = mobile.getByRole('link', { name, exact: true });
+          await expect(trigger).toHaveAttribute('href', '#account-' + view);
+          await trigger.click();
+          const dialog = mobile.locator('dialog.account-dialog');
+          await expect(dialog).toBeVisible();
+          await expect(dialog.locator('#account-status')).toContainText(notice);
+          await expect(dialog.locator('[data-action="' + view + '"] button[type="submit"]')).toBeDisabled();
+          await expect(page).toHaveURL(root);
+          await dialog.locator('.dialog-close').click();
+          await expect(dialog).toBeHidden();
+        }
         await expect(page.locator('#hero-title')).toBeHidden();
       } else {
         await expect(page.locator('#hero-title')).toBeVisible();
@@ -375,7 +392,9 @@ test('Mobile direct root never initializes the hidden classic account header', a
     await expect(header).toBeHidden();
     expect(await header.getAttribute('data-session-header')).toBeNull();
     await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
-    await expect(page.locator('#next-mobile-home a[href*="/konto/"]').first()).toHaveAttribute('href', /gracz-contact-api\.onrender\.com\/konto\//);
+    await expect(page.locator('#next-mobile-home [data-account-open="login"]').first()).toHaveAttribute('href', '#account-login');
+    await expect(page.locator('#next-mobile-home [data-account-open="register"]').first()).toHaveAttribute('href', '#account-register');
+    await expect(page.locator('#next-mobile-home a[href*="gracz-contact-api.onrender.com/konto/"]')).toHaveCount(0);
     await expect(page).toHaveURL('http://127.0.0.1:4173/');
     await page.setViewportSize({ width: 1280, height: 844 });
     await expect(header).toHaveAttribute('data-session-header', 'out');
