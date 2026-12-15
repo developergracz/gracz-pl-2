@@ -238,6 +238,11 @@ for (const width of [320, 390, 680, 681]) {
         expect(thumbnailBox.width).toBeGreaterThanOrEqual(60);
         const artResponse=await page.request.get(root+'assets/next-mobile-home/search-art.svg');
         expect(artResponse.ok()).toBe(true);
+        await expect(panel.locator('svg.mobile-r3-hero-art use')).toHaveAttribute('href', /search-art\.svg\?v=2#hero$/);
+        const sprite=await artResponse.text();
+        for(const id of ['szachy','chess-guide','clock','hero']) expect(sprite).toContain('id="'+id+'"');
+        const ruleArt=panel.locator('[data-search-result] svg.mobile-r3-art use[href$="#guide"]');
+        await expect(ruleArt.first()).toBeAttached();
         await page.screenshot({path:'test-results/home-r4/search-compact-'+width+'.png'});
         await settings.locator(':scope > summary').click();
         await panel.locator('[data-mobile-search-game]').selectOption('warcaby');
