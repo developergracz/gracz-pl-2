@@ -37,7 +37,7 @@
         };
         if (document.readyState === "complete") checkStyles();
         else window.addEventListener("load", checkStyles, { once: true });
-        import("./next-mobile-home/home.mjs").then(({ mountMobileHome }) =>
+        import("./next-mobile-home/home.mjs?v=mobile-r10b").then(({ mountMobileHome }) =>
           mountMobileHome(root),
         );
       }

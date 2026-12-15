@@ -233,6 +233,8 @@ export function mountMobileHome(root) {
     };
     const showcase = root.querySelector("[data-landscape-games]");
     const showcaseButtons = new Map();
+    const showcaseThumbnails = [];
+    const landscape = matchMedia("(min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)");
     let trigger = null;
     function selectShowcase(game) {
       showcase.closest("main").dataset.landscapeGame = game;
@@ -245,7 +247,7 @@ export function mountMobileHome(root) {
       const button = document.createElement("button");
       button.type = "button";
       const thumbnail = document.createElement("img");
-      thumbnail.src = "/assets/" + board + "#svgView(viewBox(88,14,184,184))";
+      showcaseThumbnails.push([thumbnail, "/assets/" + board + "#svgView(viewBox(88,14,184,184))"]);
       thumbnail.alt = "";
       thumbnail.width = 100;
       thumbnail.height = 100;
@@ -274,6 +276,15 @@ export function mountMobileHome(root) {
       tile.append(button, actionsRow);
       showcase.append(tile);
     }
+    // Only the landscape showcase needs these images on entry. The quick
+    // start dialog still loads its own previews when opened.
+    function loadLandscapeThumbnails() {
+      if (!landscape.matches) return;
+      for (const [image, src] of showcaseThumbnails) image.src = src;
+      landscape.removeEventListener("change", loadLandscapeThumbnails);
+    }
+    landscape.addEventListener("change", loadLandscapeThumbnails);
+    loadLandscapeThumbnails();
     selectShowcase("szachy");
     let last = {};
     try {

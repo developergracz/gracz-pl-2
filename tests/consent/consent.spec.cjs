@@ -509,3 +509,23 @@ test('R10 classic image markup survives a no-JS desktop visit', async ({ browser
     await expect.poll(() => page.locator('img.owner-crown').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   } finally { await page.close(); }
 });
+
+
+test('R10 portrait defers landscape thumbnails until rotating to landscape', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const urls = [];
+  page.on('request', request => urls.push(request.url()));
+  try {
+    await page.goto('/');
+    const showcase = page.locator('#next-mobile-home [data-landscape-games]');
+    await expect(showcase.locator('img')).toHaveCount(3);
+    await expect(showcase).toBeHidden();
+    expect(await showcase.locator('img[src]').count()).toBe(0);
+    expect(urls.filter(url => /\/assets\/home-board-(?:chess|checkers|gomoku)\.svg/.test(url))).toEqual([]);
+    await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(showcase).toBeVisible();
+    await expect(showcase.locator('img[src]')).toHaveCount(3);
+    await expect.poll(() => showcase.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+  } finally { await page.close(); }
+});

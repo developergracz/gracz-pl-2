@@ -83,7 +83,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     "Early canvas must isolate the two homepage views without the classic override");
   assert.ok(html.includes('<link rel="preload" href="/assets/home-direct-mobile-shell-r5.css?v=r5" as="style"') &&
     html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=turbo-mobile-r8" as="script">') &&
-    html.includes('<script src="/assets/direct-home.js?v=first-paint-r5" defer></script>'),
+    html.includes('<script src="/assets/direct-home.js?v=mobile-r10b" defer></script>'),
     "Mobile shell must be discovered early and mobile initializer must not block parsing");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
