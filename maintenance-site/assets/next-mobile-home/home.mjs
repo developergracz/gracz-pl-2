@@ -482,7 +482,7 @@ export function mountMobileHome(root) {
       document.querySelector("[data-gcc-settings]")?.click();
     });
 
-  // Move the real preview console into the dialog; its controls and state remain intact.
+  // Move only the preview controls into the dialog; clocks stay with the board.
   const chatDialog = document.createElement("dialog");
   chatDialog.className = "chat-dialog";
   chatDialog.setAttribute("aria-labelledby", "expanded-chat-title");
@@ -494,8 +494,6 @@ export function mountMobileHome(root) {
   let chatTrigger = null;
   let movedPanel = null;
   let placeholder = null;
-  let movedClocks = null;
-  let clocksPlaceholder = null;
   chatDialog
     .querySelector(".chat-close")
     .addEventListener("click", () => chatDialog.close());
@@ -504,9 +502,6 @@ export function mountMobileHome(root) {
     .addEventListener("submit", (event) => event.preventDefault());
   chatDialog.addEventListener("close", () => {
     if (movedPanel && placeholder) placeholder.replaceWith(movedPanel);
-    if (movedClocks && clocksPlaceholder) clocksPlaceholder.replaceWith(movedClocks);
-    movedClocks = null;
-    clocksPlaceholder = null;
     movedPanel = null;
     placeholder = null;
     chatTrigger?.focus({ preventScroll: true });
@@ -514,10 +509,9 @@ export function mountMobileHome(root) {
   function showExpandedChat(card, trigger) {
     if (chatDialog.open) return;
     const panel = card.querySelector(".panel");
-    const clocks = card.querySelector(".clocks");
     const chatTab = panel?.querySelector(".tabs button:first-child");
     const liveLink = panel?.querySelector(".mode a:last-child");
-    if (!panel || !clocks || !chatTab || !liveLink) return;
+    if (!panel || !chatTab || !liveLink) return;
     chatTab.click();
     chatGameLink.href = liveLink.href;
     chatGameLink.textContent = "Przejdź do modułu gry ze znajomymi";
@@ -530,10 +524,7 @@ export function mountMobileHome(root) {
     placeholder = document.createComment("game console position");
     panel.replaceWith(placeholder);
     movedPanel = panel;
-    clocksPlaceholder = document.createComment("game clocks position");
-    clocks.replaceWith(clocksPlaceholder);
-    movedClocks = clocks;
-    chatSlot.append(clocks, panel);
+    chatSlot.append(panel);
     chatDialog.showModal();
   }
   const magnifier =
