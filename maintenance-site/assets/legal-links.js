@@ -775,10 +775,10 @@
     status.setAttribute('role','status');
     status.setAttribute('aria-live','polite');
     form.appendChild(status);
+    email.disabled=!NEWSLETTER_PUBLIC_INTAKE_ENABLED;
+    submit.disabled=!NEWSLETTER_PUBLIC_INTAKE_ENABLED;
+    if(consentInput)consentInput.disabled=!NEWSLETTER_PUBLIC_INTAKE_ENABLED;
     if(!NEWSLETTER_PUBLIC_INTAKE_ENABLED){
-      email.disabled=true;
-      submit.disabled=true;
-      if(consentInput)consentInput.disabled=true;
       setFooterNewsletterStatus(form,NEWSLETTER_MAINTENANCE_NOTICE,'error');
     }
   }

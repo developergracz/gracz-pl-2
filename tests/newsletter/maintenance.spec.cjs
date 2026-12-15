@@ -56,7 +56,7 @@ test('maintenance does not block an existing unsubscribe token', async ({page}) 
 });
 
 test('paused contact form does not offer newsletter opt-in', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
   await expect(page.locator('.contact-form__newsletter')).toBeHidden();
   await expect(page.locator('[data-contact-form] [name="newsletter"]')).toBeDisabled();
@@ -72,7 +72,7 @@ test('confirmed backend readiness enables newsletter signup, but not by stale /h
   await expect(page.locator('#nl-consent')).toBeEnabled();
   await expect(page.locator('#nl-request-button')).toBeEnabled();
   await expect(page.locator('#nl-maintenance-notice')).toBeHidden();
-  await page.goto('/');
+  await page.goto('/index.html');
   const form=page.locator('form[data-newsletter]').first();
   await expect(form.locator('button[type="submit"]')).toBeEnabled();
   await expect(form.locator('input[type="email"]')).toBeEnabled();
@@ -100,7 +100,7 @@ test('new-only readiness permits footer DOI but never contact-form legacy opt-in
     route.fulfill({status:200,contentType:'application/json',
       headers:{'access-control-allow-origin':'*'},
       body:JSON.stringify({ready:true,configured:true,intakePaused:false,schemaReady:true,newOnly:true})}));
-  await page.goto('/');
+  await page.goto('/index.html');
   const footer=page.locator('form[data-newsletter]').first();
   await expect(footer.locator('button[type="submit"]')).toBeEnabled();
   await expect(footer.locator('input[name="consent"]')).toBeEnabled();
@@ -121,7 +121,7 @@ test('HTTP 200 without schema confirmation still blocks newsletter signup', asyn
 
 
 test('account links navigate directly; Newsletter opens in-place with safe disabled defaults',async({page})=>{
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const login=page.locator('.site-header a.btn--outline.btn--head');
   const register=page.locator('.site-header a.btn--gold.btn--head');
@@ -134,7 +134,7 @@ test('account links navigate directly; Newsletter opens in-place with safe disab
   await expect(popup).toBeVisible();
   await expect(popup.locator('input[name="email"]')).toBeDisabled();
   await expect(popup.locator('input[name="consent"]')).toBeDisabled();
-  expect(new URL(page.url()).pathname).toBe('/');
+  expect(new URL(page.url()).pathname).toBe('/index.html');
   await page.keyboard.press('Escape');
   await expect(popup).toBeHidden();
 });
@@ -151,7 +151,7 @@ test('header Newsletter signup uses actual flow with consent and DOI, no navigat
       headers:{'access-control-allow-origin':'*'},
       body:JSON.stringify({ok:true,state:'request_received'})});
   });
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const entry=page.locator('.site-header [data-newsletter-open]');
   if(!(await entry.isVisible()))await page.locator('.site-header .burger').click();
@@ -168,11 +168,11 @@ test('header Newsletter signup uses actual flow with consent and DOI, no navigat
   await expect(page.locator('#newsletter-success-modal')).toBeVisible();
   expect(posts).toHaveLength(1);
   expect(posts[0]).toMatchObject({email:'signup-from-register@example.pl',consent:true});
-  expect(new URL(page.url()).pathname).toBe('/');
+  expect(new URL(page.url()).pathname).toBe('/index.html');
 });
 
 test('top Newsletter button opens accessible signup and stays safely disabled until API ready', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const nav=page.locator('.site-header [data-newsletter-open]');
   await expect(nav).toHaveText('Newsletter');
@@ -208,7 +208,7 @@ test('top Newsletter uses existing verified subscribe and Premium result flow', 
     return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},
       body:JSON.stringify({ok:true,state:'request_received'})});
   });
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const nav=page.locator('.site-header [data-newsletter-open]');
   if(!(await nav.isVisible()))await page.locator('.site-header .burger').click();
@@ -270,7 +270,12 @@ test('expired status proof explains how to request a fresh link without changing
 
 test('every shared script reference invalidates the pre-maintenance cache', async () => {
   for(const file of pages){
-    expect(readFileSync(path.join(root,file),'utf8'),file).toMatch(/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/);
+    const source=readFileSync(path.join(root,file),'utf8');
+    if(file.replaceAll('\\\\','/')==='index.html'){
+      expect(source,file).toContain('src="/assets/legal-links.js?v=mobile-r10c"');
+    }else{
+    expect(source,file).toMatch(/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/);
+    }
   }
 });
 
@@ -341,3 +346,29 @@ for(const prefix of ['n1','ns1']) for(const mode of ['confirm','unsubscribe','st
     expect(outgoing).toHaveLength(0);
   });
 }
+
+
+test('direct mobile newsletter link opens its dedicated page, with no hidden readiness probe', async ({page},testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile','Direct mobile entry contract');
+  await page.setViewportSize({width:390,height:844});
+  let readiness=0;
+  const posts=[];
+  page.on('request',request=>{if(request.method()==='POST')posts.push(request.url());});
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/ready',route=>{
+    readiness++;
+    return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ready:true,configured:true,intakePaused:false,schemaReady:true,newOnly:true})});
+  });
+  await page.goto('/');
+  const mobile=page.locator('#next-mobile-home');
+  await expect(mobile.locator('header.site')).toBeVisible();
+  await expect(page.locator('.site-footer form[data-newsletter] button[type="submit"]')).toBeDisabled();
+  expect(readiness).toBe(0);
+  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+  await mobile.locator('#home-menu summary').click();
+  await mobile.getByRole('link',{name:'Newsletter',exact:true}).click();
+  await expect(page).toHaveURL(/\/newsletter\/$/);
+  await expect(page.locator('#nl-submit')).toBeEnabled();
+  await expect(page.locator('#nl-consent')).toBeEnabled();
+  expect(readiness).toBeGreaterThan(0);
+  expect(posts).toEqual([]);
+});

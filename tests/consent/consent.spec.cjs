@@ -483,6 +483,8 @@ test('R10 classic newsletter remains fail-closed and initializes once after mobi
     await page.goto('/', { referer: 'https://www.google.com/' });
     await expect(page.locator('#next-mobile-home header.site')).toBeVisible();
     await expect(page.locator('.site-footer form[data-newsletter]')).not.toHaveClass(/footer-newsletter-live/);
+    await expect(page.locator('.site-footer form[data-newsletter] input[type="email"]')).toBeDisabled();
+    await expect(page.locator('.site-footer form[data-newsletter] button[type="submit"]')).toBeDisabled();
     expect(readinessRequests).toBe(0);
     await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
     await page.setViewportSize({ width: 1280, height: 844 });
