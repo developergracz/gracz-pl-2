@@ -459,14 +459,20 @@ export function mountMobileHome(root) {
         });
       });
     });
+    // The R3 results dialog is a sibling in this shadow root. Its interactions
+    // belong to search, even on the click that closes the dialog.
+    const inSearchResults = (event) => event.composedPath().some(
+      node => node instanceof Element && node.matches("dialog.mobile-search-results")
+    );
     document.addEventListener("click", (event) => {
       controls.forEach((detail) => {
+        if (detail.id === "home-search" && inSearchResults(event)) return;
         if (detail.open && !event.composedPath().includes(detail))
           detail.open = false;
       });
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented || inSearchResults(event)) return;
       controls.forEach((detail) => {
         if (detail.open) {
           detail.open = false;

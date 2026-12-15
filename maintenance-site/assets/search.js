@@ -109,6 +109,9 @@
     {key:'gomoku-tactics',game:'gomoku',signals:['atak czy obrona','atakowac','bronic','zagrozenie'],targets:['atak','obrona','zagrozenie','strategia']}
   ];
 
+  var mobileCtx=null;
+  var mobileCorpus=[];
+  var mobileCorpusUnavailable=0;
   var modalCtx=null;
   var pageCtx=null;
   var resultsWindowCtx=null;
@@ -154,6 +157,7 @@
     adaptiveViewportFrame=window.requestAnimationFrame(function(){
       adaptiveViewportFrame=0;
       applyAdaptiveViewport(modalCtx);
+      applyAdaptiveViewport(mobileCtx);
       applyAdaptiveViewport(pageCtx);
       applyAdaptiveViewport(resultsWindowCtx);
     });
@@ -171,7 +175,7 @@
   }
 
   function resultsResizeAvailable(ctx){
-    if(!ctx||ctx.mode!=='modal'||!ctx.resultsPane||!ctx.resultsResizer||!ctx.panel)return false;
+    if(!ctx||(ctx.mode!=='modal'&&ctx.mode!=='mobile')||!ctx.resultsPane||!ctx.resultsResizer||!ctx.panel)return false;
     var m=viewportMetrics();
     return m.device==='tablet'||m.device==='desktop'||m.device==='wide';
   }
@@ -384,7 +388,7 @@
   }
 
   function setSearchFullscreen(ctx,enabled){
-    if(!ctx||ctx.mode!=='modal')return;
+    if(!ctx||(ctx.mode!=='modal'&&ctx.mode!=='mobile'))return;
     ctx.root.classList.toggle('is-search-fullscreen',!!enabled);
     applyAdaptiveViewport(ctx);
     if(ctx.maximizeButton){
@@ -702,6 +706,27 @@
       return true;
     });
 
+    // Keep the verified web index and ranking; add exact full-text public matches
+    // from the mobile allowlisted corpus without expanding the fuzzy dictionary.
+    if(ctx.mode==='mobile'&&q){
+      var terms=meaningfulTokens(q);
+      var seen=new Set(rows.map(function(row){return row.item.url;}));
+      mobileCorpus.forEach(function(entry){
+        if(!terms.length||seen.has(entry.url))return;
+        if(scope&&!entry.games.includes(scope))return;
+        var category=entry.url.includes('/zasady/')?'zasady':
+          /^\/gry\/[^/]+\/(?:#.*)?$/.test(entry.url)?'academy':
+          entry.url==='/gry/'||entry.url==='/gry-karciane/'?'gry':entry.category;
+        if(!categoryAllowed({category:category},filter))return;
+        var hay=normalize(entry.title+' '+entry.text);
+        if(!terms.every(function(t){return hay.includes(t);}))return;
+        var term=terms[0],at=hay.indexOf(term),start=Math.max(0,at-50);
+        var description=entry.text.slice(start,start+210);
+        rows.push({item:{url:entry.url,title:entry.title,description:description,category:category,
+          type:categoryLabel(category),game:entry.games.length===1?entry.games[0]:'',priority:40},score:12});
+        seen.add(entry.url);
+      });
+    }
     rows.sort(function(a,b){
       if(ctx.sort==='title')return a.item.title.localeCompare(b.item.title,'pl');
       if(b.score!==a.score)return b.score-a.score;
@@ -794,7 +819,7 @@
       buttons.push('<button type="button" class="gracz-search__scope'+(ctx.scope===contextual.key?' is-active':'')+'" data-search-scope="'+contextual.key+'" aria-pressed="'+(ctx.scope===contextual.key?'true':'false')+'">Tylko '+escapeHtml(contextual.label)+'</button>');
     }
     if(ctx.scope){
-      var labels={poker:'Poker',tysiac:'Tysiąc',warcaby:'Warcaby',gomoku:'Gomoku'};
+      var labels={poker:'Poker',tysiac:'Tysiąc',warcaby:'Warcaby',gomoku:'Gomoku',szachy:'Szachy'};
       if(!contextual||contextual.key!==ctx.scope){
         buttons.push('<button type="button" class="gracz-search__scope is-active" data-search-scope="'+ctx.scope+'" aria-pressed="true">Tylko '+escapeHtml(labels[ctx.scope]||ctx.scope)+'</button>');
       }
@@ -896,12 +921,13 @@
   function render(ctx){
     var result=compute(ctx,false);
     var rows=result.rows;
-    var limit=ctx.mode==='page'?PAGE_LIMIT:MODAL_LIMIT;
+    var limit=(ctx.mode==='page'||ctx.mode==='mobile')?PAGE_LIMIT:MODAL_LIMIT;
     var shown=rows.slice(0,limit);
     ctx.active=-1;
 
     renderFilters(ctx);
     renderScope(ctx);
+    if(ctx.mobileGame)ctx.mobileGame.value=ctx.scope;
     renderRecent(ctx);
     renderSuggestions(ctx,result);
     renderSmart(ctx,result);
@@ -913,6 +939,8 @@
 
     if(!ctx.query)ctx.status.textContent=ctx.scope?'Popularne treści w wybranym zakresie':'Popularne miejsca w gracz.pl';
     else ctx.status.textContent=rows.length?('Znaleziono '+rows.length+(rows.length===1?' wynik':' wyników')):'Brak wyników';
+
+    if(ctx.mode==='mobile'&&mobileCorpusUnavailable)ctx.status.textContent+=' · Część pełnych tekstów niedostępna';
 
     if(ctx.commandInfo){
       var parsed=result.parsed;
@@ -947,7 +975,7 @@
     }
 
     if(ctx.sortWrap){
-      ctx.sortWrap.hidden=ctx.mode!=='page';
+      ctx.sortWrap.hidden=ctx.mode!=='page'&&ctx.mode!=='mobile';
       if(ctx.sortSelect)ctx.sortSelect.value=ctx.sort;
     }
 
@@ -982,6 +1010,7 @@
 
   function copySearchLink(ctx,button){
     var url=window.location.origin+searchUrl(ctx);
+    if(ctx.mode==='mobile')url=window.location.origin+'/?mobile-search=1&'+searchUrl(ctx).split('?').slice(1).join('?');
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(function(){
         var old=button.textContent;
@@ -1016,7 +1045,8 @@
     var dialog=document.createElement('dialog');
     dialog.className='gracz-search-results-window';
     dialog.innerHTML=resultsWindowMarkup();
-    document.body.appendChild(dialog);
+    (mobileCtx?mobileCtx.root.getRootNode():document.body).appendChild(dialog);
+    if(mobileCtx)dialog.classList.add('mobile-search-results');
 
     var ctx={
       root:dialog,
@@ -1056,7 +1086,7 @@
 
     dialog.addEventListener('close',function(){
       document.body.classList.remove('gracz-results-window-open');
-      if(resultsWindowLastTrigger&&document.contains(resultsWindowLastTrigger)){
+      if(resultsWindowLastTrigger&&resultsWindowLastTrigger.isConnected){
         try{resultsWindowLastTrigger.focus();}catch(_){}
       }
       resultsWindowLastTrigger=null;
@@ -1232,6 +1262,7 @@
       var copy=event.target.closest('[data-search-copy]');
       if(copy){copySearchLink(ctx,copy);return;}
 
+      if(ctx.mode==='mobile'&&event.target.closest('[data-search-close]')){ctx.root.classList.remove('is-search-fullscreen');ctx.root.closest('details').open=false;return;}
       if(ctx.mode==='modal'&&(event.target===ctx.root||event.target.closest('[data-search-close]')))closeModal();
     });
 
@@ -1253,9 +1284,10 @@
   }
 
   function shellMarkup(mode){
+    var mobile=mode==='mobile';
     var page=mode==='page';
     return '<div class="'+(page?'gracz-search-page__panel':'gracz-search__panel')+'">'+
-      (page?'':'<nav class="gracz-search__portal-nav" aria-label="Główna nawigacja gracz.pl">'+
+      (page||mobile?'':'<nav class="gracz-search__portal-nav" aria-label="Główna nawigacja gracz.pl">'+
         '<a class="gracz-search__portal-logo" href="/" aria-label="gracz.pl — strona główna"><span>gracz</span><b>.pl</b></a>'+
         '<a class="is-active" href="/">Start</a>'+
         '<div class="gracz-search__portal-nav-item">'+
@@ -1337,20 +1369,21 @@
       '<div class="gracz-search__recent" data-search-recent hidden></div>'+
       '<div class="gracz-search__suggestions" data-search-suggestions hidden></div>'+
       '<div class="gracz-search__smart" data-search-smart hidden></div>'+
+      (mobile?'<label class="mobile-search-game">Gra <select data-mobile-search-game><option value="">Wszystkie gry</option><option value="szachy">Szachy</option><option value="warcaby">Warcaby</option><option value="gomoku">Gomoku</option><option value="tysiac">Tysiąc</option><option value="poker">Poker</option></select></label>':'')+
       '<div class="gracz-search__scope-wrap" data-search-scope-wrap hidden></div>'+
       '<div class="gracz-search__filters" data-search-filters aria-label="Filtry wyszukiwarki"></div>'+
       '<div class="gracz-search__results-window-bar"><button type="button" data-search-results-window hidden>Pokaż wyniki w nowym oknie</button></div>'+
       '<div class="gracz-search__meta">'+
         '<span data-search-status aria-live="polite"></span>'+
         '<span data-search-command-info hidden></span>'+
-        (page?'<span class="gracz-search__sort" data-search-sort-wrap><label for="gracz-search-sort">Sortuj</label><select id="gracz-search-sort" data-search-sort><option value="relevance">Trafność</option><option value="title">A–Z</option></select></span>':'<span class="gracz-search__hint"><kbd>↑</kbd><kbd>↓</kbd> wybór <kbd>Enter</kbd> otwórz <kbd>Esc</kbd> zamknij</span>')+
+        (page||mobile?'<span class="gracz-search__sort" data-search-sort-wrap><label for="gracz-search-sort">Sortuj</label><select id="gracz-search-sort" data-search-sort><option value="relevance">Trafność</option><option value="title">A–Z</option></select></span>':'<span class="gracz-search__hint"><kbd>↑</kbd><kbd>↓</kbd> wybór <kbd>Enter</kbd> otwórz <kbd>Esc</kbd> zamknij</span>')+
       '</div>'+
       '<div class="gracz-search__results-pane" data-search-results-pane>'+
         (page?'':'<div class="gracz-search__results-resizer" data-search-results-resizer role="separator" aria-orientation="horizontal" aria-label="Zmień wysokość pola wyników. Przeciągnij listewkę w górę, aby powiększyć wyniki." aria-valuemin="0" aria-valuenow="0" tabindex="0"><span aria-hidden="true"></span></div>')+
         '<div class="gracz-search__results" data-search-results role="listbox" aria-label="Wyniki wyszukiwania"></div>'+
         '<div class="gracz-search__actions-row">'+
           '<a class="gracz-search__more" data-search-more href="/szukaj/" hidden></a>'+
-          (page?'<button type="button" class="gracz-search__copy" data-search-copy>Skopiuj link do wyników</button>':'')+
+          (page||mobile?'<button type="button" class="gracz-search__copy" data-search-copy>Skopiuj link do wyników</button>':'')+
         '</div>'+
       '</div>'+
       '<div class="gracz-search__foot"><span>SEARCH R3 działa lokalnie w gracz.pl. Rozumie pytania, intencję i kontekst bez wysyłania frazy do zewnętrznego AI.</span><strong>R3 · Ctrl K</strong></div>'+
@@ -1358,18 +1391,19 @@
   }
 
   function contextFromRoot(root,mode){
-    var params=mode==='page'?new URLSearchParams(window.location.search):new URLSearchParams();
+    var params=(mode==='page'||mode==='mobile')?new URLSearchParams(window.location.search):new URLSearchParams();
+    var fromUrl=mode==='page'||(mode==='mobile'&&params.get('mobile-search')==='1');
     var ctx={
       root:root,
       mode:mode,
-      query:mode==='page'?(params.get('q')||''):'',
-      filter:mode==='page'?(params.get('filter')||'all'):'all',
-      scope:mode==='page'?(params.get('scope')||''):'',
-      sort:mode==='page'?(params.get('sort')||'relevance'):'relevance',
+      query:fromUrl?(params.get('q')||''):'',
+      filter:fromUrl?(params.get('filter')||'all'):'all',
+      scope:fromUrl?(params.get('scope')||''):'',
+      sort:fromUrl?(params.get('sort')||'relevance'):'relevance',
       active:-1
     };
     if(!FILTERS.some(function(f){return f.key===ctx.filter;}))ctx.filter='all';
-    if(['','poker','tysiac','warcaby','gomoku'].indexOf(ctx.scope)===-1)ctx.scope='';
+    if(['','poker','tysiac','warcaby','gomoku'].concat(mode==='mobile'?['szachy']:[]).indexOf(ctx.scope)===-1)ctx.scope='';
     if(['relevance','title'].indexOf(ctx.sort)===-1)ctx.sort='relevance';
 
     ctx.input=root.querySelector('[data-search-input]');
@@ -1380,6 +1414,8 @@
     ctx.suggestions=root.querySelector('[data-search-suggestions]');
     ctx.smart=root.querySelector('[data-search-smart]');
     ctx.scopeWrap=root.querySelector('[data-search-scope-wrap]');
+    ctx.mobileGame=root.querySelector('[data-mobile-search-game]');
+    if(ctx.mobileGame)ctx.mobileGame.addEventListener('change',function(){ctx.scope=ctx.mobileGame.value;render(ctx);});
     ctx.commandInfo=root.querySelector('[data-search-command-info]');
     ctx.resultsWindowButton=root.querySelector('[data-search-results-window]');
     ctx.more=root.querySelector('[data-search-more]');
@@ -1457,7 +1493,9 @@
     window.setTimeout(function(){if(!document.body.classList.contains('search-access-pending'))pageCtx.input.focus();},0);
   }
 
-  document.addEventListener('click',function(event){
+  // The mobile caller imports this shared engine lazily. Classic pages retain their existing initialization.
+  var mobileHomeImport=!!document.getElementById('next-mobile-home')?.shadowRoot && window.location.pathname==='/';
+  if(!mobileHomeImport)document.addEventListener('click',function(event){
     var trigger=event.target.closest('[data-modal="search"],[data-gracz-search]');
     if(!trigger)return;
     event.preventDefault();
@@ -1465,7 +1503,7 @@
     openModal(trigger,trigger.getAttribute('data-search-preset')||'');
   },true);
 
-  document.addEventListener('keydown',function(event){
+  if(!mobileHomeImport)document.addEventListener('keydown',function(event){
     if(document.body.classList.contains('search-access-pending'))return;
     var target=event.target;
     var typing=target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable);
@@ -1482,9 +1520,23 @@
     }
   },true);
 
-  initPage();
+  if(!mobileHomeImport)initPage();
 
   window.GraczSearch={
+    mountMobile:function(root){
+      if(mobileCtx)return mobileCtx;
+      root.classList.add('mobile-search-r3');
+      root.innerHTML=shellMarkup('mobile');
+      mobileCtx=contextFromRoot(root,'mobile');
+      root.closest('details')?.addEventListener('toggle',function(){if(!root.closest('details').open)root.classList.remove('is-search-fullscreen');});
+      root.addEventListener('keydown',function(event){if(event.key==='Escape'){root.closest('details').open=false;root.closest('details').querySelector('summary').focus();}});
+      return mobileCtx;
+    },
+    setMobileCorpus:function(items,unavailable){
+      mobileCorpus=Array.isArray(items)?items:[];
+      mobileCorpusUnavailable=Number(unavailable)||0;
+      if(mobileCtx)render(mobileCtx);
+    },
     open:openModal,
     close:closeModal,
     search:function(query){openModal(null,query||'');},
