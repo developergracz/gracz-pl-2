@@ -2,7 +2,22 @@
 // Never change selectors, declarations, cascade order or strings. Fail closed if stale.
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import {runInNewContext} from "node:vm";
 import {mobileCss} from "./build-home-mobile-css.mjs";
+
+function verifyClassicMarkup(source, mobile) {
+  const writes=[];
+  const matchMedia=()=>({matches:mobile,addEventListener(){}});
+  const document={documentElement:{dataset:{},hasAttribute(){return false;}},write(markup){writes.push(markup);}};
+  const window={matchMedia};
+  const HTMLTemplateElement={prototype:{shadowRootMode:"open"}};
+  const MutationObserver=class{observe(){}};
+  runInNewContext(source,{window,document,matchMedia,HTMLTemplateElement,MutationObserver,location:{pathname:"/"}});
+  const markup=writes.join("");
+  const names=[...markup.matchAll(/<script src="\/assets\/([^"?]+)\?[^"]+" defer><\/script>/g)].map(m=>m[1]);
+  assert.deepEqual(names,mobile?[]:["home.js","newsletter-interactive-r30-loader.js","home-owner-next-rotator-20261122.js"],
+    "R11: parser-written classic scripts must have valid closing tags, in order, and be absent on mobile");
+}
 
 export function compact(css) {
   let out="",quote=null,escaped=false,pendingSpace=false;
@@ -82,14 +97,16 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     canvas.includes("visibility: hidden") && canvas.includes("body > :not(#next-mobile-home, .gcc-overlay, .gcc-inline-settings)"),
     "Early canvas must isolate the two homepage views without the classic override");
   assert.ok(html.includes('<link rel="preload" href="/assets/home-direct-mobile-shell-r5.css?v=r5" as="style"') &&
-    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=mobile-r11a" as="script">') &&
+    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=mobile-r11a2" as="script">') &&
     html.includes('<script src="/assets/direct-home.js?v=mobile-r10b" defer></script>'),
     "Mobile shell must be discovered early and mobile initializer must not block parsing");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
-  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=mobile-r11a"></script>'),
+  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=mobile-r11a2"></script>'),
     "Parser-early single stylesheet selector required");
   const selector=fs.readFileSync("maintenance-site/assets/home-css-viewport.js","utf8");
+  verifyClassicMarkup(selector,false);
+  verifyClassicMarkup(selector,true);
   assert.ok(selector.includes('matchMedia("(max-width:680px)")') &&
     selector.includes('/assets/home-lcp-bundle-r1-mobile.css?v=20261106-mobile-v1') &&
     selector.includes('/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1'),

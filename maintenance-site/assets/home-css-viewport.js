@@ -47,7 +47,7 @@
   // classic view is needed. No extra loader request is introduced.
   const classicScripts = ["/assets/home.js?v=mobile-critical-r10b","/assets/newsletter-interactive-r30-loader.js?v=mobile-r10c","/assets/home-owner-next-rotator-20261122.js?v=mobile-critical-r8"];
   if (selected !== fastHref) {
-    document.write(classicScripts.map(src => '<script src="' + src + '" defer><\\/script>').join(""));
+    document.write(classicScripts.map(src => '<script src="' + src + '" defer></script>').join(""));
   } else {
     window.graczWhenClassicHome(() => {
       const load = () => {
