@@ -341,15 +341,15 @@
     try{window.localStorage.removeItem(RECENT_KEY);}catch(_){}
   }
 
-  function readZoom(){
+  function readZoom(mobile){
     try{
-      var value=parseInt(window.localStorage.getItem(ZOOM_KEY)||'100',10);
+      var value=parseInt(window.localStorage.getItem(mobile?ZOOM_KEY+'Mobile':ZOOM_KEY)||'100',10);
       return ZOOM_LEVELS.indexOf(value)!==-1?value:100;
     }catch(_){return 100;}
   }
 
-  function persistZoom(value){
-    try{window.localStorage.setItem(ZOOM_KEY,String(value));}catch(_){}
+  function persistZoom(value,mobile){
+    try{window.localStorage.setItem(mobile?ZOOM_KEY+'Mobile':ZOOM_KEY,String(value));}catch(_){}
   }
 
   function applyZoom(ctx,value,persist){
@@ -377,7 +377,7 @@
       ctx.maximizeButton.setAttribute('aria-pressed',isFullscreen?'true':'false');
       ctx.maximizeButton.innerHTML=isFullscreen?'<span aria-hidden="true">↙</span> Przywróć':'<span aria-hidden="true">⛶</span> Powiększ';
     }
-    if(persist!==false)persistZoom(value);
+    if(persist!==false)persistZoom(value,ctx.mode==='mobile');
   }
 
   function changeZoom(ctx,direction){
@@ -403,15 +403,15 @@
   }
 
 
-  function readResultsZoom(){
+  function readResultsZoom(mobile){
     try{
-      var value=parseInt(window.localStorage.getItem(RESULTS_ZOOM_KEY)||'100',10);
+      var value=parseInt(window.localStorage.getItem(mobile?RESULTS_ZOOM_KEY+'Mobile':RESULTS_ZOOM_KEY)||'100',10);
       return RESULTS_ZOOM_LEVELS.indexOf(value)!==-1?value:100;
     }catch(_){return 100;}
   }
 
-  function persistResultsZoom(value){
-    try{window.localStorage.setItem(RESULTS_ZOOM_KEY,String(value));}catch(_){}
+  function persistResultsZoom(value,mobile){
+    try{window.localStorage.setItem(mobile?RESULTS_ZOOM_KEY+'Mobile':RESULTS_ZOOM_KEY,String(value));}catch(_){}
   }
 
   function applyResultsZoom(ctx,value,persist){
@@ -422,7 +422,7 @@
     if(ctx.zoomOut)ctx.zoomOut.disabled=value===RESULTS_ZOOM_LEVELS[0];
     if(ctx.zoomIn)ctx.zoomIn.disabled=value===RESULTS_ZOOM_LEVELS[RESULTS_ZOOM_LEVELS.length-1];
     if(ctx.zoomGroup)ctx.zoomGroup.setAttribute('aria-label','Powiększenie okna wyników: '+String(value)+'%');
-    if(persist!==false)persistResultsZoom(value);
+    if(persist!==false)persistResultsZoom(value,ctx.root.classList.contains('mobile-search-results'));
   }
 
   function changeResultsZoom(ctx,direction){
@@ -903,12 +903,19 @@
     ctx.smart.hidden=false;
   }
 
-  function resultMarkup(row,index,query,best,idPrefix){
+  function resultMarkup(row,index,query,best,idPrefix,mobile){
     var item=row.item;
     var game=item.game?('<span class="gracz-search__game">'+escapeHtml(item.game==='tysiac'?'Tysiąc':item.game.charAt(0).toUpperCase()+item.game.slice(1))+'</span>'):'';
     idPrefix=idPrefix||'gracz-search-result-';
+    var art=['poker','tysiac','warcaby','gomoku','szachy'].indexOf(item.game)!==-1?item.game:item.category==='informacje'?'info':'guide';
+    if(mobile){
+      var topic=normalize(item.title+' '+item.type);
+      if(/\b(zegar\w*|czas\w*|turniej\w*|tempo|ranking\w*)\b/.test(topic))art='clock';
+      else if(item.category==='zasady'||item.category==='poradniki'||item.category==='academy')art=item.game==='szachy'?'chess-guide':'guide';
+    }
+    var icon=mobile?'<svg class="mobile-r3-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=2#'+art+'"/></svg>':iconFor(item);
     return '<a class="gracz-search__result'+(best?' is-best':'')+'" href="'+escapeHtml(item.url)+'" data-search-result data-index="'+index+'" role="option" id="'+idPrefix+index+'">'+
-      '<span class="gracz-search__result-icon" aria-hidden="true">'+iconFor(item)+'</span>'+
+      '<span class="gracz-search__result-icon" aria-hidden="true">'+icon+'</span>'+
       '<span class="gracz-search__result-main">'+
         '<span class="gracz-search__result-top"><strong>'+highlight(item.title,query)+'</strong><em>'+escapeHtml(item.type||categoryLabel(item.category))+'</em>'+game+(best?'<small>Najlepsze dopasowanie</small>':'')+'</span>'+
         '<span class="gracz-search__result-desc">'+highlight(item.description,query)+'</span>'+
@@ -921,8 +928,14 @@
   function render(ctx){
     var result=compute(ctx,false);
     var rows=result.rows;
-    var limit=(ctx.mode==='page'||ctx.mode==='mobile')?PAGE_LIMIT:MODAL_LIMIT;
+    var limit=ctx.mode==='mobile'?(ctx.mobileLimit||12):ctx.mode==='page'?PAGE_LIMIT:MODAL_LIMIT;
     var shown=rows.slice(0,limit);
+    if(ctx.mode==='mobile'){
+      var next=ctx.root.querySelector('[data-mobile-more]');
+      next.hidden=rows.length<=limit;
+      var insights=ctx.root.querySelector('.mobile-r3-insights');
+      insights.hidden=!ctx.query;
+    }
     ctx.active=-1;
 
     renderFilters(ctx);
@@ -931,6 +944,10 @@
     renderRecent(ctx);
     renderSuggestions(ctx,result);
     renderSmart(ctx,result);
+    if(ctx.mode==='mobile'){
+      var insight=ctx.root.querySelector('.mobile-r3-insights');
+      insight.hidden=ctx.suggestions.hidden&&ctx.smart.hidden;
+    }
 
     if(ctx.resultsWindowButton){
       ctx.resultsWindowButton.hidden=!rows.length;
@@ -962,7 +979,7 @@
       '</div>';
     }else{
       ctx.results.innerHTML=shown.map(function(row,index){
-        return resultMarkup(row,index,ctx.query,!!ctx.query&&index===0);
+        return resultMarkup(row,index,ctx.query,!!ctx.query&&index===0,undefined,ctx.mode==='mobile');
       }).join('');
     }
 
@@ -996,6 +1013,7 @@
 
   function setQuery(ctx,value){
     ctx.query=String(value||'').trim();
+    if(ctx.mode==='mobile')ctx.mobileLimit=12;
     ctx.input.value=ctx.query;
     render(ctx);
     ctx.input.focus();
@@ -1057,7 +1075,7 @@
       zoomOut:dialog.querySelector('[data-results-zoom-out]'),
       zoomIn:dialog.querySelector('[data-results-zoom-in]'),
       zoomValue:dialog.querySelector('[data-results-zoom-value]'),
-      zoom:readResultsZoom(),
+      zoom:readResultsZoom(!!mobileCtx),
       query:''
     };
 
@@ -1107,9 +1125,9 @@
     ctx.title.textContent=ctx.query?('„'+ctx.query+'”'):(sourceCtx.scope?'Popularne wyniki w wybranym zakresie':'Popularne miejsca w gracz.pl');
     ctx.count.textContent=String(result.rows.length)+(result.rows.length===1?' wynik':' wyników');
     ctx.list.innerHTML=rows.map(function(row,index){
-      return resultMarkup(row,index,sourceCtx.query,!!sourceCtx.query&&index===0,'gracz-search-window-result-');
+      return resultMarkup(row,index,sourceCtx.query,!!sourceCtx.query&&index===0,'gracz-search-window-result-',sourceCtx.mode==='mobile');
     }).join('');
-    applyResultsZoom(ctx,readResultsZoom(),false);
+    applyResultsZoom(ctx,readResultsZoom(sourceCtx.mode==='mobile'),false);
 
     if(typeof ctx.root.showModal==='function')ctx.root.showModal();
     else ctx.root.setAttribute('open','');
@@ -1167,6 +1185,7 @@
   function bindContext(ctx){
     ctx.input.addEventListener('input',function(){
       ctx.query=ctx.input.value.trim();
+      if(ctx.mode==='mobile')ctx.mobileLimit=12;
       render(ctx);
     });
 
@@ -1390,6 +1409,50 @@
     '</div>';
   }
 
+  // Reorder the shared controls into a phone-first view without duplicating
+  // the R3 engine or removing any options. Keep the results before secondary help.
+  function compactMobileLayout(root){
+    var panel=root.querySelector('.gracz-search__panel');
+    var pick=function(selector){return panel.querySelector(selector);};
+    var head=pick('.gracz-search__head');
+    var box=pick('.gracz-search__box');
+    var filters=pick('[data-search-filters]');
+    var meta=pick('.gracz-search__meta');
+    var results=pick('[data-search-results-pane]');
+    var settings=document.createElement('details');
+    settings.className='mobile-r3-settings';
+    settings.innerHTML='<summary>Filtry i ustawienia <span aria-hidden="true">⌄</span></summary><div class="mobile-r3-settings-body"></div>';
+    var body=settings.lastElementChild;
+    var title=document.createElement('div');
+    title.className='mobile-r3-title';
+    title.innerHTML='<div class="mobile-r3-title-copy"><strong>Wyszukiwarka <b>GRACZ.PL</b></strong><span>Znajdź gry, zasady i poradniki.</span></div><svg class="mobile-r3-hero-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=2#hero"/></svg>';
+    title.appendChild(pick('[data-search-close]'));
+    var actions=pick('.gracz-search__field-actions');
+    var clear=pick('[data-search-clear]');
+    clear.textContent='×';
+    box.insertBefore(clear,actions);
+    box.querySelector('input').placeholder='Szukaj w gracz.pl…';
+    var go=document.createElement('button');go.type='button';go.className='mobile-r3-submit';go.textContent='Szukaj';
+    go.addEventListener('click',function(){if(!mobileCtx)return;saveRecent(mobileCtx.query);render(mobileCtx);mobileCtx.input.blur();mobileCtx.status.scrollIntoView({block:'nearest'});});
+    box.insertBefore(go,actions);
+    body.append(pick('.mobile-search-game'),pick('[data-search-scope-wrap]'),pick('[data-search-sort-wrap]'),pick('.gracz-search__quick'),pick('.gracz-search__commands'),pick('[data-search-recent]'),actions,pick('[data-search-fullscreen]'),pick('.gracz-search__results-window-bar'),pick('[data-search-copy]'),head,pick('.gracz-search__foot'));
+    var insights=document.createElement('details');
+    insights.className='mobile-r3-insights';
+    insights.innerHTML='<summary>Podpowiedzi i kontekst <span aria-hidden="true">⌄</span></summary>';
+    insights.append(pick('[data-search-suggestions]'),pick('[data-search-smart]'));
+    var next=document.createElement('button');
+    next.type='button';next.className='mobile-r3-more';next.setAttribute('data-mobile-more','');
+    next.textContent='Pokaż więcej wyników';
+    results.append(next);
+    panel.prepend(title,box,filters,settings,meta,insights,results);
+    root.addEventListener('click',function(event){
+      if(event.target.closest('[data-mobile-more]')&&mobileCtx){mobileCtx.mobileLimit+=12;render(mobileCtx);}
+    });
+    root.addEventListener('keydown',function(event){
+      if(event.key==='Escape'&&settings.open){event.preventDefault();event.stopPropagation();settings.open=false;settings.querySelector('summary').focus();}
+    });
+  }
+
   function contextFromRoot(root,mode){
     var params=(mode==='page'||mode==='mobile')?new URLSearchParams(window.location.search):new URLSearchParams();
     var fromUrl=mode==='page'||(mode==='mobile'&&params.get('mobile-search')==='1');
@@ -1400,7 +1463,8 @@
       filter:fromUrl?(params.get('filter')||'all'):'all',
       scope:fromUrl?(params.get('scope')||''):'',
       sort:fromUrl?(params.get('sort')||'relevance'):'relevance',
-      active:-1
+      active:-1,
+      mobileLimit:12
     };
     if(!FILTERS.some(function(f){return f.key===ctx.filter;}))ctx.filter='all';
     if(['','poker','tysiac','warcaby','gomoku'].concat(mode==='mobile'?['szachy']:[]).indexOf(ctx.scope)===-1)ctx.scope='';
@@ -1433,7 +1497,7 @@
     ctx.resultsPane=root.querySelector('[data-search-results-pane]');
     ctx.resultsResizer=root.querySelector('[data-search-results-resizer]');
     ctx.resultsGrow=0;
-    ctx.zoom=readZoom();
+    ctx.zoom=readZoom(mode==='mobile');
     bindAdaptiveViewport();
     applyAdaptiveViewport(ctx);
     ctx.input.value=ctx.query;
@@ -1527,9 +1591,10 @@
       if(mobileCtx)return mobileCtx;
       root.classList.add('mobile-search-r3');
       root.innerHTML=shellMarkup('mobile');
+      compactMobileLayout(root);
       mobileCtx=contextFromRoot(root,'mobile');
-      root.closest('details')?.addEventListener('toggle',function(){if(!root.closest('details').open)root.classList.remove('is-search-fullscreen');});
-      root.addEventListener('keydown',function(event){if(event.key==='Escape'){root.closest('details').open=false;root.closest('details').querySelector('summary').focus();}});
+      root.closest('details')?.addEventListener('toggle',function(){if(!root.closest('details').open){setSearchFullscreen(mobileCtx,false);root.querySelector('.mobile-r3-settings').open=false;}});
+      root.addEventListener('keydown',function(event){if(event.key==='Escape'&&!event.defaultPrevented){root.closest('details').open=false;root.closest('details').querySelector('summary').focus();}});
       return mobileCtx;
     },
     setMobileCorpus:function(items,unavailable){
