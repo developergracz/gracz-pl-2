@@ -53,7 +53,7 @@
             });
             root.append(stylesheet);
             await Promise.all([styled, import("/assets/search-index.js?v=r5")]);
-            await import("/assets/search.js?v=mobile-r3-parity-r1");
+            await import("/assets/search.js?v=mobile-r3-parity-r2");
             window.GraczSearch.mountMobile(searchPanel);
             // Full text stays lazy and credential-free; the R3 index is ready immediately.
             import("./next-mobile-home/public-search.mjs?v=search-r1")
@@ -83,7 +83,7 @@
         import("./next-mobile-home/account-dialogs.mjs?v=account-r1").then(({ mountAccountDialogs }) =>
           mountAccountDialogs(root),
         );
-        import("./next-mobile-home/home.mjs?v=mobile-r10b").then(({ mountMobileHome }) =>
+        import("./next-mobile-home/home.mjs?v=mobile-r10b-search-r3-r2").then(({ mountMobileHome }) =>
           mountMobileHome(root),
         );
       }
