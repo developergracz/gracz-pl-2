@@ -445,8 +445,13 @@ for (const page of sharedHeaderPages) {
   );
   if (homepage) {
     const mobileHeader = html.match(/<header class="site">[\s\S]*?<\/header>/i)?.[0] ?? "";
-    requireCheck(mobileHeader.includes('class="mobile-search-link" href="/szukaj/"'),
-      "homepage: the mobile header must link to the public search page");
+    const searchDisclosure = mobileHeader.match(/<details id="home-search">[\s\S]*?<\/details>/i)?.[0] ?? "";
+    requireCheck(searchDisclosure.includes('aria-label="Wyszukiwarka"') &&
+      searchDisclosure.includes('id="home-public-search"') &&
+      !/<a\b[^>]*href="\/szukaj\//i.test(searchDisclosure),
+      "homepage: the mobile magnifier must open the inline public search without a legacy redirect");
+    requireCheck(mobileHeader.includes('<a href="/szukaj/">Wyszukiwarka</a>'),
+      "homepage: the existing secondary menu search link must remain available");
   }
 }
 
