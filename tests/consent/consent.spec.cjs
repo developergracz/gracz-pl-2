@@ -247,7 +247,11 @@ for (const width of [320, 390, 680, 681]) {
         await expect(resultsWindow).toHaveAttribute('data-results-zoom','115');
         await resultsWindow.locator('[data-results-window-close]').click();
         await expect(resultsWindow).toBeHidden();
+        await expect(search).toHaveAttribute('open','');
+        await expect(query).toBeVisible();
+        await expect(panel).toHaveClass(/is-search-fullscreen/);
         await panel.locator('[data-search-fullscreen]').click();
+        await expect(panel).not.toHaveClass(/is-search-fullscreen/);
         await query.fill('@warcaby zasady');
         await expect(panel.locator('[data-search-command-info]')).toContainText('@warcaby');
         await query.fill('zzzz-nieistniejacy-wynik-93871');
