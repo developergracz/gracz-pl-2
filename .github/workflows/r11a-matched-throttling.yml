@@ -1,0 +1,97 @@
+name: R11A matched mobile throttling diagnostic
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/r11a-matched-throttling.yml"
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.21.0"
+      - name: Compare pinned R10 and R11A with matching mobile profiles
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          R10_SHA: 3a136b695b8262b4a3c1f25392d500510bd9db98
+          R11_SHA: 1bc702486f9ae11f601b885e2dc89ba158c756ac
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r10" "$RUNNER_TEMP/r11" "$RUNNER_TEMP/r11-reports"
+          for version in r10 r11; do
+            sha="$R10_SHA"
+            [ "$version" = r11 ] && sha="$R11_SHA"
+            git fetch --no-tags --depth=1 origin "$sha"
+            test "$(git rev-parse FETCH_HEAD)" = "$sha"
+            git archive "$sha" maintenance-site/ | tar -xf - -C "$RUNNER_TEMP/$version"
+          done
+          python3 -m http.server 4173 -d "$RUNNER_TEMP/r10/maintenance-site" --bind 127.0.0.1 >/tmp/r10-http.log 2>&1 &
+          p1=$!
+          python3 -m http.server 4174 -d "$RUNNER_TEMP/r11/maintenance-site" --bind 127.0.0.1 >/tmp/r11-http.log 2>&1 &
+          p2=$!
+          trap 'kill "$p1" "$p2" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:4173/ >/dev/null && curl -sf http://127.0.0.1:4174/ >/dev/null; then break; fi
+            sleep 1
+          done
+          for mode in simulate devtools; do
+            for sample in 1 2 3; do
+              versions="r10 r11"
+              [ "$sample" = 2 ] && versions="r11 r10"
+              for version in $versions; do
+                port=4173
+                [ "$version" = r11 ] && port=4174
+                npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
+                  --quiet --only-categories=performance --output=json \
+                  --output-path="$RUNNER_TEMP/r11-reports/$mode-$version-$sample.json" \
+                  --throttling-method="$mode" --throttling.rttMs=150 --throttling.throughputKbps=1638.4 \
+                  --throttling.requestLatencyMs=562.5 --throttling.downloadThroughputKbps=1474.56 \
+                  --throttling.uploadThroughputKbps=675 --throttling.cpuSlowdownMultiplier=4 \
+                  --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --max-wait-for-load=20000
+              done
+            done
+          done
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+          const dir=process.env.RUNNER_TEMP+"/r11-reports";
+          const median=values=>values.slice().sort((a,b)=>a-b)[1];
+          const results={};
+          for(const mode of ["simulate","devtools"]){
+            results[mode]={};
+            for(const version of ["r10","r11"]){
+              const samples=[1,2,3].map(i=>{
+                const d=JSON.parse(fs.readFileSync(dir+"/"+mode+"-"+version+"-"+i+".json","utf8"));
+                assert.ok(!d.runtimeError,"No Lighthouse runtime error");
+                assert.equal(d.configSettings.throttlingMethod,mode);
+                assert.equal(d.configSettings.throttling.requestLatencyMs,562.5);
+                assert.equal(d.configSettings.throttling.cpuSlowdownMultiplier,4);
+                const a=d.audits, m=a.metrics.details.items[0];
+                const req=a["network-requests"].details.items;
+                assert.ok(req.some(r=>r.statusCode===200&&r.url.includes("/assets/home-direct-mobile-shell-r5.css?")));
+                assert.ok(!req.some(r=>/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(r.url)));
+                const fonts=req.filter(r=>/\.woff2(?:\?|$)/.test(r.url)).map(r=>({name:r.url.split("/").at(-1),end:r.networkEndTime}));
+                const observed=m.observedFirstContentfulPaint;
+                const sample={i,fcp:a["first-contentful-paint"].numericValue,lcp:a["largest-contentful-paint"].numericValue,cls:a["cumulative-layout-shift"].numericValue,observedFcp:observed,fontCompleteBeforeObservedFcp:fonts.every(f=>Number.isFinite(f.end)&&f.end<=observed),fonts,requests:req.length,bytes:req.reduce((n,r)=>n+(r.transferSize||0),0),warnings:d.runWarnings};
+                assert.ok([sample.fcp,sample.lcp,sample.cls,observed].every(Number.isFinite));
+                console.log("R11_MATCHED_SAMPLE "+JSON.stringify({mode,version,...sample}));
+                return sample;
+              });
+              results[mode][version]={samples,...Object.fromEntries(["fcp","lcp","cls","observedFcp","requests","bytes"].map(k=>[k,median(samples.map(s=>s[k]))]))};
+            }
+          }
+          console.log("R11_MATCHED_COMPARE "+JSON.stringify(results));
+          // Diagnostic only; the candidate's existing regression gate is unchanged.
+          JS
+      - name: Preserve reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r11a-matched-throttling
+          path: ${{ runner.temp }}/r11-reports/*.json
+          retention-days: 7
+          if-no-files-found: warn
