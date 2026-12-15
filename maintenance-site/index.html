@@ -50,8 +50,8 @@
 
 
 
-  <script src="/assets/direct-home.js?v=first-paint-r5" defer></script>
-  <script src="/assets/home.js?v=mobile-critical-r8" defer></script>
+  <script src="/assets/direct-home.js?v=mobile-r10b" defer></script>
+  <script src="/assets/home.js?v=mobile-critical-r10b" defer></script>
 
   <script type="application/ld+json">
   {
@@ -143,12 +143,12 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=card-r1">
   <link rel="shortcut icon" type="image/png" href="/favicon-192.png?v=card-r1">
   <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png?v=card-r1">
-  <script src="/assets/legal-links.js?v=r49-premium-email-input-20261022" defer></script>
+  <script src="/assets/legal-links.js?v=mobile-r10c" defer></script>
   <script src="/assets/home-css-viewport.js?v=turbo-mobile-r8"></script>
   <noscript><link rel="stylesheet" href="/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r3"></noscript>
   <noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>
 
-  <script src="/assets/newsletter-interactive-r30-loader.js?v=20261113-newsletter-mobile-r1" defer></script>
+  <script src="/assets/newsletter-interactive-r30-loader.js?v=mobile-r10c" defer></script>
   <script src="/assets/home-owner-next-rotator-20261122.js?v=mobile-critical-r8" defer></script>
 
 
@@ -1570,15 +1570,15 @@
     <h2 id="comic-games-title">Nasze gry</h2>
     <div class="comic-game-grid">
       <article class="comic-game-card">
-        <img src="/assets/home-board-gomoku.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Gomoku GRACZ.PL">
+        <template data-classic-image><img src="/assets/home-board-gomoku.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Gomoku GRACZ.PL"></template><noscript><img src="/assets/home-board-gomoku.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Gomoku GRACZ.PL"></noscript>
         <h3>Gomoku</h3><a href="https://gracz-contact-api.onrender.com/konto/gomoku/">ZAGRAJ</a>
       </article>
       <article class="comic-game-card">
-        <img src="/assets/home-board-checkers.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Warcabów GRACZ.PL">
+        <template data-classic-image><img src="/assets/home-board-checkers.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Warcabów GRACZ.PL"></template><noscript><img src="/assets/home-board-checkers.svg" width="220" height="220" loading="eager" alt="Oryginalna plansza Warcabów GRACZ.PL"></noscript>
         <h3>Warcaby</h3><a href="https://gracz-contact-api.onrender.com/konto/warcaby/">ZAGRAJ</a>
       </article>
       <article class="comic-game-card">
-        <img src="/assets/home-board-chess.svg" width="220" height="220" loading="eager" alt="Oryginalna szachownica GRACZ.PL">
+        <template data-classic-image><img src="/assets/home-board-chess.svg" width="220" height="220" loading="eager" alt="Oryginalna szachownica GRACZ.PL"></template><noscript><img src="/assets/home-board-chess.svg" width="220" height="220" loading="eager" alt="Oryginalna szachownica GRACZ.PL"></noscript>
         <h3>Szachy</h3><a href="https://gracz-contact-api.onrender.com/konto/szachy/">ZAGRAJ</a>
       </article>
     </div>
@@ -1601,7 +1601,7 @@
   <div class="r4-hero-copy">
     <h1 id="hero-title">Polskie Centrum <span>Gracza</span></h1>
     <p class="r4-hero-motto">Graj, ucz się, rywalizuj.</p>
-    <div class="r4-hero-rule" aria-hidden="true"><img class="owner-crown" src="/assets/gracz-crown-premium.svg" width="60" height="49" alt=""></div>
+    <div class="r4-hero-rule" aria-hidden="true"><template data-classic-image><img class="owner-crown" src="/assets/gracz-crown-premium.svg" width="60" height="49" alt=""></template><noscript><img class="owner-crown" src="/assets/gracz-crown-premium.svg" width="60" height="49" alt=""></noscript></div>
     <p class="r4-hero-claim">ZOSTAŃ NAJLEPSZYM GRACZEM!</p>
     <p class="r4-hero-description"><strong>gracz<span>.pl</span></strong> to miejsce dla prawdziwych pasjonatów gier.<br>Graj, ucz się, rywalizuj i poznawaj nowych ludzi.<br>Dołącz do Polskiego Centrum Gracza i twórz z nami wyjątkową społeczność!</p>
     <div class="r4-hero-actions">
@@ -1896,8 +1896,8 @@
           <p class="footer-news-fullmax-lead">Bądź pierwszy, który dowie się o nowych turniejach, aktualizacjach i wydarzeniach. Zapisz się do newslettera i nie przegap informacji ze świata gier.</p>
           <form class="news-form" data-newsletter aria-labelledby="f-news" novalidate>
             <label class="sr-only" for="news-email">Twój adres e-mail</label>
-            <input id="news-email" type="email" autocomplete="email" placeholder="Twój adres e-mail" maxlength="254" required>
-            <button class="btn btn--gold btn--news" type="submit">Zapisz się</button>
+            <input id="news-email" type="email" autocomplete="email" placeholder="Twój adres e-mail" maxlength="254" required disabled>
+            <button class="btn btn--gold btn--news" type="submit" disabled>Zapisz się</button>
           </form>
         </div>
       </div>

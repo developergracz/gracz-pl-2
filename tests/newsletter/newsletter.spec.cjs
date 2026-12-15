@@ -350,7 +350,7 @@ test('bounded timeout is ambiguous, no concurrent duplicate request',async({page
 });
 test('footer premium validation and duplicate-safe modal',async({page},info)=>{
   const requests=await mock(page);
-  await page.goto('/');
+  await page.goto('/index.html');
   const reject=page.getByRole('button', { name: 'Odrzuć wszystko' });
   if(await reject.count())await reject.click();
   const form=page.locator('form[data-newsletter]').first();
@@ -374,7 +374,7 @@ test('footer premium validation and duplicate-safe modal',async({page},info)=>{
 });
 test('active email returns immediate Full Max Premium confirmation in footer',async({page})=>{
   const requests=await mock(page,()=>({ok:true,state:'already_subscribed'}));
-  await page.goto('/');
+  await page.goto('/index.html');
   const reject=page.getByRole('button',{name:'Odrzuć wszystko'});
   if(await reject.count())await reject.click();
   const form=page.locator('form[data-newsletter]').first();
@@ -452,7 +452,7 @@ test('maintenance blocks new submissions but preserves bearer link controls with
   await expect(page.locator('#nl-action-status')).toContainText('Operacje newslettera są chwilowo niedostępne');
   await expect(page.locator('#nl-maintenance-notice a[href^="mailto:"]')).toBeVisible();
   expect(page.url()).not.toContain('synthetic-secret');
-  await page.goto('/');
+  await page.goto('/index.html');
   const form=page.locator('form[data-newsletter]').first();
   await expect(form.locator('button[type="submit"]')).toBeDisabled();
   await expect(form.locator('[data-footer-newsletter-status]')).toContainText('tymczasowo niedostępne');

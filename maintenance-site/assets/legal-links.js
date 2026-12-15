@@ -780,6 +780,10 @@
       submit.disabled=true;
       if(consentInput)consentInput.disabled=true;
       setFooterNewsletterStatus(form,NEWSLETTER_MAINTENANCE_NOTICE,'error');
+    }else{
+      email.disabled=false;
+      submit.disabled=false;
+      if(consentInput)consentInput.disabled=false;
     }
   }
 
@@ -861,11 +865,9 @@
     }
   }
 
-  initHeaderNewsletterTriggers();
   // The homepage search is loaded on first activation by the existing click handler.
   // Other pages retain eager initialization until their own search flows are audited.
   if(!document.body.classList.contains('homepage-premium-max'))loadPortalSearch();
-  initFooterNewsletters();
   // F-03: activate only when the live API itself proves readiness. No stale
   // /health, local storage, or client-only toggle may authorize a POST.
   async function enableNewsletterFormsOnlyWhenReady(){
@@ -895,7 +897,19 @@
       }
     }catch(_){/* Fail closed: retain disabled opt-in on errors. */}
   }
-  enableNewsletterFormsOnlyWhenReady();
+  // The direct mobile shadow homepage has no newsletter form or trigger.
+  // Initialize the legacy UI and prove backend readiness only when it is active.
+  function initializeClassicNewsletter(){
+    initHeaderNewsletterTriggers();
+    initFooterNewsletters();
+    enableNewsletterFormsOnlyWhenReady();
+  }
+  if(document.body.classList.contains('homepage-premium-max') &&
+    typeof window.graczWhenClassicHome === 'function'){
+    window.graczWhenClassicHome(initializeClassicNewsletter);
+  }else{
+    initializeClassicNewsletter();
+  }
 
   document.addEventListener('submit',function(event){
     var form=event.target&&event.target.matches&&event.target.matches('form[data-newsletter]')?event.target:null;
