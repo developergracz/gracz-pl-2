@@ -903,12 +903,14 @@
     ctx.smart.hidden=false;
   }
 
-  function resultMarkup(row,index,query,best,idPrefix){
+  function resultMarkup(row,index,query,best,idPrefix,mobile){
     var item=row.item;
     var game=item.game?('<span class="gracz-search__game">'+escapeHtml(item.game==='tysiac'?'Tysiąc':item.game.charAt(0).toUpperCase()+item.game.slice(1))+'</span>'):'';
     idPrefix=idPrefix||'gracz-search-result-';
+    var art=['poker','tysiac','warcaby','gomoku','szachy'].indexOf(item.game)!==-1?item.game:item.category==='informacje'?'info':'guide';
+    var icon=mobile?'<svg class="mobile-r3-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=1#'+art+'"/></svg>':iconFor(item);
     return '<a class="gracz-search__result'+(best?' is-best':'')+'" href="'+escapeHtml(item.url)+'" data-search-result data-index="'+index+'" role="option" id="'+idPrefix+index+'">'+
-      '<span class="gracz-search__result-icon" aria-hidden="true">'+iconFor(item)+'</span>'+
+      '<span class="gracz-search__result-icon" aria-hidden="true">'+icon+'</span>'+
       '<span class="gracz-search__result-main">'+
         '<span class="gracz-search__result-top"><strong>'+highlight(item.title,query)+'</strong><em>'+escapeHtml(item.type||categoryLabel(item.category))+'</em>'+game+(best?'<small>Najlepsze dopasowanie</small>':'')+'</span>'+
         '<span class="gracz-search__result-desc">'+highlight(item.description,query)+'</span>'+
@@ -937,6 +939,10 @@
     renderRecent(ctx);
     renderSuggestions(ctx,result);
     renderSmart(ctx,result);
+    if(ctx.mode==='mobile'){
+      var insight=ctx.root.querySelector('.mobile-r3-insights');
+      insight.hidden=ctx.suggestions.hidden&&ctx.smart.hidden;
+    }
 
     if(ctx.resultsWindowButton){
       ctx.resultsWindowButton.hidden=!rows.length;
@@ -968,7 +974,7 @@
       '</div>';
     }else{
       ctx.results.innerHTML=shown.map(function(row,index){
-        return resultMarkup(row,index,ctx.query,!!ctx.query&&index===0);
+        return resultMarkup(row,index,ctx.query,!!ctx.query&&index===0,undefined,ctx.mode==='mobile');
       }).join('');
     }
 
@@ -1114,7 +1120,7 @@
     ctx.title.textContent=ctx.query?('„'+ctx.query+'”'):(sourceCtx.scope?'Popularne wyniki w wybranym zakresie':'Popularne miejsca w gracz.pl');
     ctx.count.textContent=String(result.rows.length)+(result.rows.length===1?' wynik':' wyników');
     ctx.list.innerHTML=rows.map(function(row,index){
-      return resultMarkup(row,index,sourceCtx.query,!!sourceCtx.query&&index===0,'gracz-search-window-result-');
+      return resultMarkup(row,index,sourceCtx.query,!!sourceCtx.query&&index===0,'gracz-search-window-result-',sourceCtx.mode==='mobile');
     }).join('');
     applyResultsZoom(ctx,readResultsZoom(sourceCtx.mode==='mobile'),false);
 
@@ -1421,6 +1427,9 @@
     clear.textContent='×';
     box.insertBefore(clear,actions);
     box.querySelector('input').placeholder='Szukaj w gracz.pl…';
+    var go=document.createElement('button');go.type='button';go.className='mobile-r3-submit';go.textContent='Szukaj';
+    go.addEventListener('click',function(){if(!mobileCtx)return;saveRecent(mobileCtx.query);render(mobileCtx);mobileCtx.input.blur();mobileCtx.status.scrollIntoView({block:'nearest'});});
+    box.insertBefore(go,actions);
     body.append(pick('.mobile-search-game'),pick('[data-search-scope-wrap]'),pick('[data-search-sort-wrap]'),pick('.gracz-search__quick'),pick('.gracz-search__commands'),pick('[data-search-recent]'),actions,pick('[data-search-fullscreen]'),pick('.gracz-search__results-window-bar'),pick('[data-search-copy]'),head,pick('.gracz-search__foot'));
     var insights=document.createElement('details');
     insights.className='mobile-r3-insights';
