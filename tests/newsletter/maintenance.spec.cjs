@@ -367,8 +367,11 @@ test('direct mobile newsletter link opens its dedicated page, with no hidden rea
   await mobile.locator('#home-menu summary').click();
   await mobile.getByRole('navigation',{name:'Menu dodatkowe'}).getByRole('link',{name:'Newsletter',exact:true}).click();
   await expect(page).toHaveURL(/\/newsletter\/$/);
+  // Navigation can expose the initial HTML before deferred scripts execute.
+  // Require the mock readiness request and the post-readiness UI, not that transient state.
+  await expect.poll(()=>readiness).toBeGreaterThan(0);
+  await expect(page.locator('#nl-maintenance-notice')).toBeHidden();
   await expect(page.locator('#nl-submit')).toBeEnabled();
   await expect(page.locator('#nl-consent')).toBeEnabled();
-  expect(readiness).toBeGreaterThan(0);
   expect(posts).toEqual([]);
 });
