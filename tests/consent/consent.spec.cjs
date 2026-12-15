@@ -215,6 +215,21 @@ for (const width of [320, 390, 680, 681]) {
           await dialog.locator('.dialog-close').click();
           await expect(dialog).toBeHidden();
         }
+        const search = mobile.locator('#home-search');
+        await expect(search.locator('a[href="/szukaj/"]')).toHaveCount(0);
+        await search.locator('summary').click();
+        const query = search.getByRole('searchbox');
+        await expect(query).toBeVisible();
+        await query.fill('warcaby');
+        await expect(search.locator('.public-search [role="status"]')).toContainText(/Wyniki: [1-9]/, {timeout: 15000});
+        await expect(search.locator('.public-search nav a[href^="/gry/warcaby/"]').first()).toBeVisible();
+        await search.getByRole('button', {name: 'Gra: Wszystkie gry'}).click();
+        await search.getByRole('button', {name: 'Warcaby', exact: true}).click();
+        await expect(search.getByRole('button', {name: 'Gra: Warcaby'})).toBeVisible();
+        await query.fill('zzzz-nieistniejacy-wynik-93871');
+        await expect(search.locator('.public-search [role="status"]')).toContainText('Brak wyników');
+        await search.locator('summary').click();
+        await expect(query).toBeHidden();
         await expect(page.locator('#hero-title')).toBeHidden();
       } else {
         await expect(page.locator('#hero-title')).toBeVisible();
