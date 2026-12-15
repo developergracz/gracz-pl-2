@@ -123,3 +123,10 @@ header.site #home-search .header-popover:has(.mobile-search-r3.is-search-fullscr
 .mobile-search-r3 .gracz-search__result-icon,.mobile-search-results .gracz-search__result-icon{background:var(--gp-surface-tint);border-radius:var(--gp-radius-sm);}
 .mobile-search-r3 mark,.mobile-search-results mark{background:var(--gp-primary-soft);color:var(--gp-text);}
 .mobile-search-r3 .gracz-search__result-top small,.mobile-search-results .gracz-search__result-top small{color:var(--gp-primary-ink);}
+
+/* The header's generic 22px SVG rule must not shrink result illustrations. */
+#home-search .mobile-search-r3 svg.mobile-r3-art,.mobile-search-results svg.mobile-r3-art{display:block;width:100%;height:100%;}
+#home-search .mobile-search-r3 .gracz-search__box>svg{width:20px;height:20px;color:var(--gp-primary-ink);}
+#home-search .mobile-search-r3 .gracz-search__result{font-family:var(--gp-font);color:var(--gp-text);}
+#home-search .mobile-search-r3 .gracz-search__result-main{display:grid;align-items:start;}
+#home-search .mobile-search-r3 .gracz-search__result-top strong{font-weight:var(--gp-weight-bold);}
