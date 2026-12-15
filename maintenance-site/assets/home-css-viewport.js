@@ -42,6 +42,26 @@
   // inserted stylesheet, unlike appendChild which caused an observed CLS.
   document.write('<link rel="stylesheet" data-home-css-viewport href="' + selected + '">' +
     (selected === fastHref ? "" : ownerMarkup));
+  // These scripts have no mobile-shadow behavior. On initial classic navigation
+  // keep parser-inserted defer semantics; on fallback/resize fetch once the
+  // classic view is needed. No extra loader request is introduced.
+  const classicScripts = ["/assets/home.js?v=mobile-critical-r10b","/assets/newsletter-interactive-r30-loader.js?v=mobile-r10c","/assets/home-owner-next-rotator-20261122.js?v=mobile-critical-r8"];
+  if (selected !== fastHref) {
+    document.write(classicScripts.map(src => '<script src="' + src + '" defer></script>').join(""));
+  } else {
+    window.graczWhenClassicHome(() => {
+      const load = () => {
+        for (const src of classicScripts) {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = false;
+          document.head.appendChild(script);
+        }
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
+      else load();
+    });
+  }
   let ownerReady;
   function ensureOwnerStyles() {
     const existing = document.querySelector("link[data-home-owner-css]");

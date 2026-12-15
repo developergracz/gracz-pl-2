@@ -251,7 +251,7 @@ test('Mobile homepage paints before delayed deferred scripts complete', async ({
     await page.addInitScript(() => {
       window.addEventListener('DOMContentLoaded', () => { window.__mobileDomReady = true; }, { once: true });
     });
-    await page.route('**/assets/home.js?*', async route => {
+    await page.route('**/assets/legal-links.js?*', async route => {
       await scriptPending;
       await route.continue();
     });
@@ -361,6 +361,7 @@ test('Direct mobile root loads the lightweight shell without legacy bundles', as
     await expect(page.locator('template[data-classic-image]')).toHaveCount(4);
     expect(urls.some(url => url.includes('/assets/footer-newsletter.css?'))).toBe(false);
     expect(urls.some(url => url.includes('/newsletter/ready'))).toBe(false);
+    expect(urls.filter(url => /\/assets\/(?:home\.js|newsletter-interactive-r30-loader\.js|home-owner-next-rotator-20261122\.js)\?/.test(url))).toEqual([]);
     await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeHidden();
   } finally { await page.close(); }
@@ -529,5 +530,29 @@ test('R10 portrait defers landscape thumbnails until rotating to landscape', asy
     await expect(showcase).toBeVisible();
     await expect(showcase.locator('img[src]')).toHaveCount(3);
     await expect.poll(() => showcase.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+  } finally { await page.close(); }
+});
+
+
+test('R11 classic-only scripts download once when switching from mobile to classic', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const names = ['home.js','newsletter-interactive-r30-loader.js','home-owner-next-rotator-20261122.js'];
+  const requests = [];
+  page.on('request', request => {
+    const name = new URL(request.url()).pathname.split('/').pop();
+    if (names.includes(name)) requests.push(name);
+  });
+  try {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
+    expect(requests).toEqual([]);
+    await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await expect.poll(() => requests.slice().sort()).toEqual(names.slice().sort());
+    await expect(page.locator('template[data-classic-image]')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => Boolean(document.querySelector('link[href*="home-games-owner-premium-r1.css"]')?.sheet))).toBe(true);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 1280, height: 844 });
+    expect(requests.slice().sort()).toEqual(names.slice().sort());
   } finally { await page.close(); }
 });
