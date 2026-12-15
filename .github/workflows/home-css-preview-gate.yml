@@ -128,6 +128,41 @@ jobs:
                 --max-wait-for-load=20000
             done
           done
+          # Independent diagnostic using actual DevTools network/CPU throttling.
+          # The existing simulated regression guard below remains unchanged.
+          for sample in 1 2 3; do
+            versions="original compact"
+            [ "$sample" = "2" ] && versions="compact original"
+            for version in $versions; do
+              port=4173
+              [ "$version" = "compact" ] && port=4174
+              npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
+                --quiet --only-categories=performance --output=json \
+                --output-path="$RUNNER_TEMP/css-reports/devtools-root-$version-$sample.json" \
+                --throttling-method=devtools --throttling.requestLatencyMs=150 --throttling.downloadThroughputKbps=1638.4 --throttling.uploadThroughputKbps=750 --throttling.cpuSlowdownMultiplier=4 \
+                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+                --max-wait-for-load=20000
+            done
+          done
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const dir=process.env.RUNNER_TEMP+"/css-reports";
+          const median=values=>values.slice().sort((a,b)=>a-b)[1];
+          const results={};
+          for(const version of ["original","compact"]){
+            const samples=[1,2,3].map(i=>{
+              const d=JSON.parse(fs.readFileSync(dir+"/devtools-root-"+version+"-"+i+".json","utf8"));
+              if(d.runtimeError||d.configSettings.throttlingMethod!=="devtools")throw Error("Invalid DevTools diagnostic");
+              const requests=d.audits["network-requests"].details.items;
+              const a=d.audits;
+              const result={fcp:a["first-contentful-paint"].numericValue,lcp:a["largest-contentful-paint"].numericValue,cls:a["cumulative-layout-shift"].numericValue,requests:requests.length,bytes:requests.reduce((n,r)=>n+(r.transferSize||0),0)};
+              if(!["fcp","lcp","cls"].every(k=>Number.isFinite(result[k])))throw Error("Missing measured metrics");
+              return result;
+            });
+            results[version]={samples,...Object.fromEntries(["fcp","lcp","cls","requests","bytes"].map(k=>[k,median(samples.map(s=>s[k]))]))};
+          }
+          console.log("R10_DEVTOOLS_COMPARE "+JSON.stringify(results));
+          JS
           node --input-type=module <<'JS'
           import fs from "node:fs";
           import path from "node:path";
