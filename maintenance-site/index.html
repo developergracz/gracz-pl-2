@@ -50,7 +50,7 @@
 
 
 
-  <script src="/assets/direct-home.js?v=mobile-r10b" defer></script>
+  <script src="/assets/direct-home.js?v=mobile-r10b-account-r1" defer></script>
   <script src="/assets/home.js?v=mobile-critical-r10b" defer></script>
 
   <script type="application/ld+json">
@@ -219,7 +219,7 @@
       <nav class="header-auth" aria-label="Konto gracza">
         <a
           class="account-shortcut"
-          href="https://gracz-contact-api.onrender.com/konto/?widok=login"
+          href="#account-login" data-account-open="login"
         >
           <svg
             viewBox="0 0 24 24"
@@ -238,7 +238,7 @@
         </a>
         <a
           class="account-shortcut"
-          href="https://gracz-contact-api.onrender.com/konto/"
+          href="#account-register" data-account-open="register"
         >
           <svg
             viewBox="0 0 24 24"
@@ -1381,8 +1381,8 @@
         <button type="button" aria-pressed="false" id="pause">Wstrzymaj pokaz</button>
       </div>
       <div class="auth">
-        <a href="https://gracz-contact-api.onrender.com/konto/?widok=login">Zaloguj się</a
-        ><a href="https://gracz-contact-api.onrender.com/konto/">Załóż konto</a>
+        <a href="#account-login" data-account-open="login">Zaloguj się</a
+        ><a href="#account-register" data-account-open="register">Załóż konto</a>
       </div>
     </main>
     <footer class="mobile-site-footer mobile-home-footer">
