@@ -43,14 +43,42 @@
         let searchMount;
         const openSearch = () => {
           if (!searchDetails?.open || !searchPanel || searchMount) return;
-          searchMount = import("./next-mobile-home/public-search.mjs?v=search-r1")
-            .then(({ mountSearch }) => mountSearch(searchPanel))
+          searchMount = (async () => {
+            const stylesheet = document.createElement("link");
+            stylesheet.rel = "stylesheet";
+            stylesheet.href = "/assets/next-mobile-home/search-r3.css?v=r3-parity-r1";
+            const styled = new Promise((resolve, reject) => {
+              stylesheet.addEventListener("load", resolve, {once:true});
+              stylesheet.addEventListener("error", () => { stylesheet.remove(); reject(new Error("search styles")); }, {once:true});
+            });
+            root.append(stylesheet);
+            await Promise.all([styled, import("/assets/search-index.js?v=r5")]);
+            await import("/assets/search.js?v=mobile-r3-parity-r1");
+            window.GraczSearch.mountMobile(searchPanel);
+            // Full text stays lazy and credential-free; the R3 index is ready immediately.
+            import("./next-mobile-home/public-search.mjs?v=search-r1")
+              .then(({ loadCorpus }) => loadCorpus())
+              .then(({items,unavailable}) => window.GraczSearch.setMobileCorpus(items,unavailable.length))
+              .catch(() => window.GraczSearch.setMobileCorpus([],1));
+          })()
             .catch(() => {
               searchPanel.textContent = "Nie udało się uruchomić wyszukiwarki. Zamknij i otwórz ją ponownie.";
               searchMount = undefined;
             });
         };
         searchDetails?.addEventListener("toggle", openSearch);
+        if (new URLSearchParams(location.search).get("mobile-search") === "1" && searchDetails) searchDetails.open = true;
+        document.addEventListener("keydown", event => {
+          if (!mobile.matches || !searchDetails) return;
+          const target = event.composedPath()[0];
+          const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName || "") || target?.isContentEditable;
+          if (root.querySelector("dialog[open]")) return;
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+            event.preventDefault(); searchDetails.open = !searchDetails.open;
+          } else if (!typing && event.key === "/" && !searchDetails.open) {
+            event.preventDefault(); searchDetails.open = true;
+          }
+        });
         openSearch();
         import("./next-mobile-home/account-dialogs.mjs?v=account-r1").then(({ mountAccountDialogs }) =>
           mountAccountDialogs(root),
