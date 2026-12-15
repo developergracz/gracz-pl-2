@@ -232,8 +232,13 @@ for (const width of [320, 390, 680, 681]) {
         await expect(panel.locator('[data-search-results] a[href^="/gry/warcaby/"]').first()).toBeVisible();
         await expect(firstResult).toBeInViewport({ratio:0.5});
         await expect(firstResult.locator('svg.mobile-r3-art use')).toHaveAttribute('href', /search-art\.svg/);
-        const artResponse=await page.request.get('/assets/next-mobile-home/search-art.svg');
+        await expect(panel.locator('.mobile-r3-submit')).toHaveCSS('background-color','rgb(169, 221, 255)');
+        await expect(firstResult).toHaveCSS('background-color','rgb(255, 255, 255)');
+        const thumbnailBox=await firstResult.locator('svg.mobile-r3-art').boundingBox();
+        expect(thumbnailBox.width).toBeGreaterThanOrEqual(60);
+        const artResponse=await page.request.get(root+'assets/next-mobile-home/search-art.svg');
         expect(artResponse.ok()).toBe(true);
+        await page.screenshot({path:'test-results/home-r4/search-compact-'+width+'.png'});
         await settings.locator(':scope > summary').click();
         await panel.locator('[data-mobile-search-game]').selectOption('warcaby');
         await expect(panel.locator('[data-mobile-search-game]')).toHaveValue('warcaby');
