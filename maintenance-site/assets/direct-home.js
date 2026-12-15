@@ -37,6 +37,21 @@
         };
         if (document.readyState === "complete") checkStyles();
         else window.addEventListener("load", checkStyles, { once: true });
+        // Keep the search panel local and lazy; never fetch the public corpus before opening it.
+        const searchDetails = root.getElementById("home-search");
+        const searchPanel = root.getElementById("home-public-search");
+        let searchMount;
+        const openSearch = () => {
+          if (!searchDetails?.open || !searchPanel || searchMount) return;
+          searchMount = import("./next-mobile-home/public-search.mjs?v=search-r1")
+            .then(({ mountSearch }) => mountSearch(searchPanel))
+            .catch(() => {
+              searchPanel.textContent = "Nie udało się uruchomić wyszukiwarki. Zamknij i otwórz ją ponownie.";
+              searchMount = undefined;
+            });
+        };
+        searchDetails?.addEventListener("toggle", openSearch);
+        openSearch();
         import("./next-mobile-home/account-dialogs.mjs?v=account-r1").then(({ mountAccountDialogs }) =>
           mountAccountDialogs(root),
         );
