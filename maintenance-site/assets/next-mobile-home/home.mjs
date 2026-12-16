@@ -337,6 +337,7 @@ export function mountMobileHome(root) {
     }
     function bots(g) {
       selectShowcase(g);
+      dialog.removeAttribute("data-play-mode");
       actions.hidden = true;
       title.textContent = games[g].name + " — wybierz bota";
       grid.replaceChildren();
@@ -379,6 +380,7 @@ export function mountMobileHome(root) {
     quickStart.addEventListener("click", (event) => {
       event.preventDefault();
       trigger = quickStart;
+      dialog.removeAttribute("data-play-mode");
       selectedGame = null;
       playBot.disabled = playPlayer.disabled = true;
       actions.hidden = false;
@@ -412,7 +414,7 @@ export function mountMobileHome(root) {
     });
     root.querySelectorAll(".card").forEach((c) => {
       c.querySelectorAll(
-        ".mode a:first-child,.play,.original-bot-preview",
+        ".mode a:first-child,.original-bot-preview",
       ).forEach((a) =>
         a.addEventListener("click", (e) => {
           e.preventDefault();
@@ -421,6 +423,60 @@ export function mountMobileHome(root) {
         }),
       );
     });
+    // The green card action selects the game, then asks for the play mode.
+    for (const link of root.querySelectorAll(".card .play")) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.setAttribute("aria-controls", "quick-sheet");
+      link.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const game = link.closest(".card").dataset.game;
+        if (!Object.hasOwn(games, game)) return;
+        event.preventDefault();
+        trigger = link;
+        selectedGame = game;
+        selectShowcase(game);
+        dialog.setAttribute("data-play-mode", "");
+        title.textContent = games[game].name + " — wybierz tryb gry";
+        grid.replaceChildren();
+        actions.hidden = false;
+        playBot.disabled = playPlayer.disabled = false;
+        show();
+        playBot.focus({preventScroll:true});
+      });
+    }
+    // Highlight the button under the finger without navigating on a swipe.
+    let modeTouch = null, modeHighlight = null;
+    const paintMode = button => {
+      modeHighlight?.removeAttribute("data-mode-touch");
+      modeHighlight = button;
+      modeHighlight?.setAttribute("data-mode-touch", "");
+    };
+    const modeButtonAt = touch => {
+      const button = root.elementFromPoint(touch.clientX, touch.clientY)?.closest(".quick-actions button:enabled");
+      return button && actions.contains(button) ? button : null;
+    };
+    const resetModeTouch = () => { paintMode(null); modeTouch = null; };
+    actions.addEventListener("touchstart", event => {
+      resetModeTouch();
+      if (!dialog.hasAttribute("data-play-mode") || event.touches.length !== 1) return;
+      const t = event.touches[0], button = modeButtonAt(t);
+      modeTouch = {id:t.identifier,x:t.clientX,y:t.clientY,button,moved:false};
+      paintMode(button);
+    }, {passive:true});
+    actions.addEventListener("touchmove", event => {
+      if (!modeTouch || event.touches.length !== 1) { resetModeTouch(); return; }
+      const t = event.touches[0];
+      if (t.identifier !== modeTouch.id) return;
+      const button = modeButtonAt(t);
+      if (button !== modeTouch.button || Math.hypot(t.clientX-modeTouch.x,t.clientY-modeTouch.y)>8) modeTouch.moved = true;
+      paintMode(button);
+    }, {passive:true});
+    actions.addEventListener("touchend", event => {
+      if (modeTouch?.moved && event.cancelable) event.preventDefault();
+      resetModeTouch();
+    }, {passive:false});
+    actions.addEventListener("touchcancel", resetModeTouch, {passive:true});
+    dialog.addEventListener("close", resetModeTouch);
     root.getElementById("quick-close").onclick = () => dialog.close();
     dialog.addEventListener("close", () => {
       if (trigger?.getClientRects().length) trigger.focus();
