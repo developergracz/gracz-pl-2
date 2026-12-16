@@ -52,8 +52,8 @@
               stylesheet.addEventListener("error", () => { stylesheet.remove(); reject(new Error("search styles")); }, {once:true});
             });
             root.append(stylesheet);
-            await Promise.all([styled, import("/assets/search-index.js?v=r5")]);
-            await import("/assets/search.js?v=mobile-r3-compact-r2");
+            await Promise.all([styled, import("/assets/search-index.js?v=r6-chess")]);
+            await import("/assets/search.js?v=mobile-r3-compact-r3");
             window.GraczSearch.mountMobile(searchPanel);
             // Full text stays lazy and credential-free; the R3 index is ready immediately.
             import("./next-mobile-home/public-search.mjs?v=search-r1")
