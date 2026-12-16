@@ -1,0 +1,35 @@
+name: Mobile Turbo audit
+on:
+  push:
+    branches: [codex/mobile-turbo-global-01]
+    paths: ['scripts/mobile-turbo/**', '.github/workflows/mobile-turbo.yml', 'maintenance-site/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure-live]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [lh0, lh1, lh2, pw0, pw1, clicks]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: scripts/mobile-turbo
+        run: |
+          npm install --no-audit --no-fund --no-save playwright-core@1.56.1 lighthouse@12.8.2
+          node audit.mjs "${{ matrix.suite }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-${{ matrix.suite }}
+          path: scripts/mobile-turbo/results/
+          retention-days: 7
+          if-no-files-found: error
