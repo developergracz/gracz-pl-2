@@ -2651,17 +2651,28 @@ header.site #home-search .header-popover {
 }
 
 /* Homepage menu: compact buttons on an opaque surface covering all gameplay. */
-header.site:has(#home-menu[open]) {
+header.site:has(:is(#home-menu, #home-search)[open]) {
   position: sticky;
   top: 0;
   z-index: 45;
 }
-/* Hide the gameplay and footer explicitly while the menu is open.
-   Keep the page geometry unchanged so closing restores the same view. */
-header.site:has(#home-menu[open]) ~ :is(main, footer),
-header.site:has(#home-menu[open]) ~ :is(main, footer) * {
+/* Hide gameplay and footer behind either open header panel, including
+   the period before the lazy search engine has loaded. Preserve geometry. */
+header.site:has(:is(#home-menu, #home-search)[open]) ~ :is(main, footer),
+header.site:has(:is(#home-menu, #home-search)[open]) ~ :is(main, footer) * {
   visibility: hidden !important;
   pointer-events: none !important;
+}
+/* Extend normal search to the viewport bottom; preserve the engine's
+   visual-viewport keyboard limit (including its 8px safety allowance)
+   and its separate fullscreen/results-dialog behavior. */
+header.site #home-search[open] > .header-popover:not(:has(.is-search-fullscreen)) {
+  top: 100%;
+  height: max(0px, calc(100dvh - 100%));
+  max-height: min(max(0px, calc(100dvh - 100%)), var(--search-visible-space, 100dvh));
+  background: var(--gp-surface);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 header.site #home-menu .menu-button-grid {
   display: grid;
