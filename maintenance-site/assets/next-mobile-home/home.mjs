@@ -451,6 +451,55 @@ export function mountMobileHome(root) {
 
   (() => {
     const controls = [...root.querySelectorAll(".header-tools details")];
+    const menu = root.querySelector("#home-menu");
+    const menuGrid = menu?.querySelector(".menu-button-grid");
+    if (menuGrid) {
+      let gesture = null;
+      let highlighted = null;
+      const paint = (button) => {
+        if (button === highlighted) return;
+        highlighted?.removeAttribute("data-menu-touch");
+        highlighted = button;
+        highlighted?.setAttribute("data-menu-touch", "");
+      };
+      const reset = () => {
+        paint(null);
+        gesture = null;
+      };
+      const buttonAt = (touch) => {
+        const button = root.elementFromPoint(touch.clientX, touch.clientY)?.closest("a.menu-button");
+        return button && menuGrid.contains(button) ? button : null;
+      };
+      menuGrid.addEventListener("touchstart", (event) => {
+        reset();
+        if (!menu.open || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const button = buttonAt(touch);
+        gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, button, moved: false };
+        paint(button);
+      }, { passive: true });
+      menuGrid.addEventListener("touchmove", (event) => {
+        if (!gesture || event.touches.length !== 1) {
+          reset();
+          return;
+        }
+        const touch = event.touches[0];
+        if (touch.identifier !== gesture.id) return;
+        const button = buttonAt(touch);
+        if (button !== gesture.button || Math.hypot(touch.clientX - gesture.x, touch.clientY - gesture.y) > 8) {
+          gesture.moved = true;
+        }
+        paint(button);
+      }, { passive: true });
+      menuGrid.addEventListener("touchend", (event) => {
+        // Preserve ordinary taps and native scrolling; never follow a link
+        // merely because a finger travelled across menu items.
+        if (gesture?.moved && event.cancelable) event.preventDefault();
+        reset();
+      }, { passive: false });
+      menuGrid.addEventListener("touchcancel", reset, { passive: true });
+      menu.addEventListener("toggle", () => { if (!menu.open) reset(); });
+    }
     controls.forEach((detail) => {
       detail.addEventListener("toggle", () => {
         if (!detail.open) return;
