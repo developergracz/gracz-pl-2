@@ -3,6 +3,10 @@
 
   if(window.GraczSearch)return;
 
+  // The secondary static host has the same R3 text snapshot, but the
+  // public articles and shareable search URLs belong to gracz.pl.
+  var portal = !!document.querySelector('[data-mobile-portal]');
+  function publicHref(url){return portal && /^\/(?!\/)/.test(url) ? 'https://gracz.pl'+url : url;}
   var INDEX=(window.GRACZ_SEARCH_INDEX||[]).slice();
   var INDEX_BY_URL=new Map(INDEX.map(function(item){return [item.url,item];}));
   var RECENT_KEY='graczSearchRecentR2';
@@ -123,7 +127,12 @@
   function ensurePublicCorpus(){
     if(publicCorpusPromise)return publicCorpusPromise;
     publicCorpusState='loading';
-    publicCorpusPromise=import('/assets/next-mobile-home/public-search.mjs?v=r4-complete')
+    // The contact and newsletter documents do not allow same-origin fetch.
+    // The exported portal is also isolated by origin. Use identical public text
+    // generated offline by the original loadCorpus on those documents.
+    var snapshot=portal || /^\/(kontakt|newsletter)(\/|$)/.test(location.pathname);
+    publicCorpusPromise=(snapshot ? import('/assets/next-mobile-home/public-snapshot.mjs?v=r1') :
+      import('/assets/next-mobile-home/public-search.mjs?v=r4-complete'))
       .then(function(module){return module.loadCorpus();})
       .then(function(data){
         publicCorpus=data.items.map(function(entry){return Object.assign({},entry,{_hay:normalize(entry.title+' '+entry.text)});});
@@ -925,7 +934,7 @@
     if(showCard){
       html+='<div class="gracz-search__smart-card">'+
         '<div><span>Najlepsze źródło w gracz.pl</span><strong>'+escapeHtml(top.item.title)+'</strong><p>'+escapeHtml(top.item.description)+'</p></div>'+
-        '<a href="'+escapeHtml(top.item.url)+'" data-search-smart-open>Otwórz źródło <span aria-hidden="true">→</span></a>'+
+        '<a href="'+escapeHtml(publicHref(top.item.url))+'" data-search-smart-open>Otwórz źródło <span aria-hidden="true">→</span></a>'+
       '</div>';
     }
 
@@ -944,7 +953,7 @@
       else if(item.category==='zasady'||item.category==='poradniki'||item.category==='academy')art=item.game==='szachy'?'chess-guide':'guide';
     }
     var icon=mobile?'<svg class="mobile-r3-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=2#'+art+'"/></svg>':iconFor(item);
-    return '<a class="gracz-search__result'+(best?' is-best':'')+'" href="'+escapeHtml(item.url)+'" data-search-result data-index="'+index+'" role="option" id="'+idPrefix+index+'">'+
+    return '<a class="gracz-search__result'+(best?' is-best':'')+'" href="'+escapeHtml(publicHref(item.url))+'" data-search-result data-index="'+index+'" role="option" id="'+idPrefix+index+'">'+
       '<span class="gracz-search__result-icon" aria-hidden="true">'+icon+'</span>'+
       '<span class="gracz-search__result-main">'+
         '<span class="gracz-search__result-top"><strong>'+highlight(item.title,query)+'</strong><em>'+escapeHtml(item.type||categoryLabel(item.category))+'</em>'+game+(best?'<small>Najlepsze dopasowanie</small>':'')+'</span>'+
@@ -1018,7 +1027,7 @@
     if(ctx.more){
       if(ctx.mode==='modal'&&ctx.query&&rows.length){
         ctx.more.hidden=false;
-        ctx.more.href=searchUrl(ctx);
+        ctx.more.href=publicHref(searchUrl(ctx));
         ctx.more.textContent=rows.length>limit?'Pokaż wszystkie '+rows.length+' wyników':'Otwórz pełną stronę wyników';
       }else ctx.more.hidden=true;
     }
@@ -1060,7 +1069,7 @@
 
   function copySearchLink(ctx,button){
     var url=window.location.origin+searchUrl(ctx);
-    if(ctx.mode==='mobile')url=window.location.origin+'/?mobile-search=1&'+searchUrl(ctx).split('?').slice(1).join('?');
+    if(ctx.mode==='mobile')url=(portal?'https://gracz.pl':window.location.origin)+'/?mobile-search=1&'+searchUrl(ctx).split('?').slice(1).join('?');
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(function(){
         var old=button.textContent;
@@ -1615,6 +1624,7 @@
 
   if(!mobileHomeImport)document.addEventListener('keydown',function(event){
     if(document.body.classList.contains('search-access-pending'))return;
+    if(document.querySelector('[data-global-header]')?.offsetHeight)return;
     var target=event.target;
     var typing=target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable);
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
@@ -1637,6 +1647,7 @@
       if(mobileCtx)return mobileCtx;
       root.classList.add('mobile-search-r3');
       root.innerHTML=shellMarkup('mobile');
+      if(portal)root.querySelectorAll('a[href^="/"]').forEach(function(a){a.href=publicHref(a.getAttribute('href'));});
       compactMobileLayout(root);
       mobileCtx=contextFromRoot(root,'mobile');
       ensurePublicCorpus();

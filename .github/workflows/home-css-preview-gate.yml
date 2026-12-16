@@ -24,6 +24,7 @@ on:
       - "maintenance-site/assets/next-mobile-home/home.css"
       - "maintenance-site/assets/next-mobile-home/home.min.css"
       - "maintenance-site/assets/global-header-r1.css"
+      - "maintenance-site/assets/subpage-header-bundle.css"
       - "maintenance-site/assets/legal-links.js"
       - "maintenance-site/assets/home-premium-max.min.css"
       - "maintenance-site/assets/home-premium-max.css"

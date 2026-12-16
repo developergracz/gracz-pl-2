@@ -1131,3 +1131,12 @@ test('mobile public menu destinations do not navigate through header sync', asyn
     }
   } finally {await context.close();}
 });
+
+test('Sticky mobile header and footer on every public document', async ({ browserName }) => {
+  test.setTimeout(300000);
+  const { execFileSync } = require('node:child_process');
+  execFileSync(process.execPath, ['scripts/build-global-mobile.mjs', '--check']);
+  execFileSync(process.execPath, ['tests/consent/global-mobile.cjs', browserName], {
+    stdio: 'inherit',
+  });
+});

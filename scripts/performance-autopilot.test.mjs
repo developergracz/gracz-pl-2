@@ -89,13 +89,14 @@ test("offscreen mobile LCP paint optimization leaves both critical hero regions 
   assert.match(pokerRule,/\.main-column > :is\(/);
   assert.match(pokerRule,/\.poker-scene-section/);
   assert.doesNotMatch(pokerRule,/\.hero-card|\.academy-cockpit|\.site-header/);
-  // The live R4/R14 homepage HERO replaced the former home-hero-premium class.
-  // Verify both the current visual LCP candidate and semantic copy remain eager.
-  assert.match(homeMarkup,/<section class="r4-hero" aria-labelledby="hero-title">/);
-  assert.match(homeMarkup,/<picture class="r4-owner-picture" aria-hidden="true">/);
-  assert.match(homeMarkup,/<img class="r4-owner-image"[^>]*loading="eager"[^>]*fetchpriority="high">/);
-  assert.ok(homeMarkup.includes('href="/assets/gracz-hero-mobile-lcp-r16.webp" as="image" type="image/webp" media="(max-width:680px)" fetchpriority="high"'));
-  assert.ok(homeMarkup.includes('href="/assets/gracz-hero-approved-r14.webp" as="image" type="image/webp" media="(min-width:1181px)" fetchpriority="high"'));
+  // The approved homepage ships board markup directly. Verify both the
+  // inline boards and the critical mobile style instead of retired WebPs.
+  assert.match(homeMarkup,/<section class="r4-hero owner-accepted-hero" aria-labelledby="hero-title"/);
+  for(const game of ['warcaby','szachy','gomoku']){
+    assert.ok(homeMarkup.includes('data-owner-slide="'+game+'" role="img"'));
+  }
+  assert.match(homeMarkup,/<link rel="preload" href="\/assets\/next-mobile-home\/home\.min\.css[^"]+" as="style" media="[^"]+" fetchpriority="high">/);
+  assert.match(homeMarkup,/<link rel="preload" href="\/assets\/fonts\/montserrat-latin.woff2" as="font"[^>]+fetchpriority="high"/);
   assert.ok(!homeRule.includes(".r4-hero"));
   assert.match(pokerMarkup,/class="hero-card"/);
   assert.match(homeRule,/content-visibility:auto/);
@@ -116,7 +117,7 @@ test("Poker offscreen thumbnails are nonblocking but restored after first paint 
  // Visible first-screen hero, cookie consent and navigation remain render-blocking.
  for (const href of ["cookie-consent.css?v=r3","poker-treningowy.css?v=corr-r1",
    "unified-subpage-hero.css?v=r2","academy-global-qa.css?v=corr-r1",
-   "global-header-r1.css?v=r3"]){
+   "subpage-header-bundle.css?v=r2"]){
    assert.match(html,new RegExp('<link rel="stylesheet" href="/assets/'+href.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'">'));
  }
  assert.doesNotMatch(css,/\.gcc-dialog|\.hero-card|\.site-header/);
