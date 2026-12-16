@@ -25,9 +25,11 @@ for (const file of htmlFiles) {
   }
 
   const policy = match[1];
+  const standaloneContact = rel === 'maintenance-site/kontakt/index.html';
+  const selfOnlyScripts = standaloneContact || rel === 'maintenance-site/newsletter/index.html';
   for (const required of [
     "default-src 'none'",
-    rel === "maintenance-site/newsletter/index.html" ? "script-src 'self'" : "script-src 'self' https://www.googletagmanager.com",
+    selfOnlyScripts ? "script-src 'self'" : "script-src 'self' https://www.googletagmanager.com",
     "style-src 'self'",
     "font-src 'self'",
     "base-uri 'none'",
@@ -41,12 +43,13 @@ for (const file of htmlFiles) {
     }
   }
 
-  if (rel === 'maintenance-site/newsletter/index.html') {
+  if (selfOnlyScripts) {
     const script = policy.split(';').map(value => value.trim()).find(value => value.startsWith('script-src '));
-    if (script !== "script-src 'self'") errors.push(`${rel}: mailbox proof page must forbid third-party scripts`);
+    if (script !== "script-src 'self'") errors.push(`${rel}: standalone form must forbid third-party scripts`);
   }
 
   const hasContactUi =
+    standaloneContact ||
     html.includes('data-modal="contact"') ||
     html.includes('data-contact-modal-style') ||
     html.includes('/assets/contact-modal.css');
