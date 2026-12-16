@@ -571,12 +571,17 @@ test.describe('Sticky mobile header', () => {
       }
       await bar.locator('#home-menu > summary').tap();
       await expect(bar.locator('#home-menu nav')).toBeInViewport();
+      await expect(home.locator('main')).toBeHidden();
       await bar.locator('[data-menu-search]').tap();
+      await expect(bar.locator('#home-menu')).toHaveJSProperty('open', false);
+      await expect(bar.locator('#home-search')).toHaveJSProperty('open', true);
       const search = bar.getByRole('searchbox');
       await expect(search).toBeInViewport();
       await bar.locator('#home-search > summary').tap();
       await expect(search).toBeHidden();
+      await expect(bar.locator('.header-tools > details[open]')).toHaveCount(0);
       await expect(home.locator('main')).toBeVisible();
+      await expect(board).toBeVisible();
       expect(await page.evaluate(() => scrollY)).toBeCloseTo(middle, 0);
       expect((await bar.boundingBox()).y).toBe(0);
     });

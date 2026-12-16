@@ -2720,9 +2720,10 @@ header.site #home-search .header-popover {
   scroll-margin-top: 57px;
 }
 /* Hide gameplay and footer behind either open header panel, including
-   the period before the lazy search engine has loaded. Preserve geometry. */
-header.site:has(:is(#home-menu, #home-search)[open]) ~ :is(main, footer),
-header.site:has(:is(#home-menu, #home-search)[open]) ~ :is(main, footer) * {
+   the period before the lazy search engine has loaded. Match the common
+   parent so WebKit restores the content when the last panel closes. */
+.mobile-document:has(.header-tools > details[open]) > :is(main, footer),
+.mobile-document:has(.header-tools > details[open]) > :is(main, footer) * {
   visibility: hidden !important;
   pointer-events: none !important;
 }
