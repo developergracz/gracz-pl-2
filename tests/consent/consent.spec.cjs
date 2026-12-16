@@ -683,6 +683,41 @@ test.describe('Sticky mobile header — moving demo piece layers', () => {
   }
 });
 
+
+// Owner-approved mobile footer: compact headers, original destinations and cookie action.
+test.describe('Sticky mobile header — mobile homepage footer', () => {
+  test.use({isMobile:true,hasTouch:true});
+  for (const width of [320,390,430]) {
+    test('footer groups, links and cookie action at ' + width + 'px', async ({page}) => {
+      await page.setViewportSize({width,height:844});
+      await page.goto(process.env.LIVE_MOBILE_HEADER === '1' ? 'https://gracz.pl/' : '/');
+      await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+      const footer = page.locator('#next-mobile-home .mobile-home-footer');
+      await expect(footer.locator('.mobile-footer-group')).toHaveCount(2);
+      await expect(footer.getByText('Dla graczy',{exact:true})).toHaveCount(0);
+      await expect(footer.getByText('Gry. Wiedza. Społeczność.',{exact:true})).toHaveCount(0);
+      await expect(footer.getByRole('link',{name:'O gracz.pl',exact:true})).toHaveAttribute('href','/o-gracz-pl/');
+      await expect(footer.getByRole('link',{name:'Newsletter',exact:true})).toHaveAttribute('href','/newsletter/');
+      await expect(footer.getByRole('link',{name:'Kontakt',exact:true})).toHaveAttribute('href','/kontakt/');
+      await expect(footer.getByRole('link',{name:'Regulamin',exact:true})).toHaveAttribute('href','https://gracz.pl/regulamin/');
+      await expect(footer.getByRole('link',{name:'Polityka prywatności',exact:true})).toHaveAttribute('href','https://gracz.pl/polityka-prywatnosci/');
+      await expect(footer.locator('.mobile-footer-brand')).toHaveText('gracz.pl');
+      await expect(footer.locator('.mobile-footer-brand')).toHaveCSS('color','rgb(255, 255, 255)');
+      await expect(footer.locator('.mobile-footer-brand b')).toHaveCSS('color','rgb(255, 59, 78)');
+      const layout = await footer.evaluate(el => [...el.querySelectorAll('.mobile-footer-group')].map(group => {
+        const heading = group.querySelector('.mobile-footer-heading'), links = group.querySelector('.mobile-footer-links');
+        return heading.getBoundingClientRect().width < links.getBoundingClientRect().width &&
+          [...links.children].every(row => row.getBoundingClientRect().height >= 44 && row.scrollWidth <= row.clientWidth + 1);
+      }));
+      expect(layout).toEqual([true,true]);
+      await footer.getByRole('button',{name:'Ustawienia cookies',exact:true}).click();
+      await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
+      await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+      await expect(page.locator('#gracz-cookie-consent')).toBeHidden();
+    });
+  }
+});
+
 test('Mobile homepage waits for its styles before showing the first view', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   let releaseStyles, observeStyles;
@@ -939,7 +974,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r1');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
