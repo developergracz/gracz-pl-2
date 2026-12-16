@@ -41,7 +41,15 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/.consent-e2e/node_modules
           LIVE_MOBILE_HEADER: '1'
-        run: ./.consent-e2e/node_modules/.bin/playwright test --config=tests/consent/playwright.config.cjs --grep "Mobile header keeps"
+        run: ./.consent-e2e/node_modules/.bin/playwright test --config=tests/consent/playwright.config.cjs --grep "Mobile header keeps|Sticky mobile header"
+      - name: Check sticky mobile header in WebKit
+        env:
+          NODE_PATH: ${{ github.workspace }}/.consent-e2e/node_modules
+          HEADER_WEBKIT: '1'
+          LIVE_MOBILE_HEADER: ${{ inputs.live_mobile_header && '1' || '0' }}
+        run: |
+          ./.consent-e2e/node_modules/.bin/playwright install --with-deps webkit
+          ./.consent-e2e/node_modules/.bin/playwright test --config=tests/consent/playwright.config.cjs --grep "Sticky mobile header" --output=.consent-e2e/webkit-results
       - name: Capture R2 hero screenshots
         if: always()
         uses: actions/upload-artifact@v4

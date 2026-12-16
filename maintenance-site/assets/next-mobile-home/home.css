@@ -1059,9 +1059,11 @@ header.site summary:focus-visible {
     padding-inline: 8px;
   }
 }
-/* Floating header controls do not take space in the homepage content flow. */
+/* Keep the mobile bar in flow and above gameplay, with or without a panel open. */
 header.site {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 45;
   padding-block: 6px;
   gap: 4px;
 }
@@ -2713,11 +2715,9 @@ header.site #home-search .header-popover {
   text-decoration: underline;
 }
 
-/* Homepage menu: compact buttons on an opaque surface covering all gameplay. */
-header.site:has(:is(#home-menu, #home-search)[open]) {
-  position: sticky;
-  top: 0;
-  z-index: 45;
+/* Leave the bar clear when moving to a link or control by keyboard. */
+:is(main, footer) :is(a, button, [id]) {
+  scroll-margin-top: 57px;
 }
 /* Hide gameplay and footer behind either open header panel, including
    the period before the lazy search engine has loaded. Preserve geometry. */

@@ -529,6 +529,58 @@ test('Mobile header keeps all five targets and both labels inside the 57px bar',
   }
 });
 
+test.describe('Sticky mobile header', () => {
+  test.use({ isMobile: true, hasTouch: true });
+
+  for (const [width, height] of [[320,720], [360,800], [375,812], [390,844], [412,915], [430,932]]) {
+    test(`stays above the boards and keeps controls usable at ${width}px`, async ({ page, browserName }) => {
+      await page.setViewportSize({ width, height });
+      const response = await page.goto(process.env.LIVE_MOBILE_HEADER === '1' ? 'https://gracz.pl/' : '/');
+      expect(response.status()).toBe(200);
+      const home = page.locator('#next-mobile-home');
+      const bar = home.locator('header.site');
+      await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
+      await expect(home.locator('dialog.account-dialog')).toBeAttached();
+      await page.evaluate(() => document.fonts.ready);
+
+      // Measure before tapping or taking locator screenshots, which can auto-scroll the page.
+      const board = home.locator('.board').first();
+      const start = (await board.boundingBox()).y;
+      const bottom = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      const middle = Math.round(start);
+      expect(bottom).toBeGreaterThan(middle);
+      for (const y of [0, 60, middle, bottom, middle]) {
+        await page.evaluate(top => window.scrollTo(0, top), y);
+        await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
+        expect(await bar.boundingBox()).toEqual({ x: 0, y: 0, width, height: 57 });
+        expect((await board.boundingBox()).y).toBeCloseTo(start - y, 0);
+        expect(await bar.evaluate(el => {
+          const root = el.getRootNode();
+          return [12, innerWidth / 2, innerWidth - 12].every(x => el.contains(root.elementFromPoint(x, 28)));
+        })).toBe(true);
+      }
+      await page.screenshot({ path: `test-results/home-r4/sticky-${browserName}-${width}.png` });
+      for (const view of ['login', 'register']) {
+        await bar.locator(`[data-account-open="${view}"]`).tap();
+        const dialog = home.locator('dialog.account-dialog:modal');
+        await expect(dialog.locator(`[data-view="${view}"]`)).toBeVisible();
+        await dialog.locator('.dialog-close').tap();
+        await expect(dialog).toHaveCount(0);
+      }
+      await bar.locator('#home-menu > summary').tap();
+      await expect(bar.locator('#home-menu nav')).toBeInViewport();
+      await bar.locator('[data-menu-search]').tap();
+      const search = bar.getByRole('searchbox');
+      await expect(search).toBeInViewport();
+      await bar.locator('#home-search > summary').tap();
+      await expect(search).toBeHidden();
+      await expect(home.locator('main')).toBeVisible();
+      expect(await page.evaluate(() => scrollY)).toBeCloseTo(middle, 0);
+      expect((await bar.boundingBox()).y).toBe(0);
+    });
+  }
+});
+
 test('Mobile homepage waits for its styles before showing the first view', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   let releaseStyles, observeStyles;
@@ -785,7 +837,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r1');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
