@@ -1,0 +1,12 @@
+/* Shared four-action row, with the same control styles as the approved home. */
+.global-mobile-actions {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 5px 10px 6px;
+  background: var(--gp-bg);
+}
+.mobile-document:has(header details[open]) .global-mobile-actions {
+  visibility: hidden;
+  pointer-events: none;
+}

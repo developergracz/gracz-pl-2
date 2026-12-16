@@ -34,3 +34,7 @@ writes are required.
 node tests/consent/global-mobile.cjs chromium
 node tests/consent/global-mobile.cjs webkit
 ```
+
+The four-action row uses a separate `assets/global-mobile-actions.css` only
+inside shared subpage headers. Do not append these rules to the critical
+homepage stylesheet. The canonical home must never request the extra sheet.
