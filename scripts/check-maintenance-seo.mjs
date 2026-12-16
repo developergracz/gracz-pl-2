@@ -467,7 +467,7 @@ for (const page of sharedHeaderPages) {
       searchDisclosure.includes('id="home-public-search"') &&
       !/<a\b[^>]*href="\/szukaj\//i.test(searchDisclosure),
       "homepage: the mobile magnifier must open the inline public search without a legacy redirect");
-    requireCheck(mobileHeader.includes('<a href="/szukaj/">Wyszukiwarka</a>'),
+    requireCheck(/<a\b[^>]*href="\/szukaj\/"[^>]*>Wyszukiwarka<\/a>/i.test(mobileHeader),
       "homepage: the existing secondary menu search link must remain available");
   }
 }

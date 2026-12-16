@@ -2649,3 +2649,80 @@ header.site #home-search .header-popover {
   padding: 8px;
   text-decoration: underline;
 }
+
+/* Homepage menu: compact buttons in the existing GRACZ control system. */
+header.site #home-menu .menu-button-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  width: min(320px, calc(100vw - 16px));
+}
+header.site #home-menu:not([open]) .menu-button-grid {
+  display: none;
+}
+header.site #home-menu .menu-button-grid > a.menu-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--gp-control-h);
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--gp-surface);
+  color: var(--gp-text);
+  border: 1px solid var(--gp-line-strong);
+  border-radius: var(--gp-radius-md);
+  box-shadow: var(--gp-raise-neutral);
+  transition: var(--gp-transition-control);
+}
+/* Match the existing Quick Start control; do not stretch the blue button. */
+header.site #home-menu .menu-button-grid > a.menu-priority {
+  display: inline-flex;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  border-radius: var(--gp-radius-md);
+  background: var(--quick-start-blue);
+  border-color: var(--quick-start-blue);
+  color: var(--gp-text);
+  box-shadow: 0 var(--gp-edge) 0 #568fb0, var(--gp-shadow-xs);
+}
+@media (max-width: 350px) {
+  header.site #home-menu .menu-button-grid > a.menu-priority {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}
+@media (hover: hover) {
+  header.site #home-menu .menu-button-grid > a.menu-button:hover {
+    background: var(--gp-surface);
+    border-color: var(--gp-primary);
+    color: var(--gp-text);
+  }
+  header.site #home-menu .menu-button-grid > a.menu-priority:hover {
+    background: var(--quick-start-blue-hover);
+    border-color: var(--quick-start-blue);
+  }
+}
+header.site #home-menu .menu-button-grid > a.menu-button:active {
+  transform: translateY(var(--gp-press-y));
+  box-shadow: var(--gp-raise-neutral-pressed);
+}
+header.site #home-menu .menu-button-grid > a.menu-priority:active {
+  box-shadow: 0 1px 0 #568fb0;
+}
+header.site #home-menu .menu-button-grid > span,
+header.site #home-menu .menu-button-grid > p {
+  grid-column: 1 / -1;
+}
