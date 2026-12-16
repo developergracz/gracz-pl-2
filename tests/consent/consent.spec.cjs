@@ -981,7 +981,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r3');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r3-pause-r1');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
@@ -1141,4 +1141,27 @@ test('Sticky mobile header and footer on every public document', async ({ browse
   execFileSync(process.execPath, ['tests/consent/global-mobile.cjs', browserName], {
     stdio: 'inherit',
   });
+});
+
+
+test('Mobile board pause icons stop and resume all demos without a separate row', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+  const home=page.locator('#next-mobile-home');
+  const toggles=home.locator('.demo-pause-toggle');
+  await expect(toggles).toHaveCount(3);
+  await expect(home.locator('.demo-actions')).toHaveCount(0);
+  await expect.poll(() => home.locator('.card').first().getAttribute('data-step')).not.toBeNull();
+  await toggles.first().click();
+  await expect(toggles).toHaveCount(3);
+  for(const b of await toggles.all()) await expect(b).toHaveAttribute('aria-pressed','true');
+  const snapshot=()=>home.locator('.card').evaluateAll(cards=>cards.map(c=>[c.dataset.step,...Array.from(c.querySelectorAll('.clocks b'),n=>n.textContent)]));
+  const stopped=await snapshot();
+  await page.waitForTimeout(1800);
+  expect(await snapshot()).toEqual(stopped);
+  await toggles.nth(1).click();
+  for(const b of await toggles.all()) await expect(b).toHaveAttribute('aria-pressed','false');
+  await expect.poll(snapshot,{timeout:6000}).not.toEqual(stopped);
 });

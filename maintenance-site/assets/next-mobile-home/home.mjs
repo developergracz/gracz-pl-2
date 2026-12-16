@@ -91,7 +91,7 @@ export function mountMobileHome(root) {
       last = 0,
       paused = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
-      button = root.querySelector("#pause");
+      buttons = [...root.querySelectorAll(".demo-pause-toggle")];
     function stopped() {
       return paused || reduced.matches || document.hidden;
     }
@@ -250,12 +250,18 @@ export function mountMobileHome(root) {
         } else openGame();
       };
     }
-    button.onclick = () => {
-      paused = !paused;
-      button.textContent = paused ? "Wznów pokaz" : "Wstrzymaj pokaz";
-      button.setAttribute("aria-pressed", String(paused));
-      schedule();
-    };
+    buttons.forEach(button => {
+      button.onclick = () => {
+        paused = !paused;
+        for (const control of buttons) {
+          const label = paused ? "Wznów pokaz" : "Wstrzymaj pokaz";
+          control.setAttribute("aria-pressed", String(paused));
+          control.setAttribute("aria-label", label);
+          control.title = label;
+        }
+        schedule();
+      };
+    });
     document.addEventListener("visibilitychange", schedule);
     reduced.addEventListener("change", schedule);
     schedule();
