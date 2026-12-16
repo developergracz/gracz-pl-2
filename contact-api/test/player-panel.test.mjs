@@ -82,6 +82,8 @@ test('panel renders nine documented sections and syntactically valid browser Jav
     assert.equal(res.headers['Cache-Control'],'no-store');
     if(path.endsWith('/')) {
       assert.match(res.body,/noindex,nofollow,noarchive/);
+      assert.ok(res.body.includes('href="https://gracz.pl/kontakt/">Kontakt z administracją'));
+      assert.ok(!res.body.includes('href="mailto:kontakt@gracz.pl">Kontakt z administracją'));
       assert.equal((res.body.match(/data-section="/g)||[]).length,13);
     }
     if(path.endsWith('.js'))new Script(res.body);
