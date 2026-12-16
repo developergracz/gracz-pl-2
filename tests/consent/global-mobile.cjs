@@ -110,6 +110,13 @@ async function check(page,url,reference) {
   await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
   await page.waitForFunction(()=>scrollY>0 || document.documentElement.scrollHeight<=innerHeight);
   assert.equal((await bar.boundingBox()).y,0,'sticky');
+  // Related cards may finish loading below the fold on the first scroll.
+  await page.waitForFunction(el=>{
+    scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
+    const button=document.querySelector('.sticky-mobile-nav-toggle.is-enabled');
+    const limit=button?.offsetWidth ? button.getBoundingClientRect().top : innerHeight;
+    return el.getBoundingClientRect().bottom<=limit;
+  },await page.locator(footer).elementHandle());
   await page.locator(footer).evaluate(el=>{
     const link=[...el.querySelectorAll('a')].find(a=>a.textContent.trim()==='Kontakt');
     if(!link||link.pathname!=='/kontakt/')throw Error('contact');

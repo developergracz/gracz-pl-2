@@ -1,6 +1,6 @@
 // The approved homepage stays directly deployable (Render publishes without a build).
 // Regenerate the shared browser entry from its markup and handlers, never from a network response.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 const site = new URL('../maintenance-site/', import.meta.url);
 const read = file => readFileSync(new URL(file, site), 'utf8');
@@ -33,16 +33,12 @@ const target = 'assets/global-mobile.js';
 if (process.argv.includes('--check')) assert.equal(result, read(target), 'Rebuild '+target);
 else writeFileSync(new URL(target, site), result);
 
-// Discover the shadow stylesheet during HTML parsing. Otherwise its request
-// waits for all preceding deferred scripts, including page-specific behavior.
-const preload = '<link rel="preload" as="style" data-mobile-style fetchpriority="low" href="'+style[1]+'" media="'+style[2]+'">';
-for (const file of readdirSync(site, {recursive:true})) {
-  if (!file.endsWith('/index.html') || /^(paneladmina?|systemadmin)\//.test(file)) continue;
-  const html = read(file);
-  const updated = html.replace(/  <link rel="preload" as="style" data-mobile-style [^>]+>\n/g, '')
-    .replace('  <link rel="stylesheet" href="/assets/global-mobile.css?v=r1">',
-      '  '+preload+'\n  <link rel="stylesheet" href="/assets/global-mobile.css?v=r1">');
-  assert(updated.includes(preload), 'Missing mobile style in '+file);
-  if (process.argv.includes('--check')) assert(updated === html, 'Refresh mobile preload in '+file);
-  else if (updated !== html) writeFileSync(new URL(file, site), updated);
-}
+
+// Keep one render-blocking header request on pages which already load
+// the desktop header. Contact documents use the standalone host styles.
+const styles = 'assets/global-header-r1.css';
+const boundary = '/* Generated host styles from global-mobile.css */';
+const original = read(styles);
+const combined = original.split(boundary)[0].trimEnd()+'\n\n'+boundary+'\n'+read('assets/global-mobile.css');
+if (process.argv.includes('--check')) assert(combined === original, 'Rebuild '+styles);
+else writeFileSync(new URL(styles, site), combined);
