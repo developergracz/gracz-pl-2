@@ -174,6 +174,22 @@ async function check(page,url,reference) {
         await page.close();
       }
     }
+    // A failed bootstrap, entry or shadow stylesheet must not strand navigation.
+    for (const blocked of [
+      ['**/assets/global-mobile-boot.js*','**/assets/global-mobile.js*'],
+      ['**/assets/global-mobile.js*'],
+      ['**/assets/next-mobile-home/home.min.css*'],
+    ]) {
+      const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+      try {
+        for (const pattern of blocked) await page.route(pattern, route => route.abort());
+        await page.goto(www+'/kontakt/');
+        await page.locator('body > header').waitFor({state:'visible',timeout:12000});
+        await page.locator('body > footer').waitFor({state:'visible',timeout:12000});
+        assert.equal(await page.locator(header).count(),0);
+        console.log('PASS legacy fallback',name,blocked.join(','));
+      } finally { await page.close(); }
+    }
     await Promise.all([worker(),worker(),worker()]);
   } finally {await browser.close();}
   console.log({routes:routes.length,cases:routes.length*widths.length,failed:failures.length});

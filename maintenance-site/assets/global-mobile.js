@@ -8,6 +8,17 @@
   const footer = document.querySelector('[data-global-footer]');
   if (!header || !footer || header.shadowRoot) return;
 
+  const state = document.documentElement.dataset;
+  let loaded = 0;
+  let wired = false;
+  function fallback() {
+    state.globalMobile = 'fallback';
+    document.body.dataset.mobileFallback = '';
+  }
+  function ready() {
+    if (wired && loaded === 2 && state.globalMobile === 'pending') state.globalMobile = 'ready';
+  }
+
   function render(host, markup) {
     const shadow = host.attachShadow({mode:'open'});
     const style = document.createElement('link');
@@ -23,10 +34,10 @@
         link.href = new URL(link.getAttribute('href'), 'https://gracz.pl/').href;
       }
     }
-    style.addEventListener('error', () => document.body.dataset.mobileFallback = '');
+    style.addEventListener('error', fallback, {once:true});
     // Do not transition from unstyled inherited page colours on a cold load.
     container.hidden = true;
-    style.addEventListener('load', () => { container.hidden = false; }, {once:true});
+    style.addEventListener('load', () => { container.hidden = false; loaded++; ready(); }, {once:true});
     shadow.append(style, container);
     return shadow;
   }
@@ -118,8 +129,10 @@ function mountAccountDialogs(root) {
 
 
   function mount() {
-    if (!mobile.matches) return;
+    if (!mobile.matches || state.globalMobile === 'fallback') return;
     mobile.removeEventListener('change', mount);
+    state.globalMobile = 'pending';
+    setTimeout(() => { if (state.globalMobile === 'pending') fallback(); }, 5000);
     const root = render(header, components.header);
     const bottom = render(footer, components.footer);
     mountAccountDialogs(root);
@@ -283,6 +296,8 @@ function mountAccountDialogs(root) {
       }
       window.GraczCookieConsent.open();
     });
+    wired = true;
+    ready();
   }
   mobile.addEventListener('change', mount);
   mount();
