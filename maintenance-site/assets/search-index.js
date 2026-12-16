@@ -35,6 +35,10 @@
   add({title:'Regulamin serwisu',url:'/regulamin/',category:'informacje',type:'Dokument',description:'Zasady korzystania z gracz.pl, kont, gier, społeczności i fair play.',keywords:'regulamin zasady serwis prawo konto fair play reklamacje moderacja',priority:90});
   add({title:'Polityka prywatności',url:'/polityka-prywatnosci/',category:'informacje',type:'Prywatność',description:'RODO, dane osobowe, cookies, localStorage, Render, Resend i bezpieczeństwo.',keywords:'polityka prywatności prywatnosc rodo dane osobowe cookies localstorage render resend bezpieczeństwo bezpieczenstwo',priority:92});
 
+  // Chess uses the same public game destination as the mobile homepage.
+  add({title:'Szachy — gra z botem',url:'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot',category:'gry',type:'Gra',game:'szachy',description:'Otwórz grę w szachy z komputerowym przeciwnikiem.',keywords:'szachy szach chess szachowa gra w szachy z botem komputer',priority:100});
+  add({title:'Szachy — gra ze znajomymi',url:'https://gracz-next-mobile-panel.onrender.com/panel-gracza/?gra=szachy#znajomi',category:'gry',type:'Panel gracza',game:'szachy',description:'Przejdź do sekcji gry ze znajomymi w panelu gracza.',keywords:'szachy chess znajomi zaproszenie panel gracza',priority:85});
+
   add({title:'Poker Academy',url:'/gry/poker-treningowy/',category:'academy',type:'Academy',game:'poker',description:'Texas Hold’em: zasady, pozycje, układy, pot odds, quizy i trening decyzji.',keywords:'poker academy texas holdem hold em karty pozycja blindy pot odds quiz strategia',priority:100});
   add({title:'Zasady Texas Hold’em',url:'/gry/poker-treningowy/zasady/',category:'zasady',type:'Zasady',game:'poker',description:'Blindy, preflop, flop, turn, river, showdown, all-in i pule boczne.',keywords:'poker texas holdem zasady preflop flop turn river showdown all in blindy',priority:99});
   [
