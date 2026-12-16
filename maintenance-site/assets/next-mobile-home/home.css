@@ -2680,10 +2680,29 @@ header.site #home-menu .menu-button-grid > a.menu-button {
   box-shadow: var(--gp-raise-neutral);
   transition: var(--gp-transition-control);
 }
+/* Match the existing Quick Start control; do not stretch the blue button. */
 header.site #home-menu .menu-button-grid > a.menu-priority {
+  display: inline-flex;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  border-radius: var(--gp-radius-md);
   background: var(--quick-start-blue);
   border-color: var(--quick-start-blue);
+  color: var(--gp-text);
   box-shadow: 0 var(--gp-edge) 0 #568fb0, var(--gp-shadow-xs);
+}
+@media (max-width: 350px) {
+  header.site #home-menu .menu-button-grid > a.menu-priority {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
 }
 @media (hover: hover) {
   header.site #home-menu .menu-button-grid > a.menu-button:hover {

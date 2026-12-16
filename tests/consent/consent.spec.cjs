@@ -225,6 +225,11 @@ for (const width of [320, 390, 680, 681]) {
         await expect(menuNav.locator('a.menu-priority')).toHaveCount(1);
         await expect(menuNav.locator('a.menu-button')).toHaveCount(16);
         await expect(menuItems.first()).toHaveCSS('background-color','rgb(169, 221, 255)');
+        const buttonStyle=el=>{
+          const s=getComputedStyle(el);
+          return Object.fromEntries(['backgroundColor','borderRadius','borderColor','boxShadow','fontSize','fontWeight','paddingLeft','paddingRight','minHeight','color'].map(k=>[k,s[k]]));
+        };
+        expect(await menuItems.first().evaluate(buttonStyle)).toEqual(await mobile.locator('.intro-row .quick-start-link').evaluate(buttonStyle));
         for(const link of await menuNav.locator('a.menu-button:not(.menu-priority)').all()){
           await expect(link).toHaveCSS('background-color','rgb(255, 255, 255)');
           await expect(link).toHaveCSS('border-radius','8px');
@@ -613,7 +618,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r2');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r3');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
