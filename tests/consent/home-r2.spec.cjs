@@ -1582,7 +1582,8 @@ test('Four mobile homepage actions follow approved order and colors without over
       for(let i=0;i<4;i++){
         const link=links.nth(i);await expect(link).toHaveCSS('background-color',colors[i]);
         const rect=await link.boundingBox();
-        expect(rect.height).toBeGreaterThanOrEqual(44);
+        const play=await page.locator('#next-mobile-home .card .play').first().boundingBox();
+        expect(Math.abs(rect.height-play.height)).toBeLessThanOrEqual(1);
         expect(rect.x).toBeGreaterThanOrEqual(0);
         expect(rect.x+rect.width).toBeLessThanOrEqual(width+1);
         expect(await link.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
@@ -1599,5 +1600,5 @@ test('Four mobile homepage actions follow approved order and colors without over
 
 test('Mobile homepage headline has the approved stronger weight',async({browser})=>{
   const ctx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true});
-  try{const page=await ctx.newPage();await page.goto('/');const heading=page.locator('#next-mobile-home .mobile-home-heading');await expect(heading).toHaveText('Zostań najlepszym graczem');await expect(heading).toHaveCSS('font-weight','800');expect(await heading.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);}finally{await ctx.close();}
+  try{const page=await ctx.newPage();await page.goto('/');const heading=page.locator('#next-mobile-home .mobile-home-heading');await expect(heading).toHaveText('Zostań najlepszym graczem');await expect(heading).toHaveCSS('font-weight','800');await expect(heading).toHaveCSS('-webkit-text-stroke-width','0px');expect(await heading.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);}finally{await ctx.close();}
 });
