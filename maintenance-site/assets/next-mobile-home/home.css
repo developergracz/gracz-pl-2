@@ -2654,9 +2654,16 @@ header.site #home-search .header-popover {
 header.site #home-menu .menu-button-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
   gap: 8px;
   padding: 10px;
   width: min(320px, calc(100vw - 16px));
+  /* Keep the opaque menu surface over the visible game console, not just
+     over the option rows. Reserve the 57px header and the bottom safe area. */
+  height: max(0px, calc(100dvh - 65px - max(8px, env(safe-area-inset-bottom))));
+  max-height: max(0px, calc(100dvh - 65px - max(8px, env(safe-area-inset-bottom))));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 header.site #home-menu:not([open]) .menu-button-grid {
   display: none;

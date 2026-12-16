@@ -249,6 +249,21 @@ for (const width of [320, 390, 680, 681]) {
         expect(firstButton.width).toBeLessThan(180);
         await expect(menuItems.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start');
         await expect(menuItems.first()).toBeInViewport();
+        await expect(menuNav).toHaveCSS('background-color','rgb(255, 255, 255)');
+        const checkMenuBottom=async height=>{
+          const rect=await menuNav.boundingBox();
+          expect(rect.y+rect.height).toBeGreaterThanOrEqual(height-24);
+          expect(rect.y+rect.height).toBeLessThanOrEqual(height);
+          expect(rect.y).toBeGreaterThanOrEqual(44);
+        };
+        await checkMenuBottom(844);
+        await page.setViewportSize({width,height:568});
+        await checkMenuBottom(568);
+        await menuItems.last().scrollIntoViewIfNeeded();
+        await expect(menuItems.last()).toBeInViewport();
+        await menuNav.evaluate(el=>{el.scrollTop=0;});
+        await page.setViewportSize({width,height:844});
+        await expect(menuItems.first()).toBeInViewport();
         await menu.locator(':scope > summary').click();
         await expect(menuNav).toBeHidden();
         const search = mobile.locator('#home-search');
@@ -623,7 +638,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r4');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r5');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
