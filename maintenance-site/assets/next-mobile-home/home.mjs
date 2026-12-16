@@ -22,11 +22,11 @@ export function mountMobileHome(root) {
     if (!privateGames) return null;
     switch (game) {
       case "szachy":
-        return "https://graj.gracz.pl/gry/szachy/lokalnie/";
+        return "https://graj.gracz.pl/gry/szachy/lokalnie/?zapros=1";
       case "warcaby":
-        return "https://graj.gracz.pl/gry/warcaby/";
+        return "https://graj.gracz.pl/gry/warcaby/?zapros=1";
       case "gomoku":
-        return "https://graj.gracz.pl/gry/gomoku/boty/";
+        return "https://graj.gracz.pl/gry/gomoku/boty/?zapros=1";
       default:
         return null;
     }
