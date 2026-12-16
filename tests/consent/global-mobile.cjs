@@ -58,6 +58,12 @@ async function check(page,url,reference) {
   }
   if(url.includes('/panel-gracza/#'))await page.locator('[data-panel-section="'+url.split('#')[1]+'"]').waitFor();
   const actual = await snapshot(page);
+  // The added stylesheet must never be requested by the canonical homepage.
+  if(url===www+'/') {
+    assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/assets/global-mobile-actions.css')).length),0);
+  } else if(!url.includes('/portal/mobile-home-original-bots.html') && url!==portal+'/') {
+    assert.equal(await page.locator('[data-global-header] link[href^="/assets/global-mobile-actions.css"]').count(),1);
+  }
   const actions = page.locator('.intro-row:visible');
   await actions.waitFor();
   assert.equal(await actions.count(), 1, 'one action row: '+url);

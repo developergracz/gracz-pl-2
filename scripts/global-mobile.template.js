@@ -23,6 +23,15 @@
     const style = document.createElement('link');
     style.rel = 'stylesheet';
     style.href = components.stylesheet;
+    const sheets = [style];
+    // This small stylesheet belongs only to subpages with the extra action
+    // row. The homepage's critical stylesheet is kept byte-for-byte unchanged.
+    if (markup.includes('class="global-mobile-actions"')) {
+      const actionsStyle = document.createElement('link');
+      actionsStyle.rel = 'stylesheet';
+      actionsStyle.href = components.actionsStylesheet;
+      sheets.push(actionsStyle);
+    }
     const container = document.createElement('div');
     container.className = 'mobile-document';
     container.innerHTML = markup;
@@ -33,11 +42,16 @@
         link.href = new URL(link.getAttribute('href'), 'https://gracz.pl/').href;
       }
     }
-    style.addEventListener('error', fallback, {once:true});
-    // Do not transition from unstyled inherited page colours on a cold load.
+    // Wait for all styles in this host, including the subpage-only sheet.
     container.hidden = true;
-    style.addEventListener('load', () => { container.hidden = false; loaded++; ready(); }, {once:true});
-    shadow.append(style, container);
+    let pending = sheets.length;
+    for (const sheet of sheets) {
+      sheet.addEventListener('error', fallback, {once:true});
+      sheet.addEventListener('load', () => {
+        if (--pending === 0) { container.hidden = false; loaded++; ready(); }
+      }, {once:true});
+    }
+    shadow.append(...sheets, container);
     return shadow;
   }
 
