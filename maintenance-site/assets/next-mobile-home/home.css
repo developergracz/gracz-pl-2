@@ -3076,9 +3076,9 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
   min-height: 36px;
   margin: 0 0 3px;
   padding: 5px 13px 5px 24px;
-  border-radius: 13px;
-  color: #fff;
-  background: linear-gradient(130deg, #07545a, var(--gp-bar));
+  border-radius: 0;
+  color: var(--gp-bar);
+  background: transparent;
   font-size: clamp(16px, 4.5vw, 21px);
   font-weight: 800;
   line-height: 1.15;
@@ -3105,7 +3105,8 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
   font-weight: 800;
   letter-spacing: -1.5px;
   line-height: 1.12;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 25%), 0 2px 3px rgb(0 0 0 / 28%);
+  /* Keep the original white/red wordmark legible on the light canvas. */
+  text-shadow: -1px 0 1px #526765, 1px 0 1px #526765, 0 -1px 1px #526765, 0 1px 1px #526765;
 }
 .mobile-home-footer .mobile-footer-heading .mobile-footer-brand b {
   color: var(--gp-logo-red-on-dark);
@@ -3148,7 +3149,7 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
   flex: none;
 }
 .mobile-home-footer .mobile-footer-heading .footer-icon {
-  color: #fff;
+  color: var(--gp-bar);
 }
 .mobile-home-footer .footer-chevron {
   width: 18px;

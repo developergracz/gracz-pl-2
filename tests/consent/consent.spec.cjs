@@ -704,6 +704,11 @@ test.describe('Sticky mobile header — mobile homepage footer', () => {
       await expect(footer.locator('.mobile-footer-brand')).toHaveText('gracz.pl');
       await expect(footer.locator('.mobile-footer-brand')).toHaveCSS('color','rgb(255, 255, 255)');
       await expect(footer.locator('.mobile-footer-brand b')).toHaveCSS('color','rgb(255, 59, 78)');
+      for (const heading of await footer.locator('.mobile-footer-heading').all()) {
+        await expect(heading).toHaveCSS('background-image','none');
+        await expect(heading).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+      }
+      await expect(footer.locator('#mobile-footer-legal')).toHaveCSS('color','rgb(0, 59, 64)');
       const layout = await footer.evaluate(el => [...el.querySelectorAll('.mobile-footer-group')].map(group => {
         const heading = group.querySelector('.mobile-footer-heading'), links = group.querySelector('.mobile-footer-links');
         return heading.getBoundingClientRect().width < links.getBoundingClientRect().width &&
@@ -974,7 +979,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r1');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r2');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
