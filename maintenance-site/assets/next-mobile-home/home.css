@@ -2993,3 +2993,39 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
     padding-inline: 3px;
   }
 }
+
+/* Two-stage portrait homepage navigation. The placeholder preserves the
+   original game layout when the same four controls become fixed. */
+@media (max-width: 680px) and (orientation: portrait) {
+  .mobile-document[data-actions-docked] .intro::after {
+    content: "";
+    width: 100%;
+    height: 30px;
+  }
+  .mobile-document[data-actions-docked] .intro-row {
+    position: fixed;
+    top: 57px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 20px);
+    max-width: 660px;
+    z-index: 44;
+    background: var(--gp-bg);
+    box-shadow: 0 3px 0 3px var(--gp-bg);
+    touch-action: pinch-zoom;
+  }
+  .mobile-document[data-actions-docked][data-header-collapsed] > header.site {
+    transform: translateY(-100%);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .mobile-document[data-actions-docked][data-header-collapsed] .intro-row {
+    top: 0;
+  }
+  .mobile-document[data-actions-docked] :is(main, footer) :is(a, button, [id]) {
+    scroll-margin-top: 92px;
+  }
+  .mobile-document[data-actions-docked][data-header-collapsed] :is(main, footer) :is(a, button, [id]) {
+    scroll-margin-top: 35px;
+  }
+}
