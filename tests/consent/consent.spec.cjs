@@ -552,7 +552,9 @@ test.describe('Sticky mobile header', () => {
       for (const y of [0, 60, middle, bottom, middle]) {
         await page.evaluate(top => window.scrollTo(0, top), y);
         await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
-        expect(await bar.boundingBox()).toEqual({ x: 0, y: 0, width, height: 57 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const bounds = await bar.evaluate(el => el.getBoundingClientRect().toJSON());
+        expect(bounds).toMatchObject({ x: 0, y: 0, width, height: 57 });
         expect((await board.boundingBox()).y).toBeCloseTo(start - y, 0);
         expect(await bar.evaluate(el => {
           const root = el.getRootNode();

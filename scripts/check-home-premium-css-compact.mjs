@@ -64,7 +64,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   const stylesheetTags=[...html.split("</head>",1)[0].matchAll(/<link rel="stylesheet" href="([^"]+)"/g)];
   // The R4 canvas sheet is the sole additional render-blocking asset.
   assert.equal(stylesheetTags.length,3,"Only the early canvas, original fallback and approved hero stylesheet are permitted");
-  assert.equal(stylesheetTags[0][1],"/assets/home-first-canvas-r4.css?v=r7",
+  assert.equal(stylesheetTags[0][1],"/assets/home-first-canvas-r4.css?v=r8",
     "The early mobile canvas must precede the legacy stylesheets");
   const canvas=fs.readFileSync("maintenance-site/assets/home-first-canvas-r4.css","utf8");
   assert.ok(Buffer.byteLength(canvas)<=1024 && !/@import\b|url\s*\(/i.test(canvas),
