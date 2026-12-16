@@ -2778,6 +2778,8 @@ header.site #home-menu .menu-button-grid > p {
 
 /* Games is a permanently gold menu control, using the Create Table tokens. */
 header.site #home-menu .menu-button-grid > a.menu-games {
+  font-size: 16px;
+  font-weight: 800;
   background: var(--gp-premium);
   border-color: var(--gp-premium);
   color: var(--gp-text);
@@ -2791,4 +2793,14 @@ header.site #home-menu .menu-button-grid > a.menu-games {
 }
 header.site #home-menu .menu-button-grid > a.menu-games:active {
   box-shadow: var(--gp-raise-premium-pressed);
+}
+
+/* Follow the finger across every menu button, including the two priority links.
+   A touch highlight is temporary; the normal blue/gold/white colors return. */
+header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
+  background: #ffc4c9 !important;
+  border-color: #e58b94 !important;
+  color: var(--gp-text);
+  transition: none;
+  box-shadow: var(--gp-raise-neutral);
 }

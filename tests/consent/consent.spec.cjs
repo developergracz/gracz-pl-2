@@ -231,7 +231,8 @@ for (const width of [320, 390, 680, 681]) {
         };
         expect(await menuItems.first().evaluate(buttonStyle)).toEqual(await mobile.locator('.intro-row .quick-start-link').evaluate(buttonStyle));
         await expect(menuItems.first()).toHaveCSS('font-size','16px');
-        await expect(menuItems.nth(1)).toHaveCSS('font-size','13px');
+        await expect(menuItems.nth(1)).toHaveCSS('font-size','16px');
+        await expect(menuItems.nth(1)).toHaveCSS('font-weight','800');
         const createTableColor=await mobile.locator('.intro-row .create-table-link').evaluate(el=>getComputedStyle(el).backgroundColor);
         await expect(menuNav.locator('a.menu-games')).toHaveCount(1);
         await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
@@ -264,6 +265,33 @@ for (const width of [320, 390, 680, 681]) {
         }
         await expect(secondaryButton).toHaveCSS('background-color','rgb(255, 255, 255)');
         await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
+        await expect(page).toHaveURL(root);
+        // Dispatch touch events on the original contact target, as browsers do
+        // during a gesture. Hit-testing must follow the moving coordinates.
+        await expect(mobile.locator('dialog.chat-dialog')).toBeAttached();
+        const touch = async (type, box) => menuItems.first().evaluate((el, {type, box}) => {
+          const event = new Event(type, {bubbles:true, composed:true, cancelable:true});
+          const point = {identifier:7,clientX:box.x+box.width/2,clientY:box.y+box.height/2};
+          Object.defineProperty(event,'touches',{value:type==='touchend'||type==='touchcancel'?[]:[point]});
+          return el.dispatchEvent(event);
+        }, {type, box});
+        const pink='rgb(255, 196, 201)';
+        await touch('touchstart',firstButton);
+        await expect(menuItems.first()).toHaveCSS('background-color',pink);
+        await touch('touchmove',secondButton);
+        await expect(menuItems.nth(1)).toHaveCSS('background-color',pink);
+        await expect(menuItems.first()).toHaveCSS('background-color','rgb(169, 221, 255)');
+        await touch('touchmove',thirdButton);
+        await expect(secondaryButton).toHaveCSS('background-color',pink);
+        await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
+        expect(await touch('touchend',thirdButton)).toBe(false);
+        await expect(menuNav.locator('[data-menu-touch]')).toHaveCount(0);
+        await expect(secondaryButton).toHaveCSS('background-color','rgb(255, 255, 255)');
+        await touch('touchstart',firstButton);
+        expect(await touch('touchend',firstButton)).toBe(true);
+        await touch('touchstart',firstButton);
+        await touch('touchcancel',firstButton);
+        await expect(menuNav.locator('[data-menu-touch]')).toHaveCount(0);
         await expect(page).toHaveURL(root);
         await expect(menuItems.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start');
         await expect(menuItems.first()).toBeInViewport();
@@ -693,7 +721,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-search-r10');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
