@@ -1596,3 +1596,8 @@ test('Four mobile homepage actions follow approved order and colors without over
     }finally{await ctx.close();}
   }
 });
+
+test('Mobile homepage headline has the approved stronger weight',async({browser})=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true});
+  try{const page=await ctx.newPage();await page.goto('/');const heading=page.locator('#next-mobile-home .mobile-home-heading');await expect(heading).toHaveText('Zostań najlepszym graczem');await expect(heading).toHaveCSS('font-weight','800');expect(await heading.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);}finally{await ctx.close();}
+});
