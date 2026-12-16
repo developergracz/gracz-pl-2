@@ -14,6 +14,24 @@ export function timedPreviewGameHref(href, game) {
 }
 
 export function mountMobileHome(root) {
+  // Activate only on the public homepage after the game host has been verified.
+  const privateGames =
+    root.host?.dataset.privateGames === "1" &&
+    (location.origin === "https://gracz.pl" || location.origin === "https://www.gracz.pl");
+  function privateGameUrl(game) {
+    if (!privateGames) return null;
+    switch (game) {
+      case "szachy":
+        return "https://graj.gracz.pl/gry/szachy/lokalnie/";
+      case "warcaby":
+        return "https://graj.gracz.pl/gry/warcaby/";
+      case "gomoku":
+        return "https://graj.gracz.pl/gry/gomoku/boty/";
+      default:
+        return null;
+    }
+  }
+
   (() => {
     const seq = {
       szachy: [
@@ -193,10 +211,14 @@ export function mountMobileHome(root) {
         reset(c);
         paint(c);
       };
+      const invite = privateGameUrl(c.name);
+      if (invite) {
+        const friendsLink = c.card.querySelector(".mode a:last-child");
+        friendsLink.href = invite;
+        friendsLink.referrerPolicy = "no-referrer";
+      }
       controls[2].onclick = () =>
-        location.assign(
-          GAME_ORIGIN + "/panel-gracza/?gra=" + c.name + "#znajomi",
-        );
+        location.assign(invite ?? GAME_ORIGIN + "/panel-gracza/?gra=" + c.name + "#znajomi");
       controls[3].onclick = () => {
         replayTo(c, Math.max(0, c.step - 1));
       };
@@ -393,11 +415,10 @@ export function mountMobileHome(root) {
       grid.querySelector("button").focus();
     };
     playPlayer.onclick = () => {
+      if (!Object.hasOwn(games, selectedGame)) return;
       location.assign(
-        GAME_ORIGIN +
-          "/panel-gracza/?gra=" +
-          selectedGame +
-          "&widok=oczekujace#stoly",
+        privateGameUrl(selectedGame) ??
+          GAME_ORIGIN + "/panel-gracza/?gra=" + selectedGame + "&widok=oczekujace#stoly",
       );
     };
     quickStart.addEventListener("click", (event) => {
