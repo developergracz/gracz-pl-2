@@ -12,14 +12,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.21.0'
       - name: Confirm exact tested PR tree
         run: |
-          test "$(git rev-parse HEAD^)" = '52ea6ae95f4a48a65a88f58d11f36a45cc4f2477'
-          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/contact-971-browser-no-docker.yml'
+          git merge-base --is-ancestor 52ea6ae95f4a48a65a88f58d11f36a45cc4f2477 HEAD
+          test "$(git diff --name-only 52ea6ae95f4a48a65a88f58d11f36a45cc4f2477 HEAD)" = '.github/workflows/contact-971-browser-no-docker.yml'
       - name: Install pinned dependencies
+        id: deps
         run: |
           npm --prefix contact-api ci --ignore-scripts --no-fund --no-audit
           npm --prefix contact-api install --no-save --no-package-lock --ignore-scripts --no-fund --no-audit playwright@1.58.2
@@ -27,7 +29,7 @@ jobs:
       - name: Contact link and legacy player panel
         run: node --test contact-api/test/player-panel.test.mjs
       - name: Unread badge and owner console (three independent repetitions)
-        if: always()
+        if: always() && steps.deps.outcome == 'success'
         run: |
           set -uo pipefail
           status=0
@@ -37,7 +39,7 @@ jobs:
           done
           exit "$status"
       - name: Chess drag keyboard touch fullscreen zoom (three independent repetitions)
-        if: always()
+        if: always() && steps.deps.outcome == 'success'
         run: |
           set -uo pipefail
           status=0
