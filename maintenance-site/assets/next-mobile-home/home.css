@@ -3029,3 +3029,18 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
     scroll-margin-top: 35px;
   }
 }
+
+/* A translated preview piece must paint above neighboring grid cells.
+   Elevate the whole destination square, not merely its child, because
+   square containers and the checkers discs can form stacking contexts.
+   Isolate the board so moving pieces never cover the docked navigation. */
+.card[data-game] .board {
+  isolation: isolate;
+}
+.card[data-game] .board .square:has(> [data-demo-moving]) {
+  z-index: 4;
+}
+.card[data-game] .board .square > [data-demo-moving] {
+  position: relative;
+  z-index: 4;
+}

@@ -83,7 +83,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     "Early canvas must isolate the two homepage views without the classic override");
   assert.ok(html.includes('<link rel="preload" href="/assets/home-direct-mobile-shell-r5.css?v=r5" as="style"') &&
     html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=turbo-mobile-r8" as="script">') &&
-    html.includes('<script src="/assets/direct-home.js?v=mobile-r10b-account-r1-search-r3-menu-nav-r6-play-mode-r1-actions-r1" defer></script>'),
+    html.includes('<script src="/assets/direct-home.js?v=mobile-r10b-account-r1-search-r3-menu-nav-r6-play-mode-r1-actions-r1-piece-layer-r1" defer></script>'),
     "Mobile shell must be discovered early and mobile initializer must not block parsing");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
@@ -112,7 +112,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   const mobileCompact=fs.readFileSync("maintenance-site/assets/next-mobile-home/home.min.css","utf8");
   assert.equal(mobileCompact,compact(mobileSource),"Scoped mobile CSS must preserve the approved source and cascade");
   assert.ok(mobileCompact.length<mobileSource.length*.9,"Scoped mobile CSS must save at least 10% uncompressed");
-  assert.equal(html.split("/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1").length-1,2,
+  assert.equal(html.split("/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1").length-1,2,
     "Preload and declarative shadow stylesheet must use the exact same compact resource");
   for (const font of ["opensans-latin.woff2","opensans-latin-ext.woff2"]) {
     assert.ok(!html.includes('rel="preload" href="/assets/fonts/'+font+'"'),
