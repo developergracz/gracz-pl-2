@@ -1529,7 +1529,10 @@ test('Green Graj opens two blue mode buttons for each mobile game', async ({brow
       await expect(bot).toHaveCSS('background-color','rgb(169, 221, 255)');
       await expect(player).toHaveCSS('background-color','rgb(169, 221, 255)');
       expect((await bot.boundingBox()).height).toBeGreaterThanOrEqual(48);
-      expect((await player.boundingBox()).y).toBeGreaterThan((await bot.boundingBox()).y);
+      const botBox=await bot.boundingBox(),playerBox=await player.boundingBox();
+      expect(Math.abs(playerBox.y-botBox.y)).toBeLessThanOrEqual(1);
+      expect(playerBox.x).toBeGreaterThanOrEqual(botBox.x+botBox.width);
+      expect(playerBox.x+playerBox.width).toBeLessThanOrEqual(321);
       await bot.tap();
       await expect(dialog.locator('h2')).toHaveText(name+' — wybierz bota');
       await expect(dialog.locator('.quick-choice').first()).toBeVisible();
