@@ -223,6 +223,11 @@ for (const width of [320, 390, 680, 681]) {
         const panel = search.locator('.mobile-search-r3');
         await expect(query).toBeVisible();
         await expect(panel).toHaveAttribute('data-search-zoom','100');
+        await expect(panel).toHaveAttribute('data-search-corpus-state','ready',{timeout:20000});
+        for (const [phrase, href] of [['newsletter','/newsletter/'],['szybki start','https://gracz-next-mobile-panel.onrender.com/portal/szybki-start.html'],['utwórz stół','https://gracz-next-mobile-panel.onrender.com/nowy-stol/']]) {
+          await query.fill(phrase);
+          await expect(panel.locator('[data-search-results] a[href="'+href+'"]').first()).toBeVisible();
+        }
         const settings=panel.locator('.mobile-r3-settings');
         await expect(settings).not.toHaveAttribute('open','');
         await expect(panel.locator('[data-search-zoom-in]')).toBeHidden();
@@ -648,4 +653,65 @@ test('R10 portrait defers landscape thumbnails until rotating to landscape', asy
     await expect(showcase.locator('img[src]')).toHaveCount(3);
     await expect.poll(() => showcase.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
   } finally { await page.close(); }
+});
+
+test('Desktop and mobile share the complete R3 corpus, results, counts and filters', async ({ browser }) => {
+  test.setTimeout(60000);
+  const root='http://127.0.0.1:4173/';
+  const mobileContext=await browser.newContext({viewport:{width:390,height:844}});
+  const desktopContext=await browser.newContext({viewport:{width:1280,height:900}});
+  const mobile=await mobileContext.newPage();
+  const desktop=await desktopContext.newPage();
+  const publicPaths=['/','/gry/','/gry/warcaby/','/gry/gomoku/','/gry/warcaby/zasady/','/gry/gomoku/zasady/','/gry/poker-treningowy/','/gry/poker-treningowy/zasady/','/gry/tysiac/','/gry/tysiac/zasady/','/gry-karciane/','/poradniki/','/wyszukiwarka/','/regulamin/','/polityka-prywatnosci/','/newsletter/','/o-gracz-pl/'];
+  const observed=page=>{
+    const paths=new Set();
+    page.on('request',request=>{
+      if(request.resourceType()!=='fetch'||!request.url().startsWith(root))return;
+      const path=new URL(request.url()).pathname;
+      if(path.endsWith('/'))paths.add(path);
+    });
+    return paths;
+  };
+  const mobilePaths=observed(mobile),desktopPaths=observed(desktop);
+  try {
+    await mobile.goto(root);
+    await mobile.getByRole('button',{name:'Odrzuć wszystko'}).click();
+    const consent=await mobile.evaluate(key=>localStorage.getItem(key),STORAGE_KEY);
+    await desktop.addInitScript(({key,consent})=>localStorage.setItem(key,consent),{key:STORAGE_KEY,consent});
+    await desktop.route('https://gracz-contact-api.onrender.com/auth/search-ticket',route=>route.fulfill({
+      status:200,contentType:'application/json',
+      headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'},
+      body:JSON.stringify({allowed:true})
+    }));
+    const mobilePanel=mobile.locator('#home-public-search');
+    await mobile.locator('#home-search > summary').click();
+    await expect(mobilePanel).toHaveAttribute('data-search-corpus-state','ready',{timeout:20000});
+    await desktop.goto(root+'szukaj/#gate='+'a'.repeat(48));
+    const desktopPanel=desktop.locator('#search-page-app');
+    await expect(desktopPanel).not.toHaveAttribute('inert','');
+    await expect(desktopPanel).toHaveAttribute('data-search-corpus-state','ready',{timeout:20000});
+    expect([...mobilePaths].sort()).toEqual([...publicPaths].sort());
+    expect([...desktopPaths].sort()).toEqual([...publicPaths].sort());
+    const links=panel=>panel.locator('[data-search-result]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
+    for (const phrase of ['szachy','newsletter','utwórz stół','obowiązkowe bicie','@szachy','zzzz-nieistniejacy-wynik-93871']) {
+      await mobilePanel.getByRole('searchbox').fill(phrase);
+      await desktopPanel.getByRole('searchbox').fill(phrase);
+      const m=await links(mobilePanel),d=await links(desktopPanel);
+      expect(m).toEqual(d.slice(0,m.length));
+      expect(await mobilePanel.locator('[data-search-status]').textContent()).toBe(await desktopPanel.locator('[data-search-status]').textContent());
+      if(phrase==='szachy')expect(m).toContain('https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot');
+      if(phrase==='newsletter')expect(m).toContain('/newsletter/');
+      if(phrase.startsWith('zzzz'))expect(m).toHaveLength(0);
+    }
+    await mobilePanel.getByRole('searchbox').fill('szachy');
+    await desktopPanel.getByRole('searchbox').fill('szachy');
+    await mobilePanel.locator('[data-search-filter="gry"]').click();
+    await desktopPanel.locator('[data-search-filter="gry"]').click();
+    const m=await links(mobilePanel),d=await links(desktopPanel);
+    expect(m).toEqual(d.slice(0,m.length));
+    expect(m.length).toBeGreaterThan(0);
+  } finally {
+    await mobileContext.close();
+    await desktopContext.close();
+  }
 });

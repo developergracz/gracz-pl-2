@@ -4,6 +4,7 @@
   if(window.GraczSearch)return;
 
   var INDEX=(window.GRACZ_SEARCH_INDEX||[]).slice();
+  var INDEX_BY_URL=new Map(INDEX.map(function(item){return [item.url,item];}));
   var RECENT_KEY='graczSearchRecentR2';
   var ZOOM_KEY='graczSearchZoomR3';
   var ZOOM_LEVELS=[100,115,130,145,160,175];
@@ -78,7 +79,7 @@
     'konto','rejestracja','logowanie','reklamacje','bezpieczenstwo','kontakt'
   ];
 
-  var SEARCH_VERSION='R3-SMART-2026-10-03';
+  var SEARCH_VERSION='R3-COMPLETE-2026-12-16';
 
   var INTENT_RULES=[
     {key:'rules',label:'Zasady',signals:['zasady','jak grac','jak sie gra','czy mozna','czy musze','kiedy mozna','legalny ruch','reguly','wygrana','remis']},
@@ -114,8 +115,24 @@
   ];
 
   var mobileCtx=null;
-  var mobileCorpus=[];
-  var mobileCorpusUnavailable=0;
+  var publicCorpus=[];
+  var publicCorpusUnavailable=0;
+  var publicCorpusState='idle';
+  var publicCorpusPromise=null;
+
+  function ensurePublicCorpus(){
+    if(publicCorpusPromise)return publicCorpusPromise;
+    publicCorpusState='loading';
+    publicCorpusPromise=import('/assets/next-mobile-home/public-search.mjs?v=r4-complete')
+      .then(function(module){return module.loadCorpus();})
+      .then(function(data){
+        publicCorpus=data.items.map(function(entry){return Object.assign({},entry,{_hay:normalize(entry.title+' '+entry.text)});});
+        publicCorpusUnavailable=data.unavailable.length;
+        publicCorpusState=publicCorpusUnavailable?'partial':'ready';
+      }).catch(function(){publicCorpusUnavailable=1;publicCorpusState='partial';})
+      .then(function(){[mobileCtx,modalCtx,pageCtx].forEach(function(ctx){if(ctx)render(ctx);});});
+    return publicCorpusPromise;
+  }
   var modalCtx=null;
   var pageCtx=null;
   var resultsWindowCtx=null;
@@ -720,31 +737,31 @@
       return true;
     });
 
-    // Keep the verified web index and ranking; add exact full-text public matches
-    // from the mobile allowlisted corpus without expanding the fuzzy dictionary.
-    if(ctx.mode==='mobile'&&q){
+    // Identical public full-text matching for desktop, mobile and the results window.
+    // Existing curated R3 ranking stays authoritative; add verified missing matches.
+    if(q){
       var terms=meaningfulTokens(q);
       var seen=new Set(rows.map(function(row){return row.item.url;}));
-      mobileCorpus.forEach(function(entry){
+      publicCorpus.forEach(function(entry){
         if(!terms.length||seen.has(entry.url))return;
         if(scope&&!entry.games.includes(scope))return;
-        var category=entry.url.includes('/zasady/')?'zasady':
-          /^\/gry\/[^/]+\/(?:#.*)?$/.test(entry.url)?'academy':
-          entry.url==='/gry/'||entry.url==='/gry-karciane/'?'gry':entry.category;
+        var curated=INDEX_BY_URL.get(entry.url);
+        var category=curated?curated.category:entry.category;
         if(!categoryAllowed({category:category},filter))return;
-        var hay=normalize(entry.title+' '+entry.text);
+        var hay=entry._hay;
         if(!terms.every(function(t){return hay.includes(t);}))return;
         var term=terms[0],at=hay.indexOf(term),start=Math.max(0,at-50);
         var description=entry.text.slice(start,start+210);
-        rows.push({item:{url:entry.url,title:entry.title,description:description,category:category,
-          type:categoryLabel(category),game:entry.games.length===1?entry.games[0]:'',priority:40},score:12});
+        rows.push({item:{url:entry.url,title:curated?curated.title:entry.title,description:description,category:category,
+          type:curated?curated.type:categoryLabel(category),game:curated?curated.game:(entry.games.length===1?entry.games[0]:''),priority:curated?curated.priority:40},score:12});
         seen.add(entry.url);
       });
     }
     rows.sort(function(a,b){
-      if(ctx.sort==='title')return a.item.title.localeCompare(b.item.title,'pl');
+      var stable=a.item.title.localeCompare(b.item.title,'pl')||a.item.url.localeCompare(b.item.url);
+      if(ctx.sort==='title')return stable;
       if(b.score!==a.score)return b.score-a.score;
-      return (b.item.priority||0)-(a.item.priority||0);
+      return (b.item.priority||0)-(a.item.priority||0)||stable;
     });
 
     return {rows:rows,parsed:parsed,scope:scope,filter:filter,query:q,analysis:analysis};
@@ -757,7 +774,6 @@
       var c=row.item.category;
       if(counts[c]!==undefined)counts[c]++;
       if(c==='academy')counts.gry++;
-      else if(c==='gry')counts.gry++;
     });
     return counts;
   }
@@ -971,7 +987,9 @@
     if(!ctx.query)ctx.status.textContent=ctx.scope?'Popularne treści w wybranym zakresie':'Popularne miejsca w gracz.pl';
     else ctx.status.textContent=rows.length?('Znaleziono '+rows.length+(rows.length===1?' wynik':' wyników')):'Brak wyników';
 
-    if(ctx.mode==='mobile'&&mobileCorpusUnavailable)ctx.status.textContent+=' · Część pełnych tekstów niedostępna';
+    ctx.root.setAttribute('data-search-corpus-state',publicCorpusState);
+    if(ctx.query&&publicCorpusState==='loading')ctx.status.textContent=rows.length?ctx.status.textContent+' · Wczytywanie pełnych tekstów…':'Wczytywanie pełnych tekstów…';
+    if(publicCorpusUnavailable)ctx.status.textContent+=' · Część pełnych tekstów niedostępna';
 
     if(ctx.commandInfo){
       var parsed=result.parsed;
@@ -987,7 +1005,7 @@
     if(!shown.length){
       var correction=suggestionFor(ctx.query);
       ctx.results.innerHTML='<div class="gracz-search__empty">'+
-        '<strong>Nie znaleźliśmy pasującej treści.</strong>'+
+        '<strong>'+(publicCorpusState==='loading'?'Przeszukujemy pełne teksty…':'Nie znaleźliśmy pasującej treści.')+'</strong>'+
         '<span>Spróbuj krótszej frazy, nazwy gry, filtra lub komendy np. <b>@poker</b>.</span>'+
         (correction?'<button type="button" data-search-query="'+escapeHtml(correction)+'">Szukaj: '+escapeHtml(correction)+'</button>':'')+
       '</div>';
@@ -1548,6 +1566,7 @@
   function openModal(trigger,preset){
     lastTrigger=trigger||document.activeElement;
     var ctx=createModal();
+    ensurePublicCorpus();
     ctx.filter='all';
     ctx.scope='';
     ctx.sort='relevance';
@@ -1579,6 +1598,8 @@
     if(!root)return;
     root.innerHTML=shellMarkup('page');
     pageCtx=contextFromRoot(root,'page');
+    if(!document.body.classList.contains('search-access-pending'))ensurePublicCorpus();
+    else window.addEventListener('gracz:search-access-state',function(event){if(event.detail&&event.detail.state==='in'){ensurePublicCorpus();render(pageCtx);}});
     window.setTimeout(function(){if(!document.body.classList.contains('search-access-pending'))pageCtx.input.focus();},0);
   }
 
@@ -1618,15 +1639,13 @@
       root.innerHTML=shellMarkup('mobile');
       compactMobileLayout(root);
       mobileCtx=contextFromRoot(root,'mobile');
+      ensurePublicCorpus();
+      render(mobileCtx);
       root.closest('details')?.addEventListener('toggle',function(){if(!root.closest('details').open){setSearchFullscreen(mobileCtx,false);root.querySelector('.mobile-r3-settings').open=false;}});
       root.addEventListener('keydown',function(event){if(event.key==='Escape'&&!event.defaultPrevented){root.closest('details').open=false;root.closest('details').querySelector('summary').focus();}});
       return mobileCtx;
     },
-    setMobileCorpus:function(items,unavailable){
-      mobileCorpus=Array.isArray(items)?items:[];
-      mobileCorpusUnavailable=Number(unavailable)||0;
-      if(mobileCtx)render(mobileCtx);
-    },
+    // Both entrypoints use the same one-shot corpus loader.
     open:openModal,
     close:closeModal,
     search:function(query){openModal(null,query||'');},

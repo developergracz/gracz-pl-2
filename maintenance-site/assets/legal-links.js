@@ -49,7 +49,7 @@
     function loadEngine(){
       if(window.GraczSearch||document.querySelector('script[data-gracz-search-script]'))return;
       var engine=document.createElement('script');
-      engine.src='/assets/search.js?v=results-resizer-r3';
+      engine.src='/assets/search.js?v=r4-complete';
       engine.async=false;
       engine.setAttribute('data-gracz-search-script','');
       document.head.appendChild(engine);
@@ -62,7 +62,7 @@
 
     if(!document.querySelector('script[data-gracz-search-index]')){
       var index=document.createElement('script');
-      index.src='/assets/search-index.js?v=r5';
+      index.src='/assets/search-index.js?v=r4-complete';
       index.async=false;
       index.setAttribute('data-gracz-search-index','');
       index.addEventListener('load',loadEngine,{once:true});
