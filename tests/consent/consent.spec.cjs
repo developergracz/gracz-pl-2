@@ -701,9 +701,11 @@ test.describe('Sticky mobile header — mobile homepage footer', () => {
       await expect(footer.getByRole('link',{name:'Kontakt',exact:true})).toHaveAttribute('href','/kontakt/');
       await expect(footer.getByRole('link',{name:'Regulamin',exact:true})).toHaveAttribute('href','https://gracz.pl/regulamin/');
       await expect(footer.getByRole('link',{name:'Polityka prywatności',exact:true})).toHaveAttribute('href','https://gracz.pl/polityka-prywatnosci/');
-      await expect(footer.locator('.mobile-footer-brand')).toHaveText('gracz.pl');
-      await expect(footer.locator('.mobile-footer-brand')).toHaveCSS('color','rgb(255, 255, 255)');
-      await expect(footer.locator('.mobile-footer-brand b')).toHaveCSS('color','rgb(255, 59, 78)');
+      await expect(footer.locator('.mobile-footer-brand')).toHaveCount(0);
+      await expect(footer.locator('.mobile-footer-heading')).toHaveText(['Informacje o serwisie','Informacje prawne']);
+      for (const heading of await footer.locator('.mobile-footer-heading').all()) {
+        expect(['none','normal']).toContain(await heading.evaluate(el => getComputedStyle(el,'::before').content));
+      }
       for (const heading of await footer.locator('.mobile-footer-heading').all()) {
         await expect(heading).toHaveCSS('background-image','none');
         await expect(heading).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
