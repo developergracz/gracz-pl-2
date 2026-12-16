@@ -35,7 +35,7 @@ else writeFileSync(new URL(target, site), result);
 
 // Discover the shadow stylesheet during HTML parsing. Otherwise its request
 // waits for all preceding deferred scripts, including page-specific behavior.
-const preload = '<link rel="preload" as="style" data-mobile-style href="'+style[1]+'" media="'+style[2]+'">';
+const preload = '<link rel="preload" as="style" data-mobile-style fetchpriority="low" href="'+style[1]+'" media="'+style[2]+'">';
 for (const file of readdirSync(site, {recursive:true})) {
   if (!file.endsWith('/index.html') || /^(paneladmina?|systemadmin)\//.test(file)) continue;
   const html = read(file);

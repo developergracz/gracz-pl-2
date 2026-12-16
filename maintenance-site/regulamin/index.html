@@ -28,8 +28,8 @@
   <meta name="twitter:description" content="Zasady korzystania z portalu gracz.pl.">
   <meta name="twitter:image" content="https://gracz.pl/og-gracz-pl.jpg">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.analytics.google.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src 'self'">
-  <link rel="preload" href="/assets/fonts/opensans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/opensans-latin.woff2" as="font" media="(min-width: 681px)" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" media="(min-width: 681px)" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/legal.css?v=forum-teal-r3">
   <script src="/assets/legal.js?v=owner-email-r1" defer></script>
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=card-r1">
@@ -48,9 +48,9 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/assets/global-header-r1.css?v=r3">
+  <link rel="stylesheet" href="/assets/global-header-r1.css?v=r3" media="(min-width: 681px), (scripting: none)">
 <script src="/assets/header-auth-state-r1.js?v=player-name-panel-r2" defer></script>
-  <link rel="preload" as="style" data-mobile-style href="/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r2" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)">
+  <link rel="preload" as="style" data-mobile-style fetchpriority="low" href="/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r2" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)">
   <link rel="stylesheet" href="/assets/global-mobile.css?v=r1">
   <script defer src="/assets/global-mobile.js?v=r1"></script>
 </head>
