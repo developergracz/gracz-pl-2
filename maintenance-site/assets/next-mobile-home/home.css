@@ -2656,6 +2656,13 @@ header.site:has(#home-menu[open]) {
   top: 0;
   z-index: 45;
 }
+/* Hide the gameplay and footer explicitly while the menu is open.
+   Keep the page geometry unchanged so closing restores the same view. */
+header.site:has(#home-menu[open]) ~ :is(main, footer),
+header.site:has(#home-menu[open]) ~ :is(main, footer) * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 header.site #home-menu .menu-button-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 150px));

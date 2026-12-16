@@ -285,9 +285,16 @@ for (const width of [320, 390, 680, 681]) {
           expect(coverage).toBe(true);
           await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
         };
+        const checkHiddenGame=async()=>{
+          await expect(mobile.locator('.card[data-game="warcaby"] .console')).toBeHidden();
+          await expect(mobile.locator('.card[data-game="warcaby"] .board')).toBeHidden();
+          await expect(mobile.locator('header.site ~ main')).toHaveCSS('visibility','hidden');
+        };
         await checkMenuBottom(844);
+        await checkHiddenGame();
         await page.setViewportSize({width,height:568});
         await checkMenuBottom(568);
+        await checkHiddenGame();
         await menuItems.last().scrollIntoViewIfNeeded();
         await expect(menuItems.last()).toBeInViewport();
         await menuNav.evaluate(el=>{el.scrollTop=0;});
@@ -668,7 +675,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r8');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r9');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
