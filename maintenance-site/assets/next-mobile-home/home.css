@@ -2744,3 +2744,20 @@ header.site #home-menu .menu-button-grid > span,
 header.site #home-menu .menu-button-grid > p {
   grid-column: 1 / -1;
 }
+
+/* Games is a permanently gold menu control, using the Create Table tokens. */
+header.site #home-menu .menu-button-grid > a.menu-games {
+  background: var(--gp-premium);
+  border-color: var(--gp-premium);
+  color: var(--gp-text);
+  box-shadow: var(--gp-raise-premium);
+}
+@media (hover: hover) {
+  header.site #home-menu .menu-button-grid > a.menu-games:hover {
+    background: var(--gp-premium);
+    border-color: var(--gp-premium);
+  }
+}
+header.site #home-menu .menu-button-grid > a.menu-games:active {
+  box-shadow: var(--gp-raise-premium-pressed);
+}

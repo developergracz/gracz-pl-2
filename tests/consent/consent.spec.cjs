@@ -232,7 +232,10 @@ for (const width of [320, 390, 680, 681]) {
         expect(await menuItems.first().evaluate(buttonStyle)).toEqual(await mobile.locator('.intro-row .quick-start-link').evaluate(buttonStyle));
         await expect(menuItems.first()).toHaveCSS('font-size','16px');
         await expect(menuItems.nth(1)).toHaveCSS('font-size','13px');
-        for(const link of await menuNav.locator('a.menu-button:not(.menu-priority)').all()){
+        const createTableColor=await mobile.locator('.intro-row .create-table-link').evaluate(el=>getComputedStyle(el).backgroundColor);
+        await expect(menuNav.locator('a.menu-games')).toHaveCount(1);
+        await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
+        for(const link of await menuNav.locator('a.menu-button:not(.menu-priority):not(.menu-games)').all()){
           await expect(link).toHaveCSS('background-color','rgb(255, 255, 255)');
           await expect(link).toHaveCSS('border-radius','8px');
           expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -247,19 +250,20 @@ for (const width of [320, 390, 680, 681]) {
         expect(firstButton.width).toBeCloseTo(thirdButton.width,0);
         expect(secondButton.x-firstButton.x-firstButton.width).toBeCloseTo(8,0);
         expect(firstButton.width).toBeLessThan(180);
-        // Verify the real pointer-pressed color without following the game link.
-        const createTableColor=await mobile.locator('.intro-row .create-table-link').evaluate(el=>getComputedStyle(el).backgroundColor);
-        const gameButton=menuItems.nth(1);
-        await gameButton.evaluate(el=>el.addEventListener('click',event=>event.preventDefault(),{once:true}));
-        await page.mouse.move(secondButton.x+secondButton.width/2,secondButton.y+secondButton.height/2);
+        // A normally white control turns gold only while pressed.
+        const secondaryButton=menuItems.nth(2);
+        await secondaryButton.evaluate(el=>el.addEventListener('click',event=>event.preventDefault(),{once:true}));
+        await page.mouse.move(thirdButton.x+thirdButton.width/2,thirdButton.y+thirdButton.height/2);
         await page.mouse.down();
         try {
-          await expect(gameButton).toHaveCSS('background-color',createTableColor);
+          await expect(secondaryButton).toHaveCSS('background-color',createTableColor);
+          await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
           await expect(menuItems.first()).toHaveCSS('background-color','rgb(169, 221, 255)');
         } finally {
           await page.mouse.up();
         }
-        await expect(gameButton).toHaveCSS('background-color','rgb(255, 255, 255)');
+        await expect(secondaryButton).toHaveCSS('background-color','rgb(255, 255, 255)');
+        await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
         await expect(page).toHaveURL(root);
         await expect(menuItems.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start');
         await expect(menuItems.first()).toBeInViewport();
@@ -652,7 +656,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r6');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r7');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
