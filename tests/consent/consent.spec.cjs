@@ -247,6 +247,20 @@ for (const width of [320, 390, 680, 681]) {
         expect(firstButton.width).toBeCloseTo(thirdButton.width,0);
         expect(secondButton.x-firstButton.x-firstButton.width).toBeCloseTo(8,0);
         expect(firstButton.width).toBeLessThan(180);
+        // Verify the real pointer-pressed color without following the game link.
+        const createTableColor=await mobile.locator('.intro-row .create-table-link').evaluate(el=>getComputedStyle(el).backgroundColor);
+        const gameButton=menuItems.nth(1);
+        await gameButton.evaluate(el=>el.addEventListener('click',event=>event.preventDefault(),{once:true}));
+        await page.mouse.move(secondButton.x+secondButton.width/2,secondButton.y+secondButton.height/2);
+        await page.mouse.down();
+        try {
+          await expect(gameButton).toHaveCSS('background-color',createTableColor);
+          await expect(menuItems.first()).toHaveCSS('background-color','rgb(169, 221, 255)');
+        } finally {
+          await page.mouse.up();
+        }
+        await expect(gameButton).toHaveCSS('background-color','rgb(255, 255, 255)');
+        await expect(page).toHaveURL(root);
         await expect(menuItems.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start');
         await expect(menuItems.first()).toBeInViewport();
         await expect(menuNav).toHaveCSS('background-color','rgb(255, 255, 255)');
@@ -638,7 +652,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r5');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r6');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }

@@ -2726,6 +2726,17 @@ header.site #home-menu .menu-button-grid > a.menu-button:active {
   transform: translateY(var(--gp-press-y));
   box-shadow: var(--gp-raise-neutral-pressed);
 }
+/* Use the exact Create Table gold for the pressed secondary controls.
+   Navigation remains immediate; the primary My Panel button stays blue. */
+header.site #home-menu .menu-button-grid > a.menu-button:not(.menu-priority):is(:active, :focus-visible) {
+  background: var(--gp-premium);
+  border-color: var(--gp-premium);
+  color: var(--gp-text);
+  transition: none;
+}
+header.site #home-menu .menu-button-grid > a.menu-button:not(.menu-priority):active {
+  box-shadow: var(--gp-raise-premium-pressed);
+}
 header.site #home-menu .menu-button-grid > a.menu-priority:active {
   box-shadow: 0 1px 0 #568fb0;
 }
