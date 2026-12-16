@@ -128,6 +128,10 @@ async function check(page,url,reference) {
     return el.getBoundingClientRect().bottom<=limit;
   },await page.locator(footer).elementHandle());
   await page.locator(footer).evaluate(el=>{
+    const headings=[...el.querySelectorAll('.mobile-footer-heading')];
+    if(headings.map(h=>h.textContent.trim()).join('|')!=='Informacje o serwisie|Informacje prawne' ||
+       el.querySelector('.mobile-footer-brand') ||
+       headings.some(h=>!['none','normal'].includes(getComputedStyle(h,'::before').content))) throw Error('footer design');
     const link=[...el.querySelectorAll('a')].find(a=>a.textContent.trim()==='Kontakt');
     if(!link||link.pathname!=='/kontakt/')throw Error('contact');
     el.querySelector('[data-mobile-cookie-settings]').click();
