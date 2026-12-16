@@ -231,6 +231,23 @@ for (const width of [320, 390, 680, 681]) {
         await expect(query).toHaveCSS('outline-style','none');
         await expect(query).toHaveCSS('box-shadow','none');
         await expect(query).toHaveAttribute('enterkeyhint','search');
+        // Each game advertised on the homepage must have an indexed result.
+        for (const [phrase, href] of [
+          ['szachy', 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot'],
+          ['chess', 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot'],
+          ['@szachy', 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot'],
+          ['gomoku', '/gry/gomoku/'],
+          ['tysiąc', '/gry/tysiac/'],
+          ['poker', '/gry/poker-treningowy/'],
+        ]) {
+          await query.fill(phrase);
+          await expect(panel.locator('[data-search-results] a[href="'+href+'"]').first()).toBeVisible();
+        }
+        await query.fill('szachy');
+        await expect(panel.locator('[data-search-status]')).toContainText(/Znaleziono [1-9]/);
+        await panel.locator('[data-search-filter="gry"]').click();
+        await expect(panel.locator('[data-search-results] a[href="https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot"]').first()).toBeVisible();
+        await panel.locator('[data-search-filter="all"]').click();
         await query.fill('warcaby');
         await query.press('Enter');
         await expect(page).toHaveURL(root);
