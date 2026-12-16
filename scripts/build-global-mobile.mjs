@@ -1,6 +1,7 @@
 // The approved homepage stays directly deployable (Render publishes without a build).
 // Regenerate the shared browser entry from its markup and handlers, never from a network response.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { compact } from './check-home-premium-css-compact.mjs';
 import { strict as assert } from 'node:assert';
 const site = new URL('../maintenance-site/', import.meta.url);
 const read = file => readFileSync(new URL(file, site), 'utf8');
@@ -36,9 +37,8 @@ else writeFileSync(new URL(target, site), result);
 
 // Keep one render-blocking header request on pages which already load
 // the desktop header. Contact documents use the standalone host styles.
-const styles = 'assets/global-header-r1.css';
-const boundary = '/* Generated host styles from global-mobile.css */';
-const original = read(styles);
-const combined = original.split(boundary)[0].trimEnd()+'\n\n'+boundary+'\n'+read('assets/global-mobile.css');
-if (process.argv.includes('--check')) assert(combined === original, 'Rebuild '+styles);
+// global-header-r1.css is also an input of the immutable home bundle.
+const styles = 'assets/subpage-header-bundle.css';
+const combined = compact(read('assets/global-header-r1.css')+'\n'+read('assets/global-mobile.css'));
+if (process.argv.includes('--check')) assert(combined === read(styles), 'Rebuild '+styles);
 else writeFileSync(new URL(styles, site), combined);
