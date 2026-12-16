@@ -226,7 +226,15 @@ for (const width of [320, 390, 680, 681]) {
         const settings=panel.locator('.mobile-r3-settings');
         await expect(settings).not.toHaveAttribute('open','');
         await expect(panel.locator('[data-search-zoom-in]')).toBeHidden();
+        await expect(panel.locator('.gracz-search__box > svg')).toHaveCount(0);
+        await query.click();
+        await expect(query).toHaveCSS('outline-style','none');
+        await expect(query).toHaveCSS('box-shadow','none');
+        await expect(query).toHaveAttribute('enterkeyhint','search');
         await query.fill('warcaby');
+        await query.press('Enter');
+        await expect(page).toHaveURL(root);
+        await expect(query).not.toBeFocused();
         await expect(panel.locator('[data-search-status]')).toContainText(/Znaleziono [1-9]/);
         const firstResult=panel.locator('[data-search-result]').first();
         await expect(panel.locator('[data-search-results] a[href^="/gry/warcaby/"]').first()).toBeVisible();

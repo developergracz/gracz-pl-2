@@ -46,14 +46,14 @@
           searchMount = (async () => {
             const stylesheet = document.createElement("link");
             stylesheet.rel = "stylesheet";
-            stylesheet.href = "/assets/next-mobile-home/search-r3.css?v=compact-r1";
+            stylesheet.href = "/assets/next-mobile-home/search-r3.css?v=compact-r2";
             const styled = new Promise((resolve, reject) => {
               stylesheet.addEventListener("load", resolve, {once:true});
               stylesheet.addEventListener("error", () => { stylesheet.remove(); reject(new Error("search styles")); }, {once:true});
             });
             root.append(stylesheet);
             await Promise.all([styled, import("/assets/search-index.js?v=r5")]);
-            await import("/assets/search.js?v=mobile-r3-compact-r1");
+            await import("/assets/search.js?v=mobile-r3-compact-r2");
             window.GraczSearch.mountMobile(searchPanel);
             // Full text stays lazy and credential-free; the R3 index is ready immediately.
             import("./next-mobile-home/public-search.mjs?v=search-r1")

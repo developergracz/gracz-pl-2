@@ -70,14 +70,14 @@
 
 /* Compact mobile layout: a single scrolling panel; text zoom affects content,
    not the geometry of the toolbar. Keep touch targets at least 44px. */
-header.site #home-search .header-popover:has(.mobile-search-r3){padding:8px;max-height:calc(100dvh - 72px);width:min(560px,calc(100vw - 16px));}
-header.site #home-search .header-popover:has(.mobile-search-r3.is-search-fullscreen){padding:10px;width:100%;max-height:none;height:var(--search-vh,100dvh);inset:0;}
+header.site #home-search .header-popover:has(.mobile-search-r3){padding:8px;max-height:min(calc(100dvh - 72px),var(--search-visible-space,100dvh));width:min(560px,calc(100vw - 16px));}
+header.site #home-search .header-popover:has(.mobile-search-r3.is-search-fullscreen){padding:10px;width:100%;max-height:none;height:var(--search-visible-space,100dvh);inset:0;}
 .mobile-search-r3 .gracz-search__panel{font-size:calc(14px * var(--mobile-search-scale,1));gap:8px;}
 .mobile-r3-title{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px;color:var(--gp-bar);}
 .mobile-r3-title strong{font-size:16px;line-height:1.2;font-weight:800;}
 .mobile-r3-title b{color:var(--gp-primary-ink);}
 #home-search .mobile-search-r3 .mobile-r3-title button{font-size:22px;width:44px;border:0;background:var(--gp-surface-tint);padding:0;}
-.mobile-search-r3 .gracz-search__box{grid-template-columns:20px minmax(0,1fr) 44px auto;gap:3px;padding:3px;border:1px solid var(--gp-line-strong);background:#fff;border-radius:10px;}
+.mobile-search-r3 .gracz-search__box{grid-template-columns:minmax(0,1fr) 44px auto;gap:3px;padding:3px;border:1px solid var(--gp-line-strong);background:#fff;border-radius:10px;}
 #home-search .mobile-search-r3 input[type=search]{font-size:max(16px,1em);padding:4px;border:0;min-width:0;}
 #home-search .mobile-search-r3 .gracz-search__clear{width:44px;font-size:21px;padding:0;border:0;}
 #home-search .mobile-search-r3 .mobile-r3-submit{font-size:13px;background:var(--gp-primary);color:#fff;border:0;padding:0 8px;}
@@ -126,7 +126,12 @@ header.site #home-search .header-popover:has(.mobile-search-r3.is-search-fullscr
 
 /* The header's generic 22px SVG rule must not shrink result illustrations. */
 #home-search .mobile-search-r3 svg.mobile-r3-art,.mobile-search-results svg.mobile-r3-art{display:block;width:100%;height:100%;}
-#home-search .mobile-search-r3 .gracz-search__box>svg{width:20px;height:20px;color:var(--gp-primary-ink);}
+#home-search .mobile-search-r3 .gracz-search__box>svg{display:none;}
+/* The mobile input is borderless; retain a subtle, neutral focus cue on its container. */
+#home-search .mobile-search-r3 .gracz-search__box:focus-within{border-color:var(--gp-text-muted,#526669);}
+#home-search .mobile-search-r3 .gracz-search__box input[type=search]:focus,#home-search .mobile-search-r3 .gracz-search__box input[type=search]:focus-visible{outline:none;box-shadow:none;border:0;}
+#home-search .mobile-search-r3 .gracz-search__box input[type=search]{padding-inline:8px;appearance:none;}
+#home-search .mobile-search-r3 .gracz-search__box input[type=search]::-webkit-search-cancel-button{appearance:none;display:none;}
 #home-search .mobile-search-r3 .gracz-search__result{font-family:var(--gp-font);color:var(--gp-text);}
 #home-search .mobile-search-r3 .gracz-search__result-main{display:grid;align-items:start;}
 #home-search .mobile-search-r3 .gracz-search__result-top strong{font-weight:var(--gp-weight-bold);}

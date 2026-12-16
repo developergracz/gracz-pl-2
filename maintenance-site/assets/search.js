@@ -149,6 +149,16 @@
     ctx.root.style.setProperty('--search-vw',m.width+'px');
     ctx.root.style.setProperty('--search-vh',m.height+'px');
     ctx.root.style.setProperty('--search-gutter',m.gutter+'px');
+    if(ctx.mode==='mobile'){
+      var popover=ctx.root.closest('.header-popover');
+      if(popover){
+        var vv=window.visualViewport;
+        var fullscreen=ctx.root.classList.contains('is-search-fullscreen');
+        var top=fullscreen?0:Math.max(0,popover.getBoundingClientRect().top-(vv?vv.offsetTop:0));
+        var height=vv?vv.height:window.innerHeight;
+        if(height>0&&popover.getClientRects().length)popover.style.setProperty('--search-visible-space',Math.max(120,Math.floor(height-top- (fullscreen?0:8)))+'px');
+      }
+    }
     if(ctx.resultsGrow)resetResultsPaneSize(ctx);
   }
 
@@ -1182,6 +1192,14 @@
     },0);
   }
 
+  function submitMobileSearch(ctx){
+    if(!ctx)return;
+    saveRecent(ctx.query);
+    render(ctx);
+    ctx.input.blur();
+    ctx.status.scrollIntoView({block:'nearest'});
+  }
+
   function bindContext(ctx){
     ctx.input.addEventListener('input',function(){
       ctx.query=ctx.input.value.trim();
@@ -1192,8 +1210,9 @@
     ctx.input.addEventListener('keydown',function(event){
       if(event.key==='ArrowDown'){event.preventDefault();setActive(ctx,ctx.active+1);}
       else if(event.key==='ArrowUp'){event.preventDefault();setActive(ctx,ctx.active-1);}
-      else if(event.key==='Enter'){
+      else if(event.key==='Enter'&&!event.isComposing){
         var active=ctx.results.querySelector('[data-index="'+ctx.active+'"]');
+        if(ctx.mode==='mobile'&&!active){event.preventDefault();submitMobileSearch(ctx);return;}
         if(active){
           event.preventDefault();
           saveRecent(ctx.query);
@@ -1416,6 +1435,7 @@
     var pick=function(selector){return panel.querySelector(selector);};
     var head=pick('.gracz-search__head');
     var box=pick('.gracz-search__box');
+    box.querySelector('svg')?.remove();
     var filters=pick('[data-search-filters]');
     var meta=pick('.gracz-search__meta');
     var results=pick('[data-search-results-pane]');
@@ -1432,8 +1452,9 @@
     clear.textContent='×';
     box.insertBefore(clear,actions);
     box.querySelector('input').placeholder='Szukaj w gracz.pl…';
+    box.querySelector('input').setAttribute('enterkeyhint','search');
     var go=document.createElement('button');go.type='button';go.className='mobile-r3-submit';go.textContent='Szukaj';
-    go.addEventListener('click',function(){if(!mobileCtx)return;saveRecent(mobileCtx.query);render(mobileCtx);mobileCtx.input.blur();mobileCtx.status.scrollIntoView({block:'nearest'});});
+    go.addEventListener('click',function(){submitMobileSearch(mobileCtx);});
     box.insertBefore(go,actions);
     body.append(pick('.mobile-search-game'),pick('[data-search-scope-wrap]'),pick('[data-search-sort-wrap]'),pick('.gracz-search__quick'),pick('.gracz-search__commands'),pick('[data-search-recent]'),actions,pick('[data-search-fullscreen]'),pick('.gracz-search__results-window-bar'),pick('[data-search-copy]'),head,pick('.gracz-search__foot'));
     var insights=document.createElement('details');
