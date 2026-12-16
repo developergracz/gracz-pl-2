@@ -1814,12 +1814,6 @@ header.site .header-auth {
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 380px) {
-  header.site .logo {
-    font-size: 22px;
-  }
-}
-
 /* Approved registration layout: two full-width fields and paired passwords. */
 .account-dialog [data-action="register"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2494,6 +2488,75 @@ header.site #home-menu .header-popover button[data-logout] {
 header.site #home-search .header-popover {
   padding: var(--gp-space-3);
   background: var(--gp-surface);
+}
+
+/* Five controls on the mobile homepage, outside the wide landscape layout. */
+@media (max-width: 559px), (orientation: portrait) {
+  header.site {
+    display: grid;
+    grid-template-columns: 29.5% 1fr max(24.5%, 88px);
+    gap: 0;
+    padding-inline: 0;
+    min-height: 57px;
+  }
+  /* A streamed HTML response can pause between the search and menu icons. */
+  header.site:not(:has(#home-menu > nav)) {
+    visibility: hidden;
+  }
+  header.site .logo {
+    text-align: center;
+    font-size: 30px;
+    outline-offset: -2px;
+  }
+  header.site .header-auth {
+    gap: 0;
+  }
+  header.site .header-auth .account-shortcut {
+    flex: 1;
+    gap: 1px;
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
+  header.site .header-tools {
+    display: grid;
+    grid-template-columns: 1fr minmax(44px, 47%);
+  }
+  header.site .header-auth .account-shortcut,
+  header.site .header-tools > details > summary {
+    width: 100%;
+    position: relative;
+    outline-offset: -2px;
+  }
+  header.site .account-shortcut::before,
+  header.site .header-tools > details > summary::before {
+    content: "";
+    position: absolute;
+    inset-block: 7px;
+    inset-inline-start: 0;
+    width: 1px;
+    background: rgb(255 255 255 / 22%);
+    pointer-events: none;
+  }
+  header.site .logo,
+  header.site .account-shortcut span {
+    text-shadow: 0 1px 0 rgb(0 0 0 / 25%), 0 2px 3px rgb(0 0 0 / 28%);
+  }
+  header.site .header-auth .account-shortcut svg,
+  header.site .header-tools > details > summary > svg {
+    width: clamp(23px, 6.45vw, 26px);
+    height: auto;
+    filter: drop-shadow(0 1.5px 1.25px rgb(0 0 0 / 38%));
+  }
+  header.site .account-shortcut:is(:hover, :active),
+  header.site .header-tools > details > summary:is(:hover, :active),
+  header.site .header-tools > details[open] > summary {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+@media (max-width: 380px) {
+  header.site .logo {
+    font-size: max(23px, 6.8vw);
+  }
 }
 
 .landscape-home-nav,

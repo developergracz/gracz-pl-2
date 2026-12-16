@@ -7,13 +7,18 @@ on:
       - 'tests/consent/**'
       - '.github/workflows/consent-browser-e2e.yml'
   workflow_dispatch:
+    inputs:
+      live_mobile_header:
+        description: Compare only the public gracz.pl mobile header with this revision
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   consent-browser-e2e:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - name: Checkout
@@ -27,9 +32,16 @@ jobs:
       - name: Verify preinstalled Chrome
         run: google-chrome --version
       - name: Run consent browser tests
+        if: ${{ !inputs.live_mobile_header }}
         env:
           NODE_PATH: ${{ github.workspace }}/.consent-e2e/node_modules
         run: ./.consent-e2e/node_modules/.bin/playwright test --config=tests/consent/playwright.config.cjs
+      - name: Compare mobile header with production
+        if: inputs.live_mobile_header
+        env:
+          NODE_PATH: ${{ github.workspace }}/.consent-e2e/node_modules
+          LIVE_MOBILE_HEADER: '1'
+        run: ./.consent-e2e/node_modules/.bin/playwright test --config=tests/consent/playwright.config.cjs --grep "Mobile header keeps"
       - name: Capture R2 hero screenshots
         if: always()
         uses: actions/upload-artifact@v4

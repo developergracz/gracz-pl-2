@@ -477,6 +477,58 @@ for (const width of [320, 390, 680, 681]) {
   });
 }
 
+test('Mobile header keeps all five targets and both labels inside the 57px bar', async ({ page, context }) => {
+  const live = process.env.LIVE_MOBILE_HEADER === '1' ? await context.newPage() : null;
+  const selector = '#next-mobile-home header.site';
+  const bar = page.locator(selector);
+  for (const tab of live ? [page, live] : [page]) {
+    await tab.setViewportSize({ width: 320, height: 844 });
+    const response = await tab.goto(tab === live ? 'https://gracz.pl/' : '/');
+    expect(response.status()).toBe(200);
+    await expect(tab.locator(selector)).toBeVisible();
+    await tab.getByRole('button', { name: 'Odrzuć wszystko' }).click();
+  }
+  for (const width of [320, 360, 375, 390, 412, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const layout = await bar.evaluate(header => {
+      const targets = header.querySelectorAll('.logo, .account-shortcut, .header-tools > details > summary');
+      return {
+        height: header.offsetHeight,
+        pageWidth: document.documentElement.scrollWidth,
+        targets: Array.from(targets, el => {
+          const { left, right, top, bottom } = el.getBoundingClientRect();
+          const label = el.querySelector('span');
+          const text = label?.getBoundingClientRect();
+          const oneLine = !label || text.height < 2 * parseFloat(getComputedStyle(label).lineHeight);
+          return {
+            left, right, top, bottom,
+            fits: el.scrollWidth <= el.clientWidth && oneLine && (!text || (text.left >= left && text.right <= right)),
+          };
+        }),
+      };
+    });
+    expect(layout.height).toBe(57);
+    expect(layout.pageWidth).toBe(width);
+    expect(layout.targets).toHaveLength(5);
+    let edge = 0;
+    for (const target of layout.targets) {
+      expect(target.right - target.left).toBeGreaterThanOrEqual(44);
+      expect(target.left).toBeGreaterThanOrEqual(edge);
+      expect(target.right).toBeLessThanOrEqual(width);
+      expect(target.top).toBeGreaterThanOrEqual(0);
+      expect(target.bottom).toBeLessThanOrEqual(layout.height);
+      expect(target.fits).toBe(true);
+      edge = target.right;
+    }
+    const expected = await bar.screenshot({ path: 'test-results/home-r4/mobile-header-' + width + '.png' });
+    if (live) {
+      await live.setViewportSize({ width, height: 844 });
+      const actual = await live.locator(selector).screenshot({ path: 'test-results/home-r4/live-header-' + width + '.png' });
+      expect(actual.equals(expected), 'Production header at ' + width + 'px').toBe(true);
+    }
+  }
+});
+
 test('Mobile homepage waits for its styles before showing the first view', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   let releaseStyles, observeStyles;
@@ -733,7 +785,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r1');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
