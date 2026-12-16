@@ -191,6 +191,10 @@ test('top Newsletter button opens accessible signup and stays safely disabled un
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('input[name="email"]')).toBeDisabled();
   await expect(dialog.locator('input[name="consent"]')).toBeDisabled();
+  await expect(dialog.locator('#newsletter-signup-title')).toHaveText('Nasz Newsletter');
+  await expect(dialog.locator('#newsletter-signup-intro')).toHaveText('Bądź zawsze na bieżąco z gracz.pl');
+  await expect(dialog.locator('.newsletter-r3-logo b')).toHaveText('.pl');
+  await expect(dialog.locator('.newsletter-r3-benefits li')).toHaveCount(4);
   const premiumButton=dialog.locator('button[type="submit"]');
   await expect(premiumButton).toBeDisabled();
   await expect(premiumButton).toHaveCSS('border-top-left-radius','14px');
@@ -281,7 +285,7 @@ test('every shared script reference invalidates the pre-maintenance cache', asyn
   for(const file of pages){
     const source=readFileSync(path.join(root,file),'utf8');
     if(file.replaceAll('\\\\','/')==='index.html'){
-      expect(source,file).toContain('src="/assets/legal-links.js?v=mobile-r10c-search-r4"');
+      expect(source,file).toContain('src="/assets/legal-links.js?v=mobile-r10c-search-r4-newsletter-light-r1"');
     }else{
     expect(source,file).toMatch(/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/);
     }
@@ -395,6 +399,8 @@ test('direct mobile newsletter link opens its dedicated page, with no hidden rea
   // Require the mock readiness request and the post-readiness UI, not that transient state.
   await expect.poll(()=>readiness).toBeGreaterThan(0);
   await expect(page.locator('#nl-maintenance-notice')).toBeHidden();
+  await expect(page.locator('#nl-title')).toHaveText('Nasz Newsletter');
+  await expect(page.locator('#newsletter-page-intro')).toHaveText('Bądź zawsze na bieżąco z gracz.pl');
   await expect(page.locator('#nl-submit')).toBeEnabled();
   await expect(page.locator('#nl-consent')).toBeEnabled();
   expect(posts).toEqual([]);
