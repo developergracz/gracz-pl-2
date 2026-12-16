@@ -2844,14 +2844,15 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
   outline-offset: 3px;
 }
 
-/* Mode heading uses the Create Table gold, with generous text-fit padding. */
+/* Plain mode heading, slightly inset to the right. */
 .quick-sheet[data-play-mode] h2 {
   flex: 0 1 auto;
   min-width: 0;
-  padding: 16px clamp(12px, 5vw, 22px);
-  background: var(--gp-premium);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 clamp(12px, 6vw, 30px);
   color: var(--gp-text);
-  border-radius: var(--gp-radius-md);
   overflow-wrap: anywhere;
 }
 .quick-sheet[data-play-mode] .quick-close {
