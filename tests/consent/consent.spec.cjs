@@ -222,12 +222,21 @@ for (const width of [320, 390, 680, 681]) {
         await expect(menuNav).toBeVisible();
         const menuItems=menuNav.locator(':scope > a');
         expect(await menuItems.allTextContents()).toEqual(["Mój panel","Gry","Moje partie","Znajomi","Wiadomości","Powiadomienia","Turnieje","Rankingi","Profil","Ustawienia","Portfel żetonów","Wyszukiwarka","Poradniki i zasady","Pomoc w zasadach gier","O GRACZ.PL","Newsletter"]);
-        await expect(menuNav.locator('a.menu-priority')).toHaveCount(6);
-        for(const link of await menuNav.locator('a.menu-priority').all()){
-          await expect(link).toHaveCSS('background-color','rgb(169, 221, 255)');
+        await expect(menuNav.locator('a.menu-priority')).toHaveCount(1);
+        await expect(menuNav.locator('a.menu-button')).toHaveCount(16);
+        await expect(menuItems.first()).toHaveCSS('background-color','rgb(169, 221, 255)');
+        for(const link of await menuNav.locator('a.menu-button:not(.menu-priority)').all()){
+          await expect(link).toHaveCSS('background-color','rgb(255, 255, 255)');
+          await expect(link).toHaveCSS('border-radius','8px');
           expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
         }
-        await expect(menuItems.nth(6)).not.toHaveCSS('background-color','rgb(169, 221, 255)');
+        const firstButton=await menuItems.first().boundingBox();
+        const secondButton=await menuItems.nth(1).boundingBox();
+        const thirdButton=await menuItems.nth(2).boundingBox();
+        expect(firstButton.y).toBe(secondButton.y);
+        expect(secondButton.x).toBeGreaterThan(firstButton.x+firstButton.width);
+        expect(thirdButton.y).toBeGreaterThan(firstButton.y+firstButton.height);
+        expect(firstButton.width).toBeLessThan(180);
         await expect(menuItems.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start');
         await expect(menuItems.first()).toBeInViewport();
         await menu.locator(':scope > summary').click();
@@ -604,7 +613,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r1');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r2');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }
