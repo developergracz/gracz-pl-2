@@ -61,3 +61,16 @@ jobs:
             test-results/home-r4/*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  production-inventory:
+    if: github.event_name == 'pull_request' && github.head_ref == 'codex/global-mobile-shell-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tests/consent/mobile-production.mjs

@@ -48,8 +48,9 @@ async function check(page,url,reference) {
     await page.route('**/auth/search-ticket',route=>route.fulfill({
       json:{allowed:true},headers:{'access-control-allow-origin':www,'access-control-allow-headers':'content-type'}
     }));
+    // Re-enter from a fresh document. A fragment change alone can reuse the guest page.
+    await page.goto('about:blank');
     await page.goto(url+'#gate='+'a'.repeat(48));
-    await page.reload();
     await page.locator('#search-access-layer').waitFor({state:'detached'});
   } else {
     assert.equal((await page.goto(url,{waitUntil:'domcontentloaded'})).status(),200);
