@@ -584,6 +584,52 @@ test.describe('Sticky mobile header', () => {
       await expect(board).toBeVisible();
       expect(await page.evaluate(() => scrollY)).toBeCloseTo(middle, 0);
       expect((await bar.boundingBox()).y).toBe(0);
+
+      // The four original links stay docked, including at the bottom of the page.
+      const row = home.locator('.intro-row');
+      await expect(row.locator('a')).toHaveCount(4);
+      await expect.poll(async () => (await row.boundingBox()).y).toBe(57);
+      await page.evaluate(top => window.scrollTo(0, top), bottom);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(bottom, 0);
+      await expect.poll(async () => (await row.boundingBox()).y).toBe(57);
+      await page.evaluate(top => window.scrollTo(0, top), middle);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(middle, 0);
+      const swipe = (dy, dx = 0) => row.locator('a').first().evaluate((el, {dy, dx}) => {
+        const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+        const send = (type, px, py) => {
+          const event = new Event(type, {bubbles:true, cancelable:true, composed:true});
+          const t = {identifier:1, clientX:px, clientY:py};
+          Object.defineProperties(event, {
+            touches:{value:type === 'touchend' ? [] : [t]},
+            changedTouches:{value:[t]}
+          });
+          return el.dispatchEvent(event);
+        };
+        send('touchstart', x, y);
+        send('touchmove', x+dx, y+dy);
+        return send('touchend', x+dx, y+dy);
+      }, {dy,dx});
+      const originalBoardY = (await board.boundingBox()).y;
+      expect(await swipe(-40)).toBe(false);
+      await expect(bar).toBeHidden();
+      await expect.poll(async () => (await row.boundingBox()).y).toBe(0);
+      expect((await board.boundingBox()).y).toBeCloseTo(originalBoardY, 0);
+      expect(await page.evaluate(() => scrollY)).toBeCloseTo(middle, 0);
+      expect(await swipe(2, 45)).toBe(false);
+      await expect(bar).toBeHidden();
+      expect(await swipe(40)).toBe(false);
+      await expect(bar).toBeVisible();
+      await expect.poll(async () => (await row.boundingBox()).y).toBe(57);
+      // Ordinary tap still opens the existing quick-start dialog.
+      await row.locator('.quick-start-link').tap();
+      await expect(home.locator('.quick-sheet')).toBeVisible();
+      await home.locator('.quick-sheet .quick-close').tap();
+      await expect(home.locator('.quick-sheet')).toBeHidden();
+      expect(await swipe(-40)).toBe(false);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+      await expect(bar).toBeVisible();
+      await expect.poll(async () => (await row.boundingBox()).y).toBeGreaterThan(57);
     });
   }
 });
@@ -844,7 +890,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }

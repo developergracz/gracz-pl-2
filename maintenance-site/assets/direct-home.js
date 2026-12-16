@@ -37,6 +37,90 @@
         };
         if (document.readyState === "complete") checkStyles();
         else window.addEventListener("load", checkStyles, { once: true });
+
+        // Keep the original action links in flow until they reach the bar.
+        // Only a deliberate vertical gesture on the docked row toggles the header.
+        const portrait = matchMedia("(max-width: 680px) and (orientation: portrait)");
+        const mobileDocument = root.querySelector(".mobile-document");
+        const intro = mobileDocument?.querySelector("main > .intro");
+        const actionRow = intro?.querySelector(".intro-row");
+        const header = mobileDocument?.querySelector("header.site");
+        if (mobileDocument && intro && actionRow && header) {
+          let touch = null;
+          const restoreHeader = () => mobileDocument.removeAttribute("data-header-collapsed");
+          const docked = () => mobileDocument.hasAttribute("data-actions-docked");
+          const collapseHeader = () => {
+            if (docked() && !header.querySelector("details[open]") && !root.querySelector("dialog[open]"))
+              mobileDocument.setAttribute("data-header-collapsed", "");
+          };
+          const syncDock = () => {
+            if (!portrait.matches || !styles.sheet || window.scrollY <= 0) {
+              mobileDocument.removeAttribute("data-actions-docked");
+              restoreHeader();
+              touch = null;
+              return;
+            }
+            // The fixed row is replaced by a grid item of identical height.
+            const h = actionRow.offsetHeight;
+            if (!h) return;
+            const y = docked() ? intro.getBoundingClientRect().bottom - h : actionRow.getBoundingClientRect().top;
+            if (y <= header.offsetHeight + 0.5) {
+              mobileDocument.setAttribute("data-actions-docked", "");
+            } else {
+              mobileDocument.removeAttribute("data-actions-docked");
+              restoreHeader();
+              touch = null;
+            }
+          };
+          let frame = 0;
+          const scheduleDock = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => { frame = 0; syncDock(); });
+          };
+          window.addEventListener("scroll", scheduleDock, {passive:true});
+          window.addEventListener("resize", scheduleDock, {passive:true});
+          portrait.addEventListener("change", scheduleDock);
+          window.addEventListener("load", scheduleDock, {once:true});
+          document.fonts.ready.then(scheduleDock);
+          scheduleDock();
+          actionRow.addEventListener("touchstart", event => {
+            touch = null;
+            if (!docked() || event.touches.length !== 1) return;
+            const t = event.touches[0];
+            touch = {id:t.identifier, x:t.clientX, y:t.clientY, moved:false};
+          }, {passive:true});
+          actionRow.addEventListener("touchmove", event => {
+            if (!touch || event.touches.length !== 1) { touch = null; return; }
+            const t = event.touches[0];
+            if (t.identifier !== touch.id) { touch = null; return; }
+            if (Math.hypot(t.clientX-touch.x,t.clientY-touch.y) > 8) touch.moved = true;
+            if (touch.moved && event.cancelable) event.preventDefault();
+          }, {passive:false});
+          actionRow.addEventListener("touchend", event => {
+            const start = touch;
+            touch = null;
+            if (!start || !docked()) return;
+            const t = Array.from(event.changedTouches).find(t => t.identifier === start.id);
+            if (!t) return;
+            const dx = t.clientX-start.x, dy = t.clientY-start.y;
+            if (start.moved || Math.hypot(dx,dy)>8) {
+              // Never follow a link when the user's intention was a swipe.
+              if (event.cancelable) event.preventDefault();
+              if (Math.abs(dy) >= 24 && Math.abs(dy) > Math.abs(dx)) {
+                if (dy < 0) collapseHeader();
+                else restoreHeader();
+              }
+            }
+          }, {passive:false});
+          actionRow.addEventListener("touchcancel", () => { touch = null; });
+          actionRow.addEventListener("keydown", event => {
+            if (event.key === "Escape") restoreHeader();
+          });
+          header.querySelectorAll("details").forEach(details => {
+            details.addEventListener("toggle", () => { if (details.open) restoreHeader(); });
+          });
+        }
+
         // Keep the search panel local and lazy; never fetch the public corpus before opening it.
         const searchDetails = root.getElementById("home-search");
         const searchPanel = root.getElementById("home-public-search");
