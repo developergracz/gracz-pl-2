@@ -23,6 +23,7 @@
   ];
 
   var COMMANDS={
+    '@szachy':{scope:'szachy',label:'Szachy'},
     '@poker':{scope:'poker',label:'Poker'},
     '@tysiac':{scope:'tysiac',label:'Tysiąc'},
     '@1000':{scope:'tysiac',label:'Tysiąc'},
@@ -37,6 +38,8 @@
   };
 
   var SYNONYMS={
+    'szachy':['chess','szachowa'],
+    'chess':['szachy'],
     'poker':['texas','holdem','hold em','karty'],
     'texas':['poker','holdem'],
     'holdem':['poker','texas'],
@@ -69,7 +72,7 @@
   };
 
   var CANONICAL=[
-    'poker','texas','holdem','tysiac','warcaby','gomoku','academy','zasady','poradniki','rodo','regulamin',
+    'szachy','chess','poker','texas','holdem','tysiac','warcaby','gomoku','academy','zasady','poradniki','rodo','regulamin',
     'prywatnosc','cookies','localstorage','meldunki','licytacja','musik','atut','punktacja','bicie','damka',
     'showdown','preflop','flop','turn','river','blindy','pozycje','ranking','uklady','strategia','quiz',
     'konto','rejestracja','logowanie','reklamacje','bezpieczenstwo','kontakt'
@@ -86,6 +89,7 @@
   ];
 
   var GAME_SIGNALS={
+    szachy:['szachy','chess','szachowa','szachowy'],
     poker:['poker','texas','holdem','hold em','preflop','flop','turn','river','showdown','blindy','pot odds','button'],
     tysiac:['tysiac','1000','musik','meldunek','meldunki','licytacja','kontrakt','atut'],
     warcaby:['warcaby','checkers','damka','pionki','wielokrotne bicie'],
@@ -1488,7 +1492,7 @@
       mobileLimit:12
     };
     if(!FILTERS.some(function(f){return f.key===ctx.filter;}))ctx.filter='all';
-    if(['','poker','tysiac','warcaby','gomoku'].concat(mode==='mobile'?['szachy']:[]).indexOf(ctx.scope)===-1)ctx.scope='';
+    if(['','szachy','poker','tysiac','warcaby','gomoku'].indexOf(ctx.scope)===-1)ctx.scope='';
     if(['relevance','title'].indexOf(ctx.sort)===-1)ctx.sort='relevance';
 
     ctx.input=root.querySelector('[data-search-input]');
