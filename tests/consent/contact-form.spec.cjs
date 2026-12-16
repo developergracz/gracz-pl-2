@@ -47,3 +47,17 @@ test('footer opens new contact form, validation, retry and accepted submission',
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }finally{await context.close();}
 });
+
+for(const [width,height] of [[320,568],[360,640],[375,667],[390,844],[414,896],[430,932],[600,800],[601,800],[768,1024],[844,390],[1024,768],[1280,800],[1920,1080]]){
+  test('contact responsive '+width+'x'+height,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.goto('/kontakt/');
+    await expect(page.locator('#contact-submit')).toBeEnabled();
+    const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,columns:getComputedStyle(document.querySelector('.fields')).gridTemplateColumns.split(' ').length,controls:[...document.querySelectorAll('.fields input:not([type=checkbox]):not([name=website]),.fields select,.fields textarea,#contact-submit')].map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height,font:parseFloat(getComputedStyle(e).fontSize)}})}));
+    expect(layout.overflow).toBe(false);
+    expect(layout.columns).toBe(width<=600?1:2);
+    for(const c of layout.controls){expect(c.left).toBeGreaterThanOrEqual(0);expect(c.right).toBeLessThanOrEqual(width+1);expect(c.height).toBeGreaterThanOrEqual(44);expect(c.font).toBeGreaterThanOrEqual(16);}
+    await page.locator('#contact-submit').scrollIntoViewIfNeeded();
+    await expect(page.locator('#contact-submit')).toBeInViewport();
+  });
+}
