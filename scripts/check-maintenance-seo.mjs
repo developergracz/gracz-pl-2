@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
+import {PUBLIC_PATHS} from "../maintenance-site/assets/next-mobile-home/public-search.mjs";
 
 const root = "maintenance-site";
 const failures = [];
@@ -62,6 +64,21 @@ const regulation = read("regulamin/index.html");
 const privacy = read("polityka-prywatnosci/index.html");
 const robots = read("robots.txt");
 const sitemap = read("sitemap.xml");
+// The public text corpus must cover every published sitemap URL and public About page.
+const expectedSearchPaths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/gracz\.pl([^<]+)<\/loc>/g)].map(m=>m[1]).concat('/o-gracz-pl/'))];
+requireCheck(PUBLIC_PATHS.length === expectedSearchPaths.length && expectedSearchPaths.every(p=>PUBLIC_PATHS.includes(p)), 'R3 public corpus differs from complete public page inventory');
+const excludedSearchPages = new Set(['/szukaj/','/paneladmin/','/paneladmina/','/systemadmin/','/kontakt/odpowiedz/']);
+const actualPublicPages = fs.readdirSync(root,{recursive:true}).map(p=>p.split(path.sep).join('/')).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.replace(/index\.html$/,'')).filter(p=>!excludedSearchPages.has(p));
+requireCheck(actualPublicPages.length===expectedSearchPaths.length&&actualPublicPages.every(p=>expectedSearchPaths.includes(p)), 'R3 inventory must explicitly cover every public HTML page');
+const searchWindow = {};
+vm.runInNewContext(read('assets/search-index.js'), {window:searchWindow});
+const searchIndex = searchWindow.GRACZ_SEARCH_INDEX;
+for (const p of expectedSearchPaths) {
+  requireCheck(fs.existsSync(path.resolve(root, '.'+p, 'index.html')), 'R3 source missing: '+p);
+  requireCheck(searchIndex.some(x=>x.url===p), 'R3 index missing public page: '+p);
+}
+for (const game of ['szachy','warcaby','gomoku','tysiac','poker']) requireCheck(searchIndex.some(x=>x.game===game), 'R3 missing game: '+game);
+requireCheck(searchIndex.every(x=>!/^\/(?:paneladmina?|systemadmin|kontakt\/odpowiedz)(?:\/|$)/.test(x.url)), 'R3 private route indexed');
 const about = read("o-gracz-pl/index.html");
 
 const sharedHeaderPages = [
@@ -334,7 +351,7 @@ for (const file of allHtmlPages) {
   requireCheck(shortcut === 1, `${rel}: expected exactly one shortcut favicon link, got ${shortcut}`);
   requireCheck(apple === 1, `${rel}: expected exactly one apple-touch-icon link, got ${apple}`);
   if (/data-modal="terms"/i.test(html) || /data-modal="contact"/i.test(html)) {
-    requireCheck((/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/.test(html) || (rel === 'index.html' && html.includes('/assets/legal-links.js?v=mobile-r10c"'))), `${rel}: approved legal/contact script version missing`);
+    requireCheck((/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/.test(html) || (rel === 'index.html' && html.includes('/assets/legal-links.js?v=mobile-r10c-search-r4"'))), `${rel}: approved legal/contact script version missing`);
   }
   if (/data-modal="contact"/i.test(html)) {
     requireCheck(!html.includes('href="/assets/contact-modal.css?v=r8"'),

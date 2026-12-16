@@ -1,16 +1,24 @@
 // Search R3 normalization reused from gracz-pl-2@7bdaad28e128be02729cd9e06e24702a077a1a01.
-// NEXT corpus deliberately excludes legacy URLs, private areas and unpublished Content B1.
+// Shared R3 public-text inventory: all published sitemap pages plus the public About page.
+// Never crawl account, administration, private replies or the access-gated search shell.
 export const PUBLIC_PATHS = Object.freeze([
-  '/gry/',
-  '/gry-karciane/',
-  '/poradniki/',
-  '/o-gracz-pl/',
-  '/gry/gomoku/',
-  '/gry/warcaby/',
-  '/gry/gomoku/zasady/',
-  '/gry/warcaby/zasady/',
-  '/gry/tysiac/zasady/',
-  '/gry/poker-treningowy/zasady/',
+  "/",
+  "/gry/",
+  "/gry/warcaby/",
+  "/gry/gomoku/",
+  "/gry/warcaby/zasady/",
+  "/gry/gomoku/zasady/",
+  "/gry/poker-treningowy/",
+  "/gry/poker-treningowy/zasady/",
+  "/gry/tysiac/",
+  "/gry/tysiac/zasady/",
+  "/gry-karciane/",
+  "/poradniki/",
+  "/wyszukiwarka/",
+  "/regulamin/",
+  "/polityka-prywatnosci/",
+  "/newsletter/",
+  "/o-gracz-pl/"
 ]);
 export function normalize(value) {
   return String(value || '')
@@ -89,7 +97,7 @@ async function readPage(path) {
   }
   const html = await new Blob(chunks).text();
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const main = doc.querySelector('main');
+  const main = doc.querySelector('main#tresc') || doc.querySelector('main');
   if (!main) throw new Error('PUBLIC_CONTENT_MISSING');
   main
     .querySelectorAll(
@@ -98,23 +106,24 @@ async function readPage(path) {
     .forEach((node) => node.remove());
   const text = readableText(main);
   const title = main.querySelector('h1')?.textContent.trim() || doc.title;
-  const games = ['szachy', 'warcaby', 'gomoku', 'tysiac', 'poker'].filter((game) =>
-    normalize(title + ' ' + path + ' ' + text).includes(game),
-  );
+  const gamePath = /^\/gry\/(szachy|warcaby|gomoku|tysiac|poker-treningowy)\//.exec(path)?.[1];
+  const gameKey = gamePath === 'poker-treningowy' ? 'poker' : gamePath;
+  const gamesFor = (value) => gameKey ? [gameKey] : ['szachy', 'warcaby', 'gomoku', 'tysiac', 'poker'].filter((game) => normalize(value).includes(game));
+  const games = gamesFor(title + ' ' + text);
   const category = path.includes('/zasady/')
     ? 'zasady'
     : path === '/poradniki/'
       ? 'poradniki'
-      : 'informacje';
+      : gameKey ? 'academy' : path === '/gry/' || path === '/gry-karciane/' ? 'gry' : 'informacje';
   const items = [{ url: path, title, text, games, category }];
-  for (const section of main.querySelectorAll('section[id]')) {
+  for (const section of main.querySelectorAll('section[id],article[id]')) {
     const heading = section.querySelector('h2,h3');
     if (!heading || !/^[\w-]+$/.test(section.id)) continue;
     items.push({
       url: path + '#' + section.id,
       title: title + ' — ' + heading.textContent.trim(),
       text: readableText(section),
-      games,
+      games: gamesFor(heading.textContent + ' ' + readableText(section)),
       category,
     });
   }
@@ -124,22 +133,23 @@ let corpus;
 export function loadCorpus() {
   // One bounded, credential-free load per document; no account or query persistence.
   return (corpus ??= (async () => {
-    const items = [],
+    const batches = [],
       unavailable = [];
     let cursor = 0;
     await Promise.all(
       Array.from({ length: 3 }, async () => {
         while (cursor < PUBLIC_PATHS.length) {
-          const path = PUBLIC_PATHS[cursor++];
+          const index = cursor++;
+          const path = PUBLIC_PATHS[index];
           try {
-            items.push(...(await readPage(path)));
+            batches[index] = await readPage(path);
           } catch {
             unavailable.push(path);
           }
         }
       }),
     );
-    return { items, unavailable };
+    return { items: batches.flat(), unavailable: unavailable.sort() };
   })());
 }
 let filterSequence = 0;

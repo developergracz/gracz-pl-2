@@ -52,14 +52,10 @@
               stylesheet.addEventListener("error", () => { stylesheet.remove(); reject(new Error("search styles")); }, {once:true});
             });
             root.append(stylesheet);
-            await Promise.all([styled, import("/assets/search-index.js?v=r5")]);
-            await import("/assets/search.js?v=mobile-r3-compact-r2");
+            await Promise.all([styled, import("/assets/search-index.js?v=r4-complete")]);
+            await import("/assets/search.js?v=r4-complete");
             window.GraczSearch.mountMobile(searchPanel);
-            // Full text stays lazy and credential-free; the R3 index is ready immediately.
-            import("./next-mobile-home/public-search.mjs?v=search-r1")
-              .then(({ loadCorpus }) => loadCorpus())
-              .then(({items,unavailable}) => window.GraczSearch.setMobileCorpus(items,unavailable.length))
-              .catch(() => window.GraczSearch.setMobileCorpus([],1));
+            // The common R3 engine starts its public corpus after mount.
           })()
             .catch(() => {
               searchPanel.textContent = "Nie udało się uruchomić wyszukiwarki. Zamknij i otwórz ją ponownie.";
