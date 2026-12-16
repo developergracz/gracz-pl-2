@@ -634,6 +634,55 @@ test.describe('Sticky mobile header', () => {
   }
 });
 
+
+// Run in the existing Chromium and WebKit mobile gate. Pause the first actual
+// movement at an intermediate position to test painting order, not just CSS.
+test.describe('Sticky mobile header — moving demo piece layers', () => {
+  test.use({ isMobile: true, hasTouch: true });
+  for (const [game, selector] of [['warcaby', '.disc'], ['szachy', '.piece']]) {
+    test(game + ' moving piece remains above neighboring fields', async ({page}) => {
+      await page.setViewportSize({width:390,height:844});
+      await page.addInitScript(game => {
+        const original = Element.prototype.animate;
+        Element.prototype.animate = function(...args) {
+          const animation = original.apply(this,args);
+          if (!window.__demoLayerProbe && this.matches('.disc, .piece') &&
+              this.closest('.card')?.dataset.game === game) {
+            animation.pause();
+            animation.currentTime = 90;
+            window.__demoLayerProbe = {node:this, animation};
+          }
+          return animation;
+        };
+      }, game);
+      await page.goto(process.env.LIVE_MOBILE_HEADER === '1' ? 'https://gracz.pl/' : '/');
+      await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+      const home = page.locator('#next-mobile-home');
+      const card = home.locator('.card[data-game="' + game + '"]');
+      await card.locator('.board').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => !!window.__demoLayerProbe);
+      await expect(card.locator(selector + '[data-demo-moving]').first()).toBeAttached();
+      const probe = await page.evaluate(() => {
+        const {node, animation} = window.__demoLayerProbe;
+        const square = node.parentElement;
+        const root = node.getRootNode();
+        const r = node.getBoundingClientRect(), s = square.getBoundingClientRect();
+        const x = r.x + r.width / 2, y = r.y + r.height / 2;
+        const hit = root.elementFromPoint(x,y);
+        const result = {
+          outsideDestination:x < s.left || x > s.right || y < s.top || y > s.bottom,
+          above:hit === node || node.contains(hit),
+          elevated:Number(getComputedStyle(square).zIndex) > 0
+        };
+        animation.finish();
+        return result;
+      });
+      expect(probe).toEqual({outsideDestination:true,above:true,elevated:true});
+      await expect.poll(() => page.evaluate(() => window.__demoLayerProbe.node.hasAttribute('data-demo-moving'))).toBe(false);
+    });
+  }
+});
+
 test('Mobile homepage waits for its styles before showing the first view', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   let releaseStyles, observeStyles;
@@ -890,7 +939,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }

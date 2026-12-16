@@ -59,6 +59,7 @@ export function mountMobileHome(root) {
         initial: cells.flatMap((c, i) =>
           [...c.querySelectorAll(sel)].map((node) => ({ node, i })),
         ),
+        animations: new Map(),
         step: 0,
         active: 1,
         time: [420000, 420000],
@@ -76,7 +77,15 @@ export function mountMobileHome(root) {
     function stopped() {
       return paused || reduced.matches || document.hidden;
     }
+    function stopPieceAnimation(c, node) {
+      const animation = c.animations.get(node);
+      if (!animation) return;
+      c.animations.delete(node);
+      node.removeAttribute("data-demo-moving");
+      animation.cancel();
+    }
     function reset(c) {
+      for (const node of c.animations.keys()) stopPieceAnimation(c, node);
       c.cells.forEach((x) =>
         x.querySelectorAll("[data-new]").forEach((n) => n.remove()),
       );
@@ -86,7 +95,7 @@ export function mountMobileHome(root) {
       c.time = [420000, 420000];
       c.next = 1200;
     }
-    function move(c) {
+    function move(c, animate = true) {
       const s = seq[c.name];
       if (c.step === s.length) {
         reset(c);
@@ -103,18 +112,32 @@ export function mountMobileHome(root) {
         const n = c.cells[f].querySelector(c.sel);
         if (!n || c.cells[t].querySelector(c.sel))
           throw Error("Invalid demo move");
-        if (Number.isInteger(taken))
-          c.cells[taken].querySelector(c.sel).remove();
-        const a = n.getBoundingClientRect();
+        if (Number.isInteger(taken)) {
+          const captured = c.cells[taken].querySelector(c.sel);
+          stopPieceAnimation(c, captured);
+          captured.remove();
+        }
+        stopPieceAnimation(c, n);
+        const a = animate ? n.getBoundingClientRect() : null;
         c.cells[t].append(n);
-        const b = n.getBoundingClientRect();
-        n.animate(
-          [
-            { transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` },
-            { transform: "none" },
-          ],
-          { duration: 300 },
-        );
+        if (a) {
+          const b = n.getBoundingClientRect();
+          n.setAttribute("data-demo-moving", "");
+          const animation = n.animate(
+            [
+              { transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` },
+              { transform: "none" },
+            ],
+            { duration: 300 },
+          );
+          c.animations.set(n, animation);
+          const cleanup = () => {
+            if (c.animations.get(n) !== animation) return;
+            c.animations.delete(n);
+            n.removeAttribute("data-demo-moving");
+          };
+          animation.finished.then(cleanup, cleanup);
+        }
       }
       c.step++;
       c.active = 1 - c.active;
@@ -138,7 +161,7 @@ export function mountMobileHome(root) {
     }
     function replayTo(c, n) {
       reset(c);
-      for (let i = 0; i < n; i++) move(c);
+      for (let i = 0; i < n; i++) move(c, i === n - 1 && !reduced.matches);
       paint(c);
     }
     function schedule() {
