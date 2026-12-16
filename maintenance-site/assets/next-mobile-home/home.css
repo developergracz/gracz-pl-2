@@ -3044,3 +3044,132 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
   position: relative;
   z-index: 4;
 }
+
+/* Owner-approved light homepage footer; other mobile and desktop footers unchanged. */
+.mobile-document > .mobile-home-footer {
+  color: var(--gp-text);
+  background: linear-gradient(165deg, #e5f5f2 0%, #f6faf9 22%, #f6faf9 82%, #e0f4f0 100%);
+  border: 1px solid #e1efeb;
+  border-radius: 20px;
+  margin: 8px 10px 12px;
+  padding: 18px 14px max(20px, env(safe-area-inset-bottom));
+  box-shadow: 0 3px 12px rgb(0 59 64 / 8%);
+}
+.mobile-home-footer .mobile-footer-inner {
+  text-align: left;
+}
+.mobile-home-footer .mobile-footer-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.mobile-home-footer .mobile-footer-group {
+  min-width: 0;
+}
+.mobile-home-footer .mobile-footer-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 36px;
+  margin: 0 0 3px;
+  padding: 5px 13px 5px 24px;
+  border-radius: 0;
+  color: var(--gp-bar);
+  background: transparent;
+  font-size: clamp(16px, 4.5vw, 21px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.mobile-home-footer .mobile-footer-heading::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 20%;
+  bottom: 20%;
+  width: 4px;
+  border-radius: 4px;
+  background: #00c8ba;
+}
+.mobile-home-footer .mobile-footer-heading .mobile-footer-brand {
+  display: inline-block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.12;
+  /* Keep the original white/red wordmark legible on the light canvas. */
+  text-shadow: -1px 0 1px #526765, 1px 0 1px #526765, 0 -1px 1px #526765, 0 1px 1px #526765;
+}
+.mobile-home-footer .mobile-footer-heading .mobile-footer-brand b {
+  color: var(--gp-logo-red-on-dark);
+}
+.mobile-home-footer .mobile-footer-links {
+  display: grid;
+  border: 1px solid #e0eeeb;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fff, #f8fbfa);
+  box-shadow: 0 3px 6px rgb(0 93 86 / 9%);
+  padding: 0 11px;
+}
+.mobile-home-footer .mobile-footer-links > :is(a, button) {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) 18px;
+  align-items: center;
+  justify-content: initial;
+  gap: 11px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--gp-text);
+  font: 500 14px/1.3 var(--gp-font);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+}
+.mobile-home-footer .mobile-footer-links > :is(a, button) + :is(a, button) {
+  border-top: 1px solid #dfeae7;
+}
+.mobile-home-footer .footer-icon {
+  width: 23px;
+  height: 23px;
+  color: var(--gp-bar);
+  flex: none;
+}
+.mobile-home-footer .mobile-footer-heading .footer-icon {
+  color: var(--gp-bar);
+}
+.mobile-home-footer .footer-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--gp-bar);
+}
+.mobile-home-footer .mobile-footer-links > :is(a, button):is(:hover, :active) {
+  background: #e7f4f0;
+  transform: none;
+}
+.mobile-home-footer .mobile-footer-links > :is(a, button):focus-visible {
+  outline-color: var(--gp-focus);
+  outline-offset: -2px;
+}
+.mobile-home-footer .mobile-footer-inner .mobile-footer-copy {
+  margin: 24px 0 0;
+  border-top: 1px solid #c7dfda;
+  padding: 13px 0 0;
+  text-align: center;
+  color: var(--gp-text);
+  font-size: 11px;
+  line-height: 1.4;
+}
