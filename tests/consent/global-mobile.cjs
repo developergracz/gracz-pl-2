@@ -53,7 +53,7 @@ async function check(page,url,reference) {
     await page.locator('#search-access-layer').waitFor({state:'detached'});
   } else {
     assert.equal((await page.goto(url,{waitUntil:'domcontentloaded'})).status(),200);
-    if(url===portal+'/')await page.waitForURL('**/portal/mobile-home-original-bots.html');
+    if(url===portal+'/')await page.waitForURL('**/portal/mobile-home-original-bots.html',{waitUntil:'domcontentloaded'});
   }
   if(url.includes('/panel-gracza/#'))await page.locator('[data-panel-section="'+url.split('#')[1]+'"]').waitFor();
   const actual = await snapshot(page);
@@ -143,6 +143,11 @@ async function check(page,url,reference) {
           requestAnimationFrame(watch);
         });
         await page.route('https://**',r=>r.abort());
+        // A network abort triggers a WebKit pageerror. Provide the actual
+        // paused contract locally while keeping every other external URL blocked.
+        await page.route(/^https:\/\/gracz-contact-api\.onrender\.com\/newsletter\/(withdrawal-)?ready$/,r=>
+          r.fulfill({json:{ready:false,configured:false,intakePaused:true,schemaReady:false},
+            headers:{'access-control-allow-origin':'*'}}));
         await page.goto(www+'/');
         const reference=await snapshot(page);
         for(const url of routes){

@@ -55,9 +55,18 @@ test('maintenance does not block an existing unsubscribe token', async ({page}) 
   expect(calls).toEqual([{token:'synthetic-bearer'}]);
 });
 
+async function openPortalContact(page){
+  // The approved homepage links to /kontakt/. Exercise the existing
+  // conditional opt-in modal where the desktop portal still provides it.
+  await expect(page.locator('.site-footer a[href="/kontakt/"]')).toHaveCount(1);
+  await page.goto('/gry/');
+  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+  await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
+}
+
 test('paused contact form does not offer newsletter opt-in', async ({page}) => {
   await page.goto('/index.html');
-  await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
+  await openPortalContact(page);
   await expect(page.locator('.contact-form__newsletter')).toBeHidden();
   await expect(page.locator('[data-contact-form] [name="newsletter"]')).toBeDisabled();
 });
@@ -76,7 +85,7 @@ test('confirmed backend readiness enables newsletter signup, but not by stale /h
   const form=page.locator('form[data-newsletter]').first();
   await expect(form.locator('button[type="submit"]')).toBeEnabled();
   await expect(form.locator('input[type="email"]')).toBeEnabled();
-  await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
+  await openPortalContact(page);
   await expect(page.locator('.contact-form__newsletter')).toBeVisible();
   await expect(page.locator('[data-contact-form] [name="newsletter"]')).toBeEnabled();
 });
@@ -104,7 +113,7 @@ test('new-only readiness permits footer DOI but never contact-form legacy opt-in
   const footer=page.locator('form[data-newsletter]').first();
   await expect(footer.locator('button[type="submit"]')).toBeEnabled();
   await expect(footer.locator('input[name="consent"]')).toBeEnabled();
-  await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
+  await openPortalContact(page);
   await expect(page.locator('.contact-form__newsletter')).toBeHidden();
   await expect(page.locator('[data-contact-form] [name="newsletter"]')).toBeDisabled();
 });
@@ -290,6 +299,21 @@ for(const width of [390,768,1440]) test(`all footer surfaces fit maintenance tex
     if(await reject.isVisible())await reject.click();
     for(const form of await page.locator('form[data-newsletter]').all()){
       await expect(form.locator('button[type="submit"]'),file).toBeDisabled();
+      if(width<=680 && await page.locator('[data-global-footer]').count()){
+        await expect(form,file).toBeHidden();
+        await form.evaluate(f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+        const mobile=page.locator('[data-global-footer] footer.mobile-home-footer');
+        await expect(mobile,file).toBeVisible();
+        const newsletter=mobile.getByRole('link',{name:'Newsletter',exact:true});
+        await expect(newsletter,file).toHaveAttribute('href','/newsletter/');
+        await newsletter.focus();
+        await expect(newsletter,file).toBeFocused();
+        const box=await newsletter.boundingBox();
+        expect(box.x,file).toBeGreaterThanOrEqual(0);
+        expect(box.x+box.width,file).toBeLessThanOrEqual(width);
+        await expect(mobile.locator('form'),file).toHaveCount(0);
+        continue;
+      }
       const link=form.locator('[data-footer-newsletter-status] a');
       await expect(link,file).toBeVisible();
       await form.evaluate(f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
