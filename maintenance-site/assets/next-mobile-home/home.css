@@ -2680,16 +2680,16 @@ header.site #home-menu .menu-button-grid > a.menu-button {
   box-shadow: var(--gp-raise-neutral);
   transition: var(--gp-transition-control);
 }
-/* Match the existing Quick Start control; do not stretch the blue button. */
+/* Emphasize My Panel across its entire grid column, beside Games. */
 header.site #home-menu .menu-button-grid > a.menu-priority {
   display: inline-flex;
-  justify-self: start;
-  width: max-content;
+  justify-self: stretch;
+  width: 100%;
   max-width: 100%;
   min-width: 44px;
   min-height: 44px;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
   border-radius: var(--gp-radius-md);
@@ -2700,7 +2700,7 @@ header.site #home-menu .menu-button-grid > a.menu-priority {
 }
 @media (max-width: 350px) {
   header.site #home-menu .menu-button-grid > a.menu-priority {
-    font-size: 12px;
+    font-size: 16px;
     padding-inline: 8px;
   }
 }
