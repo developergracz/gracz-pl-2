@@ -67,7 +67,9 @@ const sitemap = read("sitemap.xml");
 // The public text corpus must cover every published sitemap URL and public About page.
 const expectedSearchPaths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/gracz\.pl([^<]+)<\/loc>/g)].map(m=>m[1]).concat('/o-gracz-pl/'))];
 requireCheck(PUBLIC_PATHS.length === expectedSearchPaths.length && expectedSearchPaths.every(p=>PUBLIC_PATHS.includes(p)), 'R3 public corpus differs from complete public page inventory');
-const excludedSearchPages = new Set(['/szukaj/','/paneladmin/','/paneladmina/','/systemadmin/','/kontakt/odpowiedz/']);
+// The standalone contact form is intentionally noindex and outside the text corpus.
+requireCheck(/<meta\s+name="robots"\s+content="noindex,follow"\s*\/?>/i.test(read('kontakt/index.html')), 'Contact form must retain noindex,follow');
+const excludedSearchPages = new Set(['/szukaj/','/paneladmin/','/paneladmina/','/systemadmin/','/kontakt/odpowiedz/','/kontakt/']);
 const actualPublicPages = fs.readdirSync(root,{recursive:true}).map(p=>p.split(path.sep).join('/')).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.replace(/index\.html$/,'')).filter(p=>!excludedSearchPages.has(p));
 requireCheck(actualPublicPages.length===expectedSearchPaths.length&&actualPublicPages.every(p=>expectedSearchPaths.includes(p)), 'R3 inventory must explicitly cover every public HTML page');
 const searchWindow = {};
