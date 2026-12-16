@@ -41,3 +41,13 @@ button{font:inherit}
 footer{text-align:center;background:var(--teal);color:#e6f4f1;font-size:12px;padding:16px}
 footer a{color:inherit}
 @media(max-width:600px){main{padding:10px}.fields{grid-template-columns:minmax(0,1fr);gap:12px}.contact-card{padding:16px}.contact-header{padding-inline:12px}.brand{font-size:26px}}
+
+/* Responsive contact layout: safe areas, narrow phones and touch comfort. */
+.contact-header{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));padding-top:max(8px,env(safe-area-inset-top));flex-wrap:wrap}
+main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.contact-intro>div{min-width:0;overflow-wrap:anywhere}
+.acknowledgement{min-height:44px;font-size:14px;line-height:1.45}
+.counter{flex-wrap:wrap}
+footer{padding-bottom:max(16px,env(safe-area-inset-bottom));padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+@media(max-width:600px){main{padding-block:10px;padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}.contact-card{padding:clamp(12px,4vw,16px)}.contact-header{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}.contact-icon{width:40px;height:40px}.contact-intro{gap:9px}.intro{margin-top:10px}.required-note{margin-bottom:12px}.fields{gap:10px}textarea{min-height:112px}#contact-submit{min-height:48px}.note,.alternative{font-size:13px}}
+@media(max-width:360px){.brand{font-size:24px}.return-link{font-size:12px}h1{font-size:21px}.contact-icon{width:34px;height:34px}.contact-icon svg{width:22px;height:22px}.eyebrow{font-size:10px}}
