@@ -1,0 +1,48 @@
+name: PR 971 isolated browser acceptance (no Docker)
+on:
+  push:
+    branches: [ci/contact-971-browser-no-docker-20261216]
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Confirm exact tested PR tree
+        run: |
+          test "$(git rev-parse HEAD^)" = '52ea6ae95f4a48a65a88f58d11f36a45cc4f2477'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/contact-971-browser-no-docker.yml'
+      - name: Install pinned dependencies
+        run: |
+          npm --prefix contact-api ci --ignore-scripts --no-fund --no-audit
+          npm --prefix contact-api install --no-save --no-package-lock --ignore-scripts --no-fund --no-audit playwright@1.58.2
+          ./contact-api/node_modules/.bin/playwright install --with-deps chromium
+      - name: Contact link and legacy player panel
+        run: node --test contact-api/test/player-panel.test.mjs
+      - name: Unread badge and owner console (three independent repetitions)
+        if: always()
+        run: |
+          set -uo pipefail
+          status=0
+          for i in 1 2 3; do
+            echo "Owner console repetition $i"
+            node --test contact-api/scaling/chess-owner-console.browser.test.mjs || status=1
+          done
+          exit "$status"
+      - name: Chess drag keyboard touch fullscreen zoom (three independent repetitions)
+        if: always()
+        run: |
+          set -uo pipefail
+          status=0
+          for i in 1 2 3; do
+            echo "Chess drag repetition $i"
+            node --test contact-api/scaling/chess-drag.browser.test.mjs || status=1
+          done
+          exit "$status"
