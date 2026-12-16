@@ -2804,3 +2804,57 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
   transition: none;
   box-shadow: var(--gp-raise-neutral);
 }
+
+/* Green Graj opens two side-by-side light-blue raised mode buttons. */
+.quick-sheet[data-play-mode] .quick-grid { display: none; }
+.quick-sheet[data-play-mode] .quick-actions:not([hidden]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.quick-sheet[data-play-mode] .quick-actions button {
+  min-height: 48px;
+  min-width: 0;
+  padding: 8px 4px;
+  white-space: normal;
+  font-size: 14px;
+  border-color: #568fb0;
+  background: var(--quick-start-blue);
+  box-shadow: 0 var(--gp-edge) 0 #568fb0, var(--gp-shadow-xs);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .quick-sheet[data-play-mode] .quick-actions button:enabled:hover {
+    background: #64b9f1;
+    border-color: #307fb5;
+  }
+}
+.quick-sheet[data-play-mode] .quick-actions button:enabled:active,
+.quick-sheet[data-play-mode] .quick-actions button[data-mode-touch] {
+  background: #64b9f1;
+  border-color: #307fb5;
+  transition: none;
+}
+.quick-sheet[data-play-mode] .quick-actions button:enabled:active {
+  transform: translateY(var(--gp-press-y));
+  box-shadow: 0 1px 0 #568fb0;
+}
+.quick-sheet[data-play-mode] .quick-actions button:focus-visible {
+  outline: 2px solid #176a9b;
+  outline-offset: 3px;
+}
+
+/* Plain mode heading, slightly inset to the right. */
+.quick-sheet[data-play-mode] h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 clamp(12px, 6vw, 30px);
+  color: var(--gp-text);
+  overflow-wrap: anywhere;
+}
+.quick-sheet[data-play-mode] .quick-close {
+  flex: none;
+}

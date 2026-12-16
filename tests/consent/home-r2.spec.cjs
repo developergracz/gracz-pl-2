@@ -1509,3 +1509,61 @@ test('Mobile chat magnifiers keep both clocks on every game board', async ({brow
     }
   } finally { await context.close(); }
 });
+
+test('Green Graj opens two blue mode buttons for each mobile game', async ({browser}) => {
+  const ctx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true});
+  try {
+    const page=await ctx.newPage();
+    await page.route('https://gracz-next-mobile-panel.onrender.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html><body>Game destination</body></html>'}));
+    await page.goto('/');
+    const reject=page.getByRole('button',{name:'Odrzuć wszystko'}).first();
+    if(await reject.isVisible())await reject.click();
+    const root=page.locator('#next-mobile-home'), dialog=root.locator('#quick-sheet');
+    for(const [game,name] of [['szachy','Szachy'],['warcaby','Warcaby'],['gomoku','Gomoku']]){
+      await root.locator('.card[data-game="'+game+'"] .play').tap();
+      await expect(dialog).toHaveAttribute('data-play-mode','');
+      await expect(dialog.locator('h2')).toHaveText(name+' — wybierz tryb gry');
+      const bot=dialog.getByRole('button',{name:'Zagraj z botem',exact:true});
+      const player=dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true});
+      await expect(bot).toBeEnabled();await expect(player).toBeEnabled();
+      await expect(bot).toHaveCSS('background-color','rgb(169, 221, 255)');
+      await expect(player).toHaveCSS('background-color','rgb(169, 221, 255)');
+      expect((await bot.boundingBox()).height).toBeGreaterThanOrEqual(48);
+      const botBox=await bot.boundingBox(),playerBox=await player.boundingBox();
+      expect(Math.abs(playerBox.y-botBox.y)).toBeLessThanOrEqual(1);
+      expect(playerBox.x).toBeGreaterThanOrEqual(botBox.x+botBox.width);
+      expect(playerBox.x+playerBox.width).toBeLessThanOrEqual(321);
+      await bot.tap();
+      await expect(dialog.locator('h2')).toHaveText(name+' — wybierz bota');
+      await expect(dialog.locator('.quick-choice').first()).toBeVisible();
+      await dialog.locator('#quick-close').tap();
+    }
+    await root.locator('.card[data-game="gomoku"] .play').tap();
+    await Promise.all([page.waitForURL(u=>u.pathname==='/panel-gracza/'&&u.searchParams.get('gra')==='gomoku'&&u.searchParams.get('widok')==='oczekujace'&&u.hash==='#stoly'),dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true}).tap()]);
+  }finally{await ctx.close();}
+});
+test('Mobile game mode buttons intensify blue under touch and clear on cancel',async({browser})=>{
+  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+    const page=await ctx.newPage();await page.goto('/');
+    const reject=page.getByRole('button',{name:'Odrzuć wszystko'}).first();
+    if(await reject.isVisible())await reject.click();
+    const root=page.locator('#next-mobile-home'), dialog=root.locator('#quick-sheet');
+    await root.locator('.card[data-game="szachy"] .play').tap();
+    const bot=dialog.locator('#quick-play-bot'),player=dialog.locator('#quick-play-player');
+    const a=await bot.boundingBox(),b=await player.boundingBox();
+    await bot.evaluate((el,{a,b})=>{
+      const root=el.getRootNode(), other=root.getElementById('quick-play-player');
+      const touch=(target,rect)=>new Touch({identifier:1,target,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2});
+      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[touch(el,a)]}));
+    },{a,b});
+    await expect(bot).toHaveAttribute('data-mode-touch','');
+    await expect(bot).toHaveCSS('background-color','rgb(100, 185, 241)');
+    await bot.evaluate((el,b)=>{el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[new Touch({identifier:1,target:el,clientX:b.x+b.width/2,clientY:b.y+b.height/2})]}));},b);
+    await expect(player).toHaveAttribute('data-mode-touch','');
+    await expect(player).toHaveCSS('background-color','rgb(100, 185, 241)');
+    await bot.evaluate(el=>el.dispatchEvent(new TouchEvent('touchcancel',{bubbles:true})));
+    await expect(player).not.toHaveAttribute('data-mode-touch','');
+    await expect(dialog).toBeVisible();
+  }finally{await ctx.close();}
+});
