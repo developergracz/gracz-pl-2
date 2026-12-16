@@ -2650,18 +2650,49 @@ header.site #home-search .header-popover {
   text-decoration: underline;
 }
 
-/* Homepage menu: compact buttons in the existing GRACZ control system. */
+/* Homepage menu: compact buttons on an opaque surface covering all gameplay. */
+header.site:has(:is(#home-menu, #home-search)[open]) {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+}
+/* Hide gameplay and footer behind either open header panel, including
+   the period before the lazy search engine has loaded. Preserve geometry. */
+header.site:has(:is(#home-menu, #home-search)[open]) ~ :is(main, footer),
+header.site:has(:is(#home-menu, #home-search)[open]) ~ :is(main, footer) * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* Extend normal search to the viewport bottom; preserve the engine's
+   visual-viewport keyboard limit (including its 8px safety allowance)
+   and its separate fullscreen/results-dialog behavior. */
+header.site #home-search[open] > .header-popover:not(:has(.is-search-fullscreen)) {
+  top: 100%;
+  height: max(0px, calc(100dvh - 100%));
+  max-height: min(max(0px, calc(100dvh - 100%)), var(--search-visible-space, 100dvh));
+  background: var(--gp-surface);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
 header.site #home-menu .menu-button-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  justify-content: center;
   align-content: start;
   gap: 8px;
-  padding: 10px;
-  width: min(320px, calc(100vw - 16px));
-  /* Keep the opaque menu surface over the visible game console, not just
-     over the option rows. Reserve the 57px header and the bottom safe area. */
-  height: max(0px, calc(100dvh - 65px - max(8px, env(safe-area-inset-bottom))));
-  max-height: max(0px, calc(100dvh - 65px - max(8px, env(safe-area-inset-bottom))));
+  padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  width: 100%;
+  /* Percentage refers to the actual header height, not a guessed 57px.
+     No visible game/console gaps at either side or below the menu. */
+  height: max(0px, calc(100dvh - 100%));
+  max-height: max(0px, calc(100dvh - 100%));
+  background: var(--gp-surface);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
