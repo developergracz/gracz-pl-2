@@ -2911,5 +2911,21 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
 /* Slightly bolder mobile homepage headline, with no layout changes. */
 .intro .mobile-home-heading {
   font-weight: 800;
-  -webkit-text-stroke: 0.15px currentColor;
+  -webkit-text-stroke: 0;
+}
+
+/* Compact homepage actions match the existing green Graj controls. */
+.intro {
+  margin-bottom: 5px;
+}
+.intro-row a {
+  min-height: 30px;
+  height: 30px;
+  padding-block: 0;
+}
+@media (max-width: 350px) {
+  .intro-row a {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
 }
