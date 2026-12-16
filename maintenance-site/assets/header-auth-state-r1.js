@@ -167,6 +167,11 @@
     return;
    }
    render('unknown');
+   // Public mobile pages must remain on their chosen destination. An
+   // uncached display-only account hint is not a reason to navigate away.
+   // The neutral account control still opens the authoritative account
+   // service on an explicit click. Desktop and the search gate are unchanged.
+   if(directMedia.matches)return;
    var sync=sessionOrigin+'/auth/header-sync?to='+encodeURIComponent(location.href);
    location.replace(sync);
    return;
