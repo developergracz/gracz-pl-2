@@ -107,7 +107,7 @@ const sharedHeaderPages = [
 for (const page of sharedHeaderPages) {
   const html = read(page);
   requireCheck(
-    (page === "index.html" ? html.includes('href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"') : html.includes(`href="/assets/subpage-header-bundle.css?v=r1"`)),
+    (page === "index.html" ? html.includes('href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"') : html.includes(`href="/assets/subpage-header-bundle.css?v=r2"`)),
     `${page}: canonical global header stylesheet missing`
   );
   requireCheck(

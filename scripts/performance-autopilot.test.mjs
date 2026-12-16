@@ -117,7 +117,7 @@ test("Poker offscreen thumbnails are nonblocking but restored after first paint 
  // Visible first-screen hero, cookie consent and navigation remain render-blocking.
  for (const href of ["cookie-consent.css?v=r3","poker-treningowy.css?v=corr-r1",
    "unified-subpage-hero.css?v=r2","academy-global-qa.css?v=corr-r1",
-   "subpage-header-bundle.css?v=r1"]){
+   "subpage-header-bundle.css?v=r2"]){
    assert.match(html,new RegExp('<link rel="stylesheet" href="/assets/'+href.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'">'));
  }
  assert.doesNotMatch(css,/\.gcc-dialog|\.hero-card|\.site-header/);
