@@ -270,9 +270,20 @@ for (const width of [320, 390, 680, 681]) {
         await expect(menuNav).toHaveCSS('background-color','rgb(255, 255, 255)');
         const checkMenuBottom=async height=>{
           const rect=await menuNav.boundingBox();
-          expect(rect.y+rect.height).toBeGreaterThanOrEqual(height-24);
-          expect(rect.y+rect.height).toBeLessThanOrEqual(height);
+          expect(rect.y+rect.height).toBeGreaterThanOrEqual(height-1);
+          expect(rect.y+rect.height).toBeLessThanOrEqual(height+1);
           expect(rect.y).toBeGreaterThanOrEqual(44);
+          expect(rect.x).toBeLessThanOrEqual(1);
+          expect(rect.x+rect.width).toBeGreaterThanOrEqual(width-1);
+          const coverage=await menuNav.evaluate(el=>{
+            const root=el.getRootNode();
+            const r=el.getBoundingClientRect();
+            const y=Math.min(innerHeight-2,r.bottom-2);
+            const points=[[2,y],[innerWidth/2,y],[innerWidth-2,y],[2,r.top+20],[innerWidth-2,r.top+20]];
+            return points.every(([x,y])=>el.contains(root.elementFromPoint(x,y)));
+          });
+          expect(coverage).toBe(true);
+          await expect(menuItems.nth(1)).toHaveCSS('background-color',createTableColor);
         };
         await checkMenuBottom(844);
         await page.setViewportSize({width,height:568});
@@ -284,6 +295,7 @@ for (const width of [320, 390, 680, 681]) {
         await expect(menuItems.first()).toBeInViewport();
         await menu.locator(':scope > summary').click();
         await expect(menuNav).toBeHidden();
+        await expect(mobile.locator('.card[data-game="warcaby"] .console')).toBeVisible();
         const search = mobile.locator('#home-search');
         await expect(search.locator('a[href="/szukaj/"]')).toHaveCount(0);
         await search.locator(':scope > summary').click();
@@ -656,7 +668,7 @@ test('R9 compact scoped mobile stylesheet has the same parsed rule cascade as th
     const { compact } = await import('../../scripts/check-home-premium-css-compact.mjs');
     expect(rules[0].length).toBeGreaterThan(100);
     expect(rules[1].map(compact)).toEqual(rules[0].map(compact));
-    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r7');
+    await expect(page.locator('#next-mobile-home link[rel="stylesheet"]')).toHaveAttribute('href', '/assets/next-mobile-home/home.min.css?v=critical-r9-menu-r8');
     await expect(page.locator('#gracz-cookie-consent')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Odrzuć wszystko' })).toBeVisible();
   } finally { await page.close(); }

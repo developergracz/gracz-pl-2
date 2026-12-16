@@ -2650,18 +2650,31 @@ header.site #home-search .header-popover {
   text-decoration: underline;
 }
 
-/* Homepage menu: compact buttons in the existing GRACZ control system. */
+/* Homepage menu: compact buttons on an opaque surface covering all gameplay. */
+header.site:has(#home-menu[open]) {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+}
 header.site #home-menu .menu-button-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  justify-content: center;
   align-content: start;
   gap: 8px;
-  padding: 10px;
-  width: min(320px, calc(100vw - 16px));
-  /* Keep the opaque menu surface over the visible game console, not just
-     over the option rows. Reserve the 57px header and the bottom safe area. */
-  height: max(0px, calc(100dvh - 65px - max(8px, env(safe-area-inset-bottom))));
-  max-height: max(0px, calc(100dvh - 65px - max(8px, env(safe-area-inset-bottom))));
+  padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  width: 100%;
+  /* Percentage refers to the actual header height, not a guessed 57px.
+     No visible game/console gaps at either side or below the menu. */
+  height: max(0px, calc(100dvh - 100%));
+  max-height: max(0px, calc(100dvh - 100%));
+  background: var(--gp-surface);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
