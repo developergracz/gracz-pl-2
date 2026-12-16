@@ -25,6 +25,16 @@ async function snapshot(page) {
     const bottom=document.querySelector('[data-global-footer]')?.shadowRoot||top;
     return top?.querySelector('header.site')?.offsetWidth && bottom?.querySelector('footer.mobile-home-footer')?.offsetWidth;
   });
+  if (page.url()===www+'/') {
+    // The declarative header can paint before both dynamic imports finish.
+    // Navigating away from the reference page then aborts the modules in WebKit.
+    await page.waitForFunction(()=>{
+      const home=document.getElementById('next-mobile-home')?.shadowRoot;
+      const invites=home?.querySelectorAll('.card[data-game] .controls button:nth-child(3)');
+      return home?.querySelector('dialog.account-dialog') && invites?.length===3 &&
+        [...invites].every(button=>typeof button.onclick==='function');
+    });
+  }
   await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
   return page.locator(header+', '+footer).evaluateAll(els=>els.map(el=>{
     const ref=el.getBoundingClientRect();
