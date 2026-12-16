@@ -62,6 +62,19 @@
               searchMount = undefined;
             });
         };
+        // The menu entry and the magnifier open the same local R3 panel.
+        // Keep a useful URL fallback; normal taps never load the old gate.
+        const menuDetails = root.getElementById("home-menu");
+        menuDetails?.querySelector("[data-menu-search]")?.addEventListener("click", event => {
+          if (!searchDetails || event.defaultPrevented || event.button !== 0 ||
+              event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          event.stopPropagation();
+          menuDetails.open = false;
+          searchDetails.open = true;
+          searchDetails.querySelector("summary")?.focus({preventScroll:true});
+          openSearch();
+        });
         searchDetails?.addEventListener("toggle", openSearch);
         if (new URLSearchParams(location.search).get("mobile-search") === "1" && searchDetails) searchDetails.open = true;
         document.addEventListener("keydown", event => {

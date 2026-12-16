@@ -333,7 +333,14 @@ for (const width of [320, 390, 680, 681]) {
         await expect(mobile.locator('.card[data-game="warcaby"] .console')).toBeVisible();
         const search = mobile.locator('#home-search');
         await expect(search.locator('a[href="/szukaj/"]')).toHaveCount(0);
-        await search.locator(':scope > summary').click();
+        await menu.locator(':scope > summary').click();
+        await expect(menuItems.filter({hasText:'Profil'})).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#profil');
+        const searchMenuLink=menuNav.locator('[data-menu-search]');
+        await expect(searchMenuLink).toHaveAttribute('href','/?mobile-search=1');
+        await searchMenuLink.click();
+        await expect(menuNav).toBeHidden();
+        await expect(search).toHaveAttribute('open','');
+        await expect(page).toHaveURL(root);
         await checkHiddenGame();
         const query = search.getByRole('searchbox');
         const panel = search.locator('.mobile-search-r3');
@@ -452,6 +459,11 @@ for (const width of [320, 390, 680, 681]) {
         await expect(query).toBeHidden();
         await expect(mobile.locator('.card[data-game="warcaby"] .console')).toBeVisible();
         await expect(mobile.locator('.card[data-game="warcaby"] .board')).toBeVisible();
+        await search.locator(':scope > summary').click();
+        await expect(query).toBeVisible();
+        await expect(page).toHaveURL(root);
+        await panel.locator('[data-search-close]').click();
+        await expect(query).toBeHidden();
         await expect(page.locator('#hero-title')).toBeHidden();
       } else {
         await expect(page.locator('#hero-title')).toBeVisible();
@@ -847,4 +859,29 @@ test('Desktop and mobile share the complete R3 corpus, results, counts and filte
     await mobileContext.close();
     await desktopContext.close();
   }
+});
+
+// Serve the real public documents under the production hostname in an isolated
+// browser context. Verify that a cold mobile visit does not bounce to auth.
+test('mobile public menu destinations do not navigate through header sync', async ({ browser }) => {
+  const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  try {
+    const page=await context.newPage();
+    const navigations=[];
+    await context.route('https://gracz.pl/**', async route=>{
+      const url=new URL(route.request().url());
+      const response=await context.request.get('http://127.0.0.1:4173'+url.pathname+url.search);
+      await route.fulfill({response});
+    });
+    await context.route('https://gracz-contact-api.onrender.com/**',route=>route.abort());
+    page.on('request',req=>{if(req.isNavigationRequest())navigations.push(req.url());});
+    for(const path of ['/gry/','/poradniki/','/o-gracz-pl/','/newsletter/']){
+      navigations.length=0;
+      await page.goto('https://gracz.pl'+path);
+      await expect(page.locator('header.site-header')).toHaveAttribute('data-session-header','unknown');
+      await expect(page.locator('header.site-header .header-actions button').filter({hasText:'Konto gracza'})).toBeAttached();
+      await expect(page).toHaveURL('https://gracz.pl'+path);
+      expect(navigations).toEqual(['https://gracz.pl'+path]);
+    }
+  } finally {await context.close();}
 });
