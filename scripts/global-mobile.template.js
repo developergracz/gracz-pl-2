@@ -48,7 +48,9 @@
     mobile.removeEventListener('change', mount);
     state.globalMobile = 'pending';
     setTimeout(() => { if (state.globalMobile === 'pending') fallback(); }, 5000);
-    const root = render(header, components.header);
+    // The portal homepage already has its own action row. Do not duplicate it.
+    const ownActions = document.querySelector('.intro > .intro-row');
+    const root = render(header, components.header + (ownActions ? '' : components.actions));
     const bottom = render(footer, components.footer);
     mountAccountDialogs(root);
     /* search */

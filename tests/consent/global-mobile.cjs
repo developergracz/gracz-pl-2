@@ -58,6 +58,21 @@ async function check(page,url,reference) {
   }
   if(url.includes('/panel-gracza/#'))await page.locator('[data-panel-section="'+url.split('#')[1]+'"]').waitFor();
   const actual = await snapshot(page);
+  const actions = page.locator('.intro-row:visible');
+  await actions.waitFor();
+  assert.equal(await actions.count(), 1, 'one action row: '+url);
+  const buttons = await actions.locator('a').evaluateAll(nodes=>nodes.map(a=>({
+    label:a.textContent.trim(), href:a.href, height:a.getBoundingClientRect().height
+  })));
+  assert.deepEqual(buttons.map(b=>b.label), ['Turnieje','Stoły','Utwórz stół','Szybki start'],url);
+  assert(buttons.every(b=>b.height===30),'30px action height: '+url);
+  assert.deepEqual(buttons.map(b=>b.href), [
+    'https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje',
+    'https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly',
+    'https://gracz-next-mobile-panel.onrender.com/nowy-stol/',
+    'https://gracz-next-mobile-panel.onrender.com/portal/szybki-start.html'
+  ],'canonical action destinations: '+url);
+
   assert.equal(actual.length,2);
   for (const [i,part] of actual.entries()) {
     assert.equal(part.length,reference[i].length);
