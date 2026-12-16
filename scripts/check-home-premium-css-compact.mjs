@@ -112,7 +112,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   const mobileCompact=fs.readFileSync("maintenance-site/assets/next-mobile-home/home.min.css","utf8");
   assert.equal(mobileCompact,compact(mobileSource),"Scoped mobile CSS must preserve the approved source and cascade");
   assert.ok(mobileCompact.length<mobileSource.length*.9,"Scoped mobile CSS must save at least 10% uncompressed");
-  assert.equal(html.split("/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1").length-1,2,
+  assert.equal(html.split("/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1").length-1,2,
     "Preload and declarative shadow stylesheet must use the exact same compact resource");
   for (const font of ["opensans-latin.woff2","opensans-latin-ext.woff2"]) {
     assert.ok(!html.includes('rel="preload" href="/assets/fonts/'+font+'"'),
