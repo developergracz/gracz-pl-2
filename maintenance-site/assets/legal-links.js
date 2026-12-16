@@ -558,35 +558,20 @@
   // Global newsletter action: reuses the existing footer POST, validation,
   // verified readiness check and double-opt-in response flow.
   function newsletterSignupMarkup(){
-    return '<div class="account-access__panel newsletter-signup__panel">'+
-      '<button class="account-access__close" type="button" data-newsletter-signup-close aria-label="Zamknij okno">×</button>'+
-      '<div class="account-access__topline">'+
-        '<span class="account-access__brand" aria-hidden="true">gracz<span>.pl</span></span>'+
-        '<span class="account-access__status"><i aria-hidden="true"></i>Newsletter gracz.pl</span>'+
-      '</div>'+
-      '<div class="account-access__hero">'+
-        '<p class="account-access__eyebrow">Newsletter · FULL MAX PREMIUM</p>'+
-        '<h2 id="newsletter-signup-title">Zapisz się do newslettera</h2>'+
-        '<p id="newsletter-signup-intro" class="account-access__intro">Otrzymuj informacje o nowych grach, poradnikach i rozwoju gracz.pl. Bezpłatnie, z potwierdzeniem adresu e-mail.</p>'+
-      '</div>'+
-      '<section class="account-access__newsletter newsletter-signup__card">'+
-        '<div class="account-access__newsletter-copy">'+
-          '<p class="account-access__newsletter-kicker newsletter-signup__section-title"><span class="newsletter-signup__section-icon" aria-hidden="true">✉</span><span>Zostań z nami na bieżąco</span></p>'+
-          '<form data-newsletter class="newsletter-signup__form" novalidate>'+
-            '<label class="newsletter-signup__label" for="newsletter-signup-email">Twój adres e-mail</label>'+
-            '<span class="newsletter-signup__email-field">'+
-               '<span class="newsletter-signup__email-icon" aria-hidden="true">✉</span>'+
-               '<input id="newsletter-signup-email" name="email" type="email" placeholder="adres@domena.pl" autocomplete="email" required>'+ 
-             '</span>'+
-            '<button type="submit">Zapisz się</button>'+
-          '</form>'+
-        '</div>'+
-      '</section>'+
-      '<div class="account-access__footer">'+
-        '<span>Bezpieczny zapis double opt-in · RODO</span>'+
-        '<button type="button" class="account-access__back" data-newsletter-signup-close>Wróć do serwisu</button>'+
-      '</div>'+
-    '</div>';
+    return "<div class=\"account-access__panel newsletter-signup__panel newsletter-r3-card\"><button class=\"account-access__close\" type=\"button\" data-newsletter-signup-close aria-label=\"Zamknij okno\">×</button><div class=\"newsletter-r3-hero\"><svg class=\"newsletter-r3-art\" viewBox=\"0 0 144 128\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 53 72 9l60 44v61H12Z\" fill=\"#08a99f\" stroke=\"#65f8e8\" stroke-width=\"2\"/><rect x=\"33\" y=\"23\" width=\"79\" height=\"65\" rx=\"10\" fill=\"#f4fffc\" transform=\"rotate(-8 72 56)\"/><path d=\"M54 43h30c7 0 11 7 13 16l2 7c1 7-6 9-10 4l-8-8H57l-8 8c-4 5-11 3-10-4l2-7c2-9 6-16 13-16Z\" fill=\"#00605b\"/><path d=\"M51 51v12m-6-6h12\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"84\" cy=\"53\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"91\" cy=\"60\" r=\"2.5\" fill=\"#fff\"/><path d=\"m12 53 60 38 60-38v61H12Z\" fill=\"#00a49a\" stroke=\"#8affef\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"m12 114 42-35m78 35L90 79\" stroke=\"#5af4e1\" stroke-width=\"2\"/><path d=\"M13 25 6 15m126 10 7-10M72 5V0\" stroke=\"#73fff2\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg><div class=\"newsletter-r3-heading\"><h2 id=\"newsletter-signup-title\">Nasz <span>Newsletter</span></h2><p id=\"newsletter-signup-intro\">Bądź zawsze na bieżąco z <strong class=\"newsletter-r3-logo\">gracz<b>.pl</b></strong></p></div></div><ul class=\"newsletter-r3-benefits\"><li><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 6h10c3 0 4 3 5 8 1 5-2 6-4 3l-3-3H9l-3 3c-2 3-5 2-4-3 1-5 2-8 5-8Z\"/><path d=\"M7 9v5m-2.5-2.5h5M16 10h.01m3 3h.01\"/></svg><span>Nowe gry i aktualizacje</span></li><li><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 14v6m-5 1h10\"/></svg><span>Turnieje i wydarzenia</span></li><li><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M5 11v10h14V11M12 7v14M12 7c-7 0-7-7-3-5 2 1 3 5 3 5Zm0 0c7 0 7-7 3-5-2 1-3 5-3 5Z\"/></svg><span>Konkursy i nagrody</span></li><li><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9h5l12-5v16L8 15H3ZM8 15l2 6h3l-2-5M20 9l2-1m-2 7 2 1\"/></svg><span>Ważne informacje</span></li></ul><section class=\"newsletter-signup__card\"><form data-newsletter class=\"newsletter-signup__form\" novalidate><label class=\"newsletter-signup__label\" for=\"newsletter-signup-email\">Twój adres e-mail</label><span class=\"newsletter-signup__email-field\"><span class=\"newsletter-signup__email-icon\" aria-hidden=\"true\">✉</span><input id=\"newsletter-signup-email\" name=\"email\" type=\"email\" placeholder=\"Wpisz swój adres e-mail\" autocomplete=\"email\" required></span><button type=\"submit\">Zapisz się do newslettera</button></form></section></div>";
+  }
+
+  var newsletterLightStylesPromise;
+  function ensureNewsletterLightStyles(){
+    if(!newsletterLightStylesPromise)newsletterLightStylesPromise=new Promise(function(resolve){
+      var link=document.createElement('link');
+      link.rel='stylesheet';
+      link.href='/assets/newsletter-light-r1.css?v=r1';
+      link.addEventListener('load',resolve,{once:true});
+      link.addEventListener('error',resolve,{once:true});
+      document.head.appendChild(link);
+    });
+    return newsletterLightStylesPromise;
   }
 
   function restoreNewsletterSignupFocus(){
@@ -629,6 +614,7 @@
     newsletterSignupLastTrigger=trigger||document.activeElement;
     ensureFooterNewsletterStyles();
     await ensureAccountAccessStyles();
+    await ensureNewsletterLightStyles();
     var target=ensureNewsletterSignupDialog();
     if(typeof target.showModal==='function'){
       if(!target.open)target.showModal();
