@@ -11,6 +11,8 @@ html { color-scheme: dark; }
     color-scheme: light;
     background: #f1f4f2 !important;
   }
+  /* Clip without creating a scroll container for the sticky bar in WebKit. */
+  html:not([data-classic-home]) body { overflow-x: clip; }
   html:not([data-classic-home]) #next-mobile-home { display: block; visibility: hidden; }
   html:not([data-classic-home]) body > :not(#next-mobile-home, .gcc-overlay, .gcc-inline-settings) { display: none !important; }
 }
