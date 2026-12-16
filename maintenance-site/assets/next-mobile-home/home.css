@@ -2649,3 +2649,22 @@ header.site #home-search .header-popover {
   padding: 8px;
   text-decoration: underline;
 }
+
+/* Homepage menu: highest-priority player functions use the existing Quick Start blue. */
+header.site #home-menu .header-popover > a.menu-priority {
+  background: var(--quick-start-blue);
+  color: #123744;
+  border: 1px solid #8cc8ef;
+  border-radius: var(--gp-radius-sm);
+  margin-bottom: 4px;
+  min-height: 44px;
+}
+@media (hover: hover) {
+  header.site #home-menu .header-popover > a.menu-priority:hover {
+    background: var(--quick-start-blue-hover);
+    color: #123744;
+  }
+}
+header.site #home-menu .header-popover > a.menu-priority:active {
+  background: var(--quick-start-blue-hover);
+}
