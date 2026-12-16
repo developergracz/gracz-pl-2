@@ -1567,3 +1567,32 @@ test('Mobile game mode buttons intensify blue under touch and clear on cancel',a
     await expect(dialog).toBeVisible();
   }finally{await ctx.close();}
 });
+
+test('Four mobile homepage actions follow approved order and colors without overflow',async({browser})=>{
+  for(const width of [320,360,390,430,680]){
+    const ctx=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
+    try{
+      const page=await ctx.newPage();await page.goto('/');
+      const reject=page.getByRole('button',{name:'Odrzuć wszystko'}).first();
+      if(await reject.isVisible())await reject.click();
+      const links=page.locator('#next-mobile-home .intro-row a');
+      expect((await links.allTextContents()).map(s=>s.trim())).toEqual(['Turnieje','Stoły','Utwórz stół','Szybki start']);
+      const colors=['rgb(255, 255, 255)','rgb(209, 216, 223)','rgb(232, 188, 89)','rgb(169, 221, 255)'];
+      let previous=null;
+      for(let i=0;i<4;i++){
+        const link=links.nth(i);await expect(link).toHaveCSS('background-color',colors[i]);
+        const rect=await link.boundingBox();
+        expect(rect.height).toBeGreaterThanOrEqual(44);
+        expect(rect.x).toBeGreaterThanOrEqual(0);
+        expect(rect.x+rect.width).toBeLessThanOrEqual(width+1);
+        expect(await link.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+        if(previous){expect(Math.abs(rect.y-previous.y)).toBeLessThanOrEqual(1);expect(rect.x).toBeGreaterThanOrEqual(previous.x+previous.width-1);}
+        previous=rect;
+      }
+      await expect(links.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje');
+      await expect(links.nth(1)).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly');
+      await links.last().tap();
+      await expect(page.locator('#next-mobile-home #quick-sheet')).toBeVisible();
+    }finally{await ctx.close();}
+  }
+});
