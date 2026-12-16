@@ -2907,3 +2907,9 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Slightly bolder mobile homepage headline, with no layout changes. */
+.intro .mobile-home-heading {
+  font-weight: 800;
+  -webkit-text-stroke: 0.15px currentColor;
+}
