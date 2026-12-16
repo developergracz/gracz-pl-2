@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/assets/home-first-canvas-r4.css?v=r8">
   <script src="/assets/cookie-consent.js?v=r2" defer></script>
 
-  <link rel="preload" href="/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r3" as="style" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)" fetchpriority="high">
+  <link rel="preload" href="/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r3-pause-r1" as="style" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)" fetchpriority="high">
   <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high" media="(min-width: 681px)">
   <link rel="preload" href="/assets/fonts/montserrat-latin-ext.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high" media="(min-width: 681px)">
 
@@ -50,7 +50,7 @@
 
 
 
-  <script src="/assets/direct-home.js?v=mobile-r10b-account-r1-search-r3-menu-nav-r6-play-mode-r1-actions-r1-piece-layer-r1" defer></script>
+  <script src="/assets/direct-home.js?v=mobile-r10b-account-r1-search-r3-menu-nav-r6-play-mode-r1-actions-r1-piece-layer-r1-pause-r1" defer></script>
   <script src="/assets/home.js?v=mobile-critical-r10b" defer></script>
 
   <script type="application/ld+json">
@@ -162,7 +162,7 @@
   <!-- Approved GRACZ NEXT mobile view from developergracz/gracz-next@b007f4272dcf41e2e06ff8ac9ffaed934acc1538. -->
   <div id="next-mobile-home">
     <template shadowrootmode="open">
-      <link href="/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r3" rel="stylesheet" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)">
+      <link href="/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r3-pause-r1" rel="stylesheet" media="(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)">
       <div class="mobile-document">
     <svg class="gp-icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
       <symbol id="gp-i-new" viewBox="0 0 24 24">
@@ -330,6 +330,7 @@
       ></div>
       <article aria-label="Szachy" class="card" data-game="szachy">
         <div class="console">
+          <button class="demo-pause-toggle" type="button" aria-pressed="false" aria-label="Wstrzymaj pokaz" title="Wstrzymaj pokaz"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" fill="#003b40"/><path class="demo-pause-mark" d="M12 10v12M20 10v12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path class="demo-play-mark" d="M12 9l12 7-12 7z" fill="#fff"/></svg></button>
           <div class="clocks">
             <div><b>07:00</b><small>Bot (pokaz)</small></div>
             <div><b>07:00</b><small>gracz</small></div>
@@ -1053,6 +1054,7 @@
       <template data-ad-placement="mobile-home-between-games"></template>
       <article aria-label="Warcaby" class="card" data-game="warcaby">
         <div class="console">
+          <button class="demo-pause-toggle" type="button" aria-pressed="false" aria-label="Wstrzymaj pokaz" title="Wstrzymaj pokaz"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" fill="#003b40"/><path class="demo-pause-mark" d="M12 10v12M20 10v12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path class="demo-play-mark" d="M12 9l12 7-12 7z" fill="#fff"/></svg></button>
           <div class="clocks">
             <div><b>07:00</b><small>Bot (pokaz)</small></div>
             <div><b>07:00</b><small>gracz</small></div>
@@ -1209,6 +1211,7 @@
       </article>
       <article aria-label="Gomoku" class="card" data-game="gomoku">
         <div class="console">
+          <button class="demo-pause-toggle" type="button" aria-pressed="false" aria-label="Wstrzymaj pokaz" title="Wstrzymaj pokaz"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" fill="#003b40"/><path class="demo-pause-mark" d="M12 10v12M20 10v12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path class="demo-play-mark" d="M12 9l12 7-12 7z" fill="#fff"/></svg></button>
           <div class="clocks">
             <div><b>07:00</b><small>Bot (pokaz)</small></div>
             <div><b>07:00</b><small>gracz</small></div>
@@ -1378,9 +1381,6 @@
         </div>
       </article>
       <template data-ad-placement="mobile-home-after-games"></template>
-      <div class="demo-actions">
-        <button type="button" aria-pressed="false" id="pause">Wstrzymaj pokaz</button>
-      </div>
       <div class="auth">
         <a href="#account-login" data-account-open="login">Zaloguj się</a
         ><a href="#account-register" data-account-open="register">Załóż konto</a>

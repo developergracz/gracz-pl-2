@@ -3163,3 +3163,42 @@ header.site #home-menu .menu-button-grid > a.menu-button[data-menu-touch] {
   font-size: 11px;
   line-height: 1.4;
 }
+
+.card .console > .demo-pause-toggle {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  z-index: 6;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.demo-pause-toggle svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+}
+.demo-pause-toggle .demo-play-mark { display: none; }
+.demo-pause-toggle[aria-pressed="true"] .demo-play-mark { display: inline; }
+.demo-pause-toggle[aria-pressed="true"] .demo-pause-mark { display: none; }
+.demo-pause-toggle:focus-visible {
+  outline: 2px solid #008679;
+  outline-offset: -2px;
+}
+@media (orientation: landscape) {
+  .mobile-document:has(.landscape-home-nav) .card .console > .demo-pause-toggle {
+    margin-inline-end: max(0px, calc((100% - 300px) / 2));
+  }
+}

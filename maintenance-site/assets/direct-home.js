@@ -176,7 +176,7 @@
         import("./next-mobile-home/account-dialogs.mjs?v=account-r1").then(({ mountAccountDialogs }) =>
           mountAccountDialogs(root),
         );
-        import("./next-mobile-home/home.mjs?v=mobile-r10b-search-r3-menu-touch-r3-play-mode-r1-piece-layer-r1").then(({ mountMobileHome }) =>
+        import("./next-mobile-home/home.mjs?v=mobile-r10b-search-r3-menu-touch-r3-play-mode-r1-piece-layer-r1-pause-r1").then(({ mountMobileHome }) =>
           mountMobileHome(root),
         );
       }
