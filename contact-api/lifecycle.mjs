@@ -1,5 +1,5 @@
 /** Bounded drain; a hard deadline never clears durable send reservations. */
-export function installShutdown({server,newsletter,database,realtime,signals=process,exit=code=>process.exit(code),timeoutMs=25000,logger=console}) {
+export function installShutdown({server,newsletter,database,realtime,sharedGuest,signals=process,exit=code=>process.exit(code),timeoutMs=25000,logger=console}) {
   let stopping=false;
   async function shutdown() {
     if(stopping)return;
@@ -14,7 +14,7 @@ export function installShutdown({server,newsletter,database,realtime,signals=pro
     try {
       const closed=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
       server.closeIdleConnections?.();
-      await Promise.all([closed,newsletter.waitForPublicWork()]);
+      await Promise.all([closed,newsletter.waitForPublicWork(),sharedGuest?.close()]);
       await database.close();
       clearTimeout(deadline);
       exit(0);

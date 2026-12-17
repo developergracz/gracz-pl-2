@@ -1,3 +1,4 @@
+import { mountSharedGuest } from './shared-guest.mjs';
 import { createGomokuRealtime } from './auth/gomoku-realtime.mjs';
 import { installShutdown } from "./lifecycle.mjs";
 import { createPublicIdentityRouter } from "./auth/public-identity.mjs";
@@ -844,8 +845,11 @@ const server = createServer(async (req, res) => {
   }
 });
 gomokuRealtime = createGomokuRealtime({server,router:publicIdentity,redisUrl:process.env.GAME_REDIS_URL});
-const lifecycle = installShutdown({server,newsletter,database,realtime:gomokuRealtime,timeoutMs:process.env.API_SHUTDOWN_TIMEOUT_MS});
+const sharedGuest = mountSharedGuest({server});
+const lifecycle = installShutdown({server,newsletter,database,realtime:gomokuRealtime,
+  sharedGuest,timeoutMs:process.env.API_SHUTDOWN_TIMEOUT_MS});
 server.listen(PORT, HOST, () => {
+  void sharedGuest.start();
   console.log("gracz.pl contact API listening", {
     port: PORT,
     configured: Boolean(
