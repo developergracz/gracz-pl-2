@@ -15,7 +15,10 @@ const next = ['/', '/portal/mobile-home-original-bots.html', '/portal/szybki-sta
   '/gry/szachy/lokalnie/?mode=bot', '/gry/gomoku/boty/', '/gry/warcaby/boty/',
   '/poradniki/', '/szukaj/', '/o-gracz-pl/', '/newsletter/', '/gry-karciane/',
   ...website.filter(p => p.endsWith('/zasady/')), ...sections.map(s => '/panel-gracza/#' + s)];
-const routes = [...website.map(p => home + p), ...next.map(p => panel + p)];
+const extras = [home + '/?mobile-search=1', panel + '/panel-gracza/', panel + '/panel-gracza/?widok=moje#stoly',
+  panel + '/gry/szachy/lokalnie/', ...['gomoku/boty', 'warcaby/boty', 'szachy/lokalnie'].map(p =>
+    panel + '/gry/' + p + '/?quick=1&bot=N1&minutes=7' + (p.startsWith('szachy') ? '&mode=bot' : ''))];
+const routes = suite.endsWith('extra') ? extras : [...website.map(p => home + p), ...next.map(p => panel + p)];
 const priority = new Set([home + '/', home + '/gry/', home + '/szukaj/',
   ...next.filter(p => /#(stoly|turnieje|start|znajomi|ustawienia)$|nowy-stol|szybki-start|boty\/|lokalnie/.test(p)).map(p => panel + p)]);
 async function clicks(browser) {
@@ -61,7 +64,7 @@ const browser = lh ? null : await chromium.launch({ executablePath });
 try {
   if (suite === 'clicks') await clicks(browser);
   else for (const [i,url] of routes.entries()) {
-    if (i % (lh ? 3 : 2) !== Number(suite.at(-1))) continue;
+    if (!suite.endsWith('extra') && i % (lh ? 3 : 2) !== Number(suite.at(-1))) continue;
     for (let run = 1; run <= (priority.has(url) ? 3 : 1); run++) {
       try {
         if (lh) await measureLighthouse(url,run);

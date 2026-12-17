@@ -8,13 +8,13 @@ permissions:
   contents: read
 jobs:
   production:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure-live]') || contains(github.event.head_commit.message, '[repeat-clicks]')
+    if: contains(github.event.head_commit.message, '[diagnose]') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure-live]') || contains(github.event.head_commit.message, '[repeat-clicks]')
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[repeat-clicks]') && '["clicks"]' || '["lh0","lh1","lh2","pw0","pw1","clicks"]') }}
+        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[diagnose]') && '["lhextra","pwextra"]' || contains(github.event.head_commit.message, '[repeat-clicks]') && '["clicks"]' || '["lh0","lh1","lh2","pw0","pw1","clicks"]') }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,13 +34,13 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   compare:
-    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[compare]') || contains(github.event.head_commit.message, '[journeys]'))
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[diagnose]') || contains(github.event.head_commit.message, '[compare]') || contains(github.event.head_commit.message, '[journeys]'))
     runs-on: ubuntu-latest
     timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[journeys]') && '["journey-0-4","journey-1-4","journey-2-4","journey-3-4","cross-0-1","repeat-0-3","repeat-1-3","repeat-2-3"]' || '["pw-0-3","pw-1-3","pw-2-3","clicks","chromium","webkit","lh-0-3","lh-1-3","lh-2-3"]') }}
+        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[diagnose]') && '["early","resize","journey-1-4","journey-2-4"]' || contains(github.event.head_commit.message, '[journeys]') && '["journey-0-4","journey-1-4","journey-2-4","journey-3-4","cross-0-1","repeat-0-3","repeat-1-3","repeat-2-3"]' || '["pw-0-3","pw-1-3","pw-2-3","clicks","chromium","webkit","lh-0-3","lh-1-3","lh-2-3"]') }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -57,9 +57,9 @@ jobs:
       - working-directory: candidate/scripts/mobile-turbo
         run: |
           version=1.56.1
-          if [[ '${{ matrix.suite }}' == 'webkit' ]]; then version=1.62.1; fi
+          if [[ '${{ matrix.suite }}' =~ ^(webkit|resize)$ ]]; then version=1.62.1; fi
           npm install --no-audit --no-fund --no-save "playwright-core@$version" lighthouse@12.8.2 express@5.1.0 compression@1.8.1 pngjs@7.0.0 pixelmatch@7.1.0
-          if [[ '${{ matrix.suite }}' == 'webkit' ]]; then
+          if [[ '${{ matrix.suite }}' =~ ^(webkit|resize)$ ]]; then
             node_modules/.bin/playwright-core install --with-deps webkit
           fi
           node compare.mjs '${{ matrix.suite }}' public ../../../baseline/maintenance-site ../../maintenance-site

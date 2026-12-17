@@ -7,8 +7,8 @@ const menu = '#next-mobile-home #home-menu';
 const routes = [
   ...['/gry/', '/poradniki/', '/newsletter/', '/o-gracz-pl/'].map(path => ['/', menu, path]),
   ['/', '#next-mobile-home footer', '/kontakt/'],
-  ['/kontakt/', 'footer', '/regulamin/'],
-  ['/kontakt/', 'footer', '/polityka-prywatnosci/'],
+  ['/polityka-prywatnosci/', 'main', '/regulamin/'],
+  ['/regulamin/', 'main', '/polityka-prywatnosci/'],
   ['/gry/', 'main', '/gry-karciane/'],
   ...['gomoku', 'warcaby', 'tysiac', 'poker-treningowy'].flatMap(slug =>
     ['', 'zasady/'].map(tail => ['/gry/', 'main', '/gry/' + slug + '/' + tail])),

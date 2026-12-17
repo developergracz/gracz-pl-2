@@ -1,4 +1,6 @@
 // Serve both unmodified build outputs on loopback. Same headers, compression, browser & throttling.
+import { inspectResize } from './resize.mjs';
+import { earlyTaps } from './early.mjs';
 import { journeys } from './journeys.mjs';
 import { chromium, webkit } from 'playwright-core';
 import { executablePath, device, record, measurePW, measureLighthouse } from './metrics.mjs';
@@ -186,13 +188,16 @@ try {
   const selected = suite === 'lh-core'
     ? ['/panel-gracza/#start','/nowy-stol/','/szukaj/']
     : routes.filter((p,i) => !total || i % Number(total) === Number(part));
-  if (['chromium','webkit'].includes(kind)) await visual(kind, selected);
+  const repeats = path => kind === 'repeat' ? (important(path) ? 0 : 2) : (important(path) ? 3 : 1);
+  if (kind === 'resize') await inspectResize();
+  else if (['chromium','webkit'].includes(kind)) await visual(kind, selected);
   else {
     const browser = kind === 'lh' ? null : await chromium.launch({executablePath});
     try {
-      if (kind === 'clicks') await transitions(browser);
+      if (kind === 'early') await earlyTaps(browser, origins[1]);
+      else if (kind === 'clicks') await transitions(browser);
       else if (['journey', 'cross'].includes(kind)) await journeys(browser, origins, Number(part), Number(total), kind === 'cross');
-      else for (const path of selected) for (let run=1;run<=(kind==="repeat" ? (important(path)?0:2) : (important(path)?3:1));run++) {
+      else for (const path of selected) for (let run=1;run<=repeats(path);run++) {
         for (const origin of run%2 ? origins : [...origins].reverse()) {
           try {
             if (kind==='lh') await measureLighthouse(origin+path,run);
