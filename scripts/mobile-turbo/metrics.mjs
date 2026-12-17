@@ -11,6 +11,9 @@ export function record(row) {
   const json = JSON.stringify(row);
   appendFileSync('results/' + suite + '.ndjson', json + '\n');
   const { files, links, ...short } = row;
+  if (files && row.run === 1 && row.cache === 'cold') {
+    short.largest = files.filter(f => f[1] > 10000).sort((a,b) => b[1]-a[1]).slice(0,5).map(f => f.slice(0,2));
+  }
   console.log(JSON.stringify(short));
 }
 export async function measureLighthouse(url, run) {

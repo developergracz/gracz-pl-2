@@ -33,3 +33,38 @@ jobs:
           path: scripts/mobile-turbo/results/
           retention-days: 7
           if-no-files-found: error
+  compare:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[compare]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [pw-0-3, pw-1-3, pw-2-3, clicks, chromium, webkit, lh-0-3, lh-1-3, lh-2-3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: e0070dce0b280add7492c34bb345ba64792747fb
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: candidate/scripts/mobile-turbo
+        run: |
+          npm install --no-audit --no-fund --no-save playwright-core@1.56.1 lighthouse@12.8.2 express@5.1.0 compression@1.8.1 pngjs@7.0.0 pixelmatch@7.1.0
+          if [[ '${{ matrix.suite }}' == 'webkit' ]]; then
+            node_modules/.bin/playwright-core install --with-deps webkit
+          fi
+          node compare.mjs '${{ matrix.suite }}' public ../../../baseline/maintenance-site ../../maintenance-site
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compare-${{ matrix.suite }}
+          path: candidate/scripts/mobile-turbo/results/
+          retention-days: 7
+          if-no-files-found: error

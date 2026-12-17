@@ -26,11 +26,12 @@ const routes = paths(baseDir);
 assert.deepEqual(paths(headDir), routes);
 const sections = 'start gry stoly partie znajomi wiadomosci portfel turnieje ustawienia profil powiadomienia'.split(' ');
 if (panel) {
+  routes.push('/gry/szachy/lokalnie/?mode=bot');
   routes.push(...sections.map(s => '/panel-gracza/#' + s));
   for (const p of ['gomoku/boty','warcaby/boty','szachy/lokalnie'])
     routes.push('/gry/' + p + '/?quick=1&bot=N1&minutes=7' + (p.startsWith('szachy')?'&mode=bot':''));
 }
-const important = p => /^\/$|^\/gry\/$|^\/szukaj\/$|#(stoly|turnieje|start|znajomi|ustawienia)$|nowy-stol|szybki-start|boty\/$|lokalnie\/$/.test(p);
+const important = p => /^\/$|^\/gry\/$|^\/szukaj\/$|#(stoly|turnieje|start|znajomi|ustawienia)$|nowy-stol|szybki-start|boty\/$|lokalnie\/\?mode=bot$/.test(p);
 const widths = [320,360,375,390,414,430];
 const key = (p) => p.replace(/[^\w]+/g, '_');
 function fail(path,e) {
@@ -157,7 +158,9 @@ async function transitions(browser) {
 }
 try {
   const [kind,part,total] = suite.split('-');
-  const selected = routes.filter((p,i) => !total || i % Number(total) === Number(part));
+  const selected = suite === 'lh-core'
+    ? ['/panel-gracza/#start','/nowy-stol/','/szukaj/']
+    : routes.filter((p,i) => !total || i % Number(total) === Number(part));
   if (['chromium','webkit'].includes(kind)) await visual(kind, selected);
   else {
     const browser = kind === 'lh' ? null : await chromium.launch({executablePath});
