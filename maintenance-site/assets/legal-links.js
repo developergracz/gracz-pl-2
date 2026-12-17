@@ -275,6 +275,7 @@
   }
 
   async function openContact(trigger){
+    checkNewsletterOnce();
     lastTrigger=trigger||document.activeElement;
     if(!contactSending){
       contactOpenedAt=Date.now();
@@ -611,6 +612,7 @@
   }
 
   async function openNewsletterSignup(trigger){
+    checkNewsletterOnce();
     newsletterSignupLastTrigger=trigger||document.activeElement;
     ensureFooterNewsletterStyles();
     await ensureAccountAccessStyles();
@@ -851,11 +853,16 @@
     }
   }
 
-  // The homepage search is loaded on first activation by the existing click handler.
-  // Other pages retain eager initialization until their own search flows are audited.
-  if(!document.body.classList.contains('homepage-premium-max'))loadPortalSearch();
+  // The delegated click handler loads the classic modal on demand. The dedicated
+  // search page owns its own script tags and authentication gate.
+  if(!document.body.classList.contains('homepage-premium-max') &&
+     document.documentElement.dataset.globalMobile!=='pending')loadPortalSearch();
   // F-03: activate only when the live API itself proves readiness. No stale
   // /health, local storage, or client-only toggle may authorize a POST.
+  let readiness;
+  function checkNewsletterOnce(){
+    return readiness ||= enableNewsletterFormsOnlyWhenReady();
+  }
   async function enableNewsletterFormsOnlyWhenReady(){
     if(NEWSLETTER_PUBLIC_INTAKE_ENABLED)return; // Interactive E2E fixture.
     try{
@@ -888,11 +895,27 @@
   function initializeClassicNewsletter(){
     initHeaderNewsletterTriggers();
     initFooterNewsletters();
-    enableNewsletterFormsOnlyWhenReady();
+    checkNewsletterOnce();
   }
   if(document.body.classList.contains('homepage-premium-max') &&
     typeof window.graczWhenClassicHome === 'function'){
     window.graczWhenClassicHome(initializeClassicNewsletter);
+  }else if(document.documentElement.dataset.globalMobile==='pending' &&
+           document.querySelector('[data-global-footer]') &&
+           Array.from(document.querySelectorAll('form[data-newsletter]')).every(f=>f.closest('footer'))){
+    // No signup forms in the mobile footer. Restore the full form contract
+    // on desktop or fallback, and check readiness on explicit modal opens.
+    const phone=matchMedia('(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)');
+    const observer=new MutationObserver(resumeNewsletter);
+    function resumeNewsletter(){
+      if(phone.matches && document.documentElement.dataset.globalMobile!=='fallback')return;
+      observer.disconnect();
+      phone.removeEventListener('change',resumeNewsletter);
+      initializeClassicNewsletter();
+    }
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-global-mobile']});
+    phone.addEventListener('change',resumeNewsletter);
+    resumeNewsletter();
   }else{
     initializeClassicNewsletter();
   }

@@ -19,14 +19,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - working-directory: scripts/mobile-turbo
         run: |
           npm install --no-audit --no-fund --no-save playwright-core@1.56.1 lighthouse@12.8.2
           node audit.mjs "${{ matrix.suite }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: live-${{ matrix.suite }}
@@ -51,7 +51,7 @@ jobs:
           persist-credentials: false
           ref: e0070dce0b280add7492c34bb345ba64792747fb
           path: baseline
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - working-directory: candidate/scripts/mobile-turbo
@@ -61,10 +61,38 @@ jobs:
             node_modules/.bin/playwright-core install --with-deps webkit
           fi
           node compare.mjs '${{ matrix.suite }}' public ../../../baseline/maintenance-site ../../maintenance-site
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: compare-${{ matrix.suite }}
           path: candidate/scripts/mobile-turbo/results/
           retention-days: 7
           if-no-files-found: error
+  mobile-contract:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[compare]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/lab" --no-audit --no-fund --no-save playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/lab/node_modules"
+          if [[ '${{ matrix.engine }}' == 'webkit' ]]; then
+            "$NODE_PATH/.bin/playwright" install --with-deps webkit
+          fi
+          node scripts/build-global-mobile.mjs --check
+          node scripts/build-public-snapshot.cjs
+          git diff --exit-code --stat -- maintenance-site/assets/next-mobile-home/public-snapshot.mjs
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory maintenance-site >"$RUNNER_TEMP/http.log" 2>&1 &
+          trap 'kill $!' EXIT
+          node tests/consent/global-mobile.cjs "${{ matrix.engine }}"

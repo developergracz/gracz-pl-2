@@ -92,8 +92,10 @@ export function mountMobileHome(root) {
       paused = false;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
       buttons = [...root.querySelectorAll(".demo-pause-toggle")];
+    const layout = matchMedia("(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)");
     function stopped() {
-      return paused || reduced.matches || document.hidden;
+      return paused || reduced.matches || document.hidden || !layout.matches ||
+        document.documentElement.hasAttribute("data-classic-home");
     }
     function stopPieceAnimation(c, node) {
       const animation = c.animations.get(node);
@@ -104,9 +106,7 @@ export function mountMobileHome(root) {
     }
     function reset(c) {
       for (const node of c.animations.keys()) stopPieceAnimation(c, node);
-      c.cells.forEach((x) =>
-        x.querySelectorAll("[data-new]").forEach((n) => n.remove()),
-      );
+      c.card.querySelectorAll("[data-new]").forEach((node) => node.remove());
       c.initial.forEach(({ node, i }) => c.cells[i].append(node));
       c.step = 0;
       c.active = 1;
@@ -164,15 +164,17 @@ export function mountMobileHome(root) {
     function paint(c) {
       c.faces.forEach((n, i) => {
         const t = Math.ceil(c.time[i] / 1000);
-        n.textContent =
+        const display =
           String(Math.floor(t / 60)).padStart(2, "0") +
           ":" +
           String(t % 60).padStart(2, "0");
+        if (n.textContent !== display) n.textContent = display;
         n.parentElement.classList.toggle(
           "active",
           i === c.active && !stopped(),
         );
       });
+      if (c.card.dataset.step === String(c.step)) return;
       c.caption.textContent =
         "Pokaz partii · " + c.step + "/" + seq[c.name].length;
       c.card.dataset.step = c.step;
@@ -264,6 +266,9 @@ export function mountMobileHome(root) {
     });
     document.addEventListener("visibilitychange", schedule);
     reduced.addEventListener("change", schedule);
+    layout.addEventListener("change", schedule);
+    new MutationObserver(schedule).observe(document.documentElement,
+      { attributes: true, attributeFilter: ["data-classic-home"] });
     schedule();
   })();
 
