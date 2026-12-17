@@ -138,7 +138,7 @@
                      ["/gry/", "/poradniki/"].includes(anchor.pathname)) {
             link.rel = "prefetch";
             link.as = "style";
-            link.href = anchor.pathname === "/gry/" ? "/assets/gry.css?v=thumbfix-r2" : "/assets/poradniki.css?v=corr-r2";
+            link.href = anchor.pathname === "/gry/" ? "/assets/gry.css?v=thumbfix-r2-turbo1" : "/assets/poradniki.css?v=corr-r2-turbo1";
           } else return;
           if (hinted.has(link.href)) return;
           hinted.add(link.href);
@@ -164,7 +164,7 @@
             // Fetch in parallel, evaluate the index before the engine. Warm the
             // allowlisted snapshot only after the visitor opens the search UI.
             const modules = ["/assets/next-mobile-home/public-snapshot.mjs?v=turbo-1"];
-            if (!window.GraczSearch) modules.push("/assets/search.js?v=r4-complete");
+            if (!window.GraczSearch) modules.push("/assets/search.js?v=r4-complete-turbo1");
             for (const href of modules) {
               if (document.querySelector('link[rel="modulepreload"][href="' + href + '"]')) continue;
               const preload = document.createElement("link");
@@ -173,7 +173,7 @@
               document.head.append(preload);
             }
             await Promise.all([styled, import("/assets/search-index.js?v=r4-complete")]);
-            await import("/assets/search.js?v=r4-complete");
+            await import("/assets/search.js?v=r4-complete-turbo1");
             window.GraczSearch.mountMobile(searchPanel);
             // The common R3 engine starts its public corpus after mount.
           })()
@@ -232,7 +232,7 @@
           import("./next-mobile-home/account-dialogs.mjs?v=account-r1"),
           ({ mountAccountDialogs }) => mountAccountDialogs(root));
         mountWhenReady(".quick-start-link",
-          import("./next-mobile-home/home.mjs?v=mobile-r10b-search-r3-menu-touch-r3-play-mode-r1-piece-layer-r1-pause-r1"),
+          import("./next-mobile-home/home.mjs?v=mobile-r10b-search-r3-menu-touch-r3-play-mode-r1-piece-layer-r1-pause-r1-turbo1"),
           ({ mountMobileHome }) => mountMobileHome(root));
       }
       mobile.addEventListener("change", initialize);

@@ -28,6 +28,7 @@ const paths = root => readdirSync(root,{recursive:true}).filter(p => p.endsWith(
 const routes = paths(baseDir);
 assert.deepEqual(paths(headDir), routes);
 const sections = 'start gry stoly partie znajomi wiadomosci portfel turnieje ustawienia profil powiadomienia'.split(' ');
+if (!panel) routes.push('/?mobile-search=1');
 if (panel) {
   routes.push('/gry/szachy/lokalnie/?mode=bot');
   routes.push(...sections.map(s => '/panel-gracza/#' + s));
@@ -86,6 +87,8 @@ async function visual(engine, selected) {
           if (panel && path.includes('#')) await page.locator('[data-panel-section="'+path.split('#')[1]+'"]').waitFor();
           if (path.includes('quick=')) await page.locator('[data-game-board]').first().waitFor();
           if (path === '/nowy-stol/') await page.locator('[data-table-ready] form').waitFor();
+          if (path === '/?mobile-search=1')
+            await page.locator('#next-mobile-home [data-search-corpus-state=ready]').waitFor({state:'attached'});
           if (!panel && path === '/szukaj/') await page.locator('#search-access-layer').waitFor();
           else await page.locator('header.site:visible').first().waitFor();
           await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -113,7 +116,7 @@ async function visual(engine, selected) {
           assert.deepEqual(samples[1],samples[0], JSON.stringify({width,samples}).slice(0,310));
           assert.equal(samples[1].width,width);
           assert.ok(samples[1].overflow <= 1, 'overflow ' + width + ' ' + samples[1].overflow);
-          if (panel || path === '/') assert.equal(samples[1].actions.length,4,'action count ' + width);
+          if (panel || path === '/' || path === '/?mobile-search=1') assert.equal(samples[1].actions.length,4,'action count ' + width);
           if (width === 390) {
             const png = await Promise.all(pages.map(p => p.screenshot({ animations:'disabled' })));
             const [a,b] = png.map(buffer => PNG.sync.read(buffer));
@@ -188,7 +191,7 @@ try {
   const selected = suite === 'lh-core'
     ? ['/panel-gracza/#start','/nowy-stol/','/szukaj/']
     : routes.filter((p,i) => !total || i % Number(total) === Number(part));
-  const repeats = path => kind === 'repeat' ? (important(path) ? 0 : 2) : (important(path) ? 3 : 1);
+  const repeats = path => !panel || important(path) ? 3 : 1;
   if (kind === 'resize') await inspectResize();
   else if (['chromium','webkit'].includes(kind)) await visual(kind, selected);
   else {
@@ -201,7 +204,7 @@ try {
         for (const origin of run%2 ? origins : [...origins].reverse()) {
           try {
             if (kind==='lh') await measureLighthouse(origin+path,run);
-            else await measurePW(browser,origin+path,run,1200);
+            else await measurePW(browser,origin+path,run,path === '/?mobile-search=1' ? 4000 : 1200);
           } catch(e) { fail(origin+path,e); }
         }
       }

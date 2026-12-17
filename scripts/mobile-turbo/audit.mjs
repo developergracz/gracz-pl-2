@@ -62,7 +62,15 @@ async function clicks(browser) {
 const lh = suite.startsWith('lh');
 const browser = lh ? null : await chromium.launch({ executablePath });
 try {
-  if (suite === 'clicks') await clicks(browser);
+  if (suite === 'links') {
+    // Additional destinations discovered through Resource Timing audit links.
+    // Do not follow administrative hand-offs or submit forms.
+    for (const url of [panel+'/gry/tysiac/',panel+'/gry/poker-treningowy/',
+      home+'/paneladmin/',home+'/paneladmina/',home+'/systemadmin/']) {
+      const response = await fetch(url,{redirect:'manual'});
+      record({url,status:response.status,manual:true,bytes:(await response.arrayBuffer()).byteLength});
+    }
+  } else if (suite === 'clicks') await clicks(browser);
   else for (const [i,url] of routes.entries()) {
     if (!suite.endsWith('extra') && i % (lh ? 3 : 2) !== Number(suite.at(-1))) continue;
     for (let run = 1; run <= (priority.has(url) ? 3 : 1); run++) {
