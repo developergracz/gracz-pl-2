@@ -8,13 +8,13 @@ permissions:
   contents: read
 jobs:
   production:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure-live]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure-live]') || contains(github.event.head_commit.message, '[repeat-clicks]')
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        suite: [lh0, lh1, lh2, pw0, pw1, clicks]
+        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[repeat-clicks]') && '["clicks"]' || '["lh0","lh1","lh2","pw0","pw1","clicks"]') }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
