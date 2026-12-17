@@ -183,6 +183,9 @@ export function createGomokuAiChatRoute({
 }={}){
  const secret=String(apiKey||'').trim();
  const buckets=new Map();
+ const conversations=new Map();
+ const conversationBudget=4000;
+ const conversationLimitMessage='Chat z AI zakończył się ze względu na wyczerpanie tokenów.';
  let dailyWindow=now(),dailyCount=0,minuteWindow=now(),minuteCount=0,inFlight=0;
  return async function gomokuAiChat(req,res,url){
   const legacyGame=({'/konto/gomoku/ai-chat':'Gomoku','/konto/warcaby/ai-chat':'Warcaby','/konto/szachy/ai-chat':'Szachy'})[url.pathname];
@@ -248,12 +251,37 @@ export function createGomokuAiChatRoute({
   const ip=String(req.socket?.remoteAddress||'unknown');
   let bucket=buckets.get(ip);
   if(!bucket||time-bucket.since>=3600000){bucket={since:time,count:0};buckets.set(ip,bucket);}
+  // A random conversation identifier scopes completion-token usage to this chat.
+  // Keep old clients functional during the frontend rollout.
+  let conversation=null;
+  if(mobileGame&&data?.conversationId!==undefined){
+   const id=data.conversationId;
+   if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){
+    bodyError(res,400,'INVALID_CONVERSATION','Nieprawidłowy identyfikator rozmowy.');return true;
+   }
+   for(const [key,value] of conversations)if(!value.busy&&time-value.touched>=86400000)conversations.delete(key);
+   const key=gameName+':'+id;
+   conversation=conversations.get(key);
+   if(conversation?.used>=conversationBudget){
+    bodyError(res,429,'AI_CONVERSATION_LIMIT',conversationLimitMessage);return true;
+   }
+   if(conversation?.busy){bodyError(res,429,'AI_BUSY','AI odpowiada na poprzednią wiadomość.');return true;}
+   if(!conversation&&conversations.size>=1000){bodyError(res,429,'AI_LIMIT','Limit rozmów AI został osiągnięty.');return true;}
+   if(!conversation)conversation={used:0,busy:false,touched:time};
+  }
   // Permit a normal short conversation without hitting the old 3/minute wall.
   // Keep the shared daily cap, hourly per-IP cap and concurrency guard intact.
   if(dailyCount>=100||minuteCount>=10||bucket.count>=30||inFlight>=2){
    bodyError(res,429,'AI_LIMIT','Limit darmowych rozmów AI został osiągnięty. Spróbuj ponownie później.');return true;
   }
   dailyCount++;minuteCount++;bucket.count++;inFlight++;
+  const completionCap=conversation?Math.min(850,conversationBudget-conversation.used):850;
+  if(conversation){
+   conversation.busy=true;conversation.touched=time;
+   conversations.set(gameName+':'+data.conversationId,conversation);
+   // Reserve before dispatch, retaining the reservation if provider usage is unavailable.
+   conversation.used+=completionCap;
+  }
   try{
    const checkers=!mobileGame&&gameName==='Warcaby'?checkersGameContext(data?.game):null;
    const system='Jesteś GRACZ AI — uprzejmym asystentem polskiego portalu gracz.pl. Rozmawiaj naturalnie po polsku o dowolnym legalnym temacie. '
@@ -268,7 +296,7 @@ export function createGomokuAiChatRoute({
    const response=await fetchImpl(ENDPOINT,{
     method:'POST',headers:{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},
     body:JSON.stringify({model:MODEL,temperature:0.35,reasoning_effort:'low',
-     include_reasoning:false,max_completion_tokens:850,
+     include_reasoning:false,max_completion_tokens:completionCap,
      messages:[{role:'system',content:system},
       ...(botSystem?[{role:'system',content:botSystem}]:[]),
       {role:'system',content:!mobileGame&&gameName==='Gomoku'
@@ -285,14 +313,20 @@ export function createGomokuAiChatRoute({
     return true;
    }
    const result=await response.json();
+   if(conversation){
+    const used=result?.usage?.completion_tokens;
+    if(Number.isInteger(used)&&used>=0&&used<=completionCap)conversation.used-=completionCap-used;
+   }
+   const exhausted=Boolean(conversation&&conversation.used>=conversationBudget);
    const answer=result?.choices?.[0]?.message?.content;
    if(typeof answer!=='string'||!answer.trim()){
-    bodyError(res,502,'EMPTY_AI_RESPONSE','Model AI nie zwrócił odpowiedzi.');return true;
+    if(exhausted)bodyError(res,429,'AI_CONVERSATION_LIMIT',conversationLimitMessage);
+    else bodyError(res,502,'EMPTY_AI_RESPONSE','Model AI nie zwrócił odpowiedzi.');return true;
    }
-   reply(res,200,{ok:true,answer:answer.trim().slice(0,1800)});
+   reply(res,200,{ok:true,answer:answer.trim().slice(0,1800),...(conversation?{conversationExhausted:exhausted,remainingCompletionTokens:Math.max(0,conversationBudget-conversation.used)}:{})});
   }catch{
    bodyError(res,504,'AI_TIMEOUT','Nie udało się połączyć z modelem AI. Spróbuj ponownie.');
-  }finally{inFlight--;}
+  }finally{if(conversation){conversation.busy=false;conversation.touched=now();}inFlight--;}
   return true;
  };
 }

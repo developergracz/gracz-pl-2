@@ -44,3 +44,31 @@ test('Mobile chat shares server request caps and returns provider quota error',a
  const capped=res();await handle(req(),capped,url('warcaby'));
  assert.equal(capped.status,429);assert.equal(capped.payload.error.code,'AI_LIMIT');assert.equal(calls,10);
 });
+
+test('Conversation cap uses actual completion usage, clamps final request, blocks more calls and permits new chat',async()=>{
+ const caps=[];
+ const handle=createGomokuAiChatRoute({apiKey:'mock',mobileFreeConfirmed:true,fetchImpl:async(_url,options)=>{
+  const cap=JSON.parse(options.body).max_completion_tokens;caps.push(cap);
+  return {ok:true,json:async()=>({usage:{completion_tokens:cap},choices:[{message:{content:'Odpowiedź'}}]})};
+ }});
+ const id='12345678-1234-4234-8234-123456789abc';
+ for(let i=0;i<5;i++){
+  const r=res();await handle(req('POST',origin,{message:'Test',conversationId:id}),r,url('szachy'));
+  assert.equal(r.status,200);assert.equal(r.payload.conversationExhausted,i===4);
+  assert.equal(r.payload.remainingCompletionTokens,Math.max(0,4000-(i+1)*850));
+ }
+ assert.deepEqual(caps,[850,850,850,850,600]);
+ const blocked=res();await handle(req('POST',origin,{message:'Test',conversationId:id}),blocked,url('szachy'));
+ assert.equal(blocked.status,429);assert.equal(blocked.payload.error.code,'AI_CONVERSATION_LIMIT');assert.equal(caps.length,5);
+ const fresh=res();await handle(req('POST',origin,{message:'Test',conversationId:'22345678-1234-4234-8234-123456789abc'}),fresh,url('szachy'));
+ assert.equal(fresh.status,200);assert.equal(fresh.payload.remainingCompletionTokens,3150);
+});
+test('Actual usage below reserved maximum restores unused tokens; missing usage is conservatively reserved',async()=>{
+ let count=0;
+ const handle=createGomokuAiChatRoute({apiKey:'mock',mobileFreeConfirmed:true,fetchImpl:async()=>({
+  ok:true,json:async()=>({...(++count===1?{usage:{completion_tokens:100}}:{}),choices:[{message:{content:'OK'}}]})
+ })});
+ const body={message:'Test',conversationId:'32345678-1234-4234-8234-123456789abc'};
+ const a=res();await handle(req('POST',origin,body),a,url('gomoku'));assert.equal(a.payload.remainingCompletionTokens,3900);
+ const b=res();await handle(req('POST',origin,body),b,url('gomoku'));assert.equal(b.payload.remainingCompletionTokens,3050);
+});
