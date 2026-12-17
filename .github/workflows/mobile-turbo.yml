@@ -56,7 +56,9 @@ jobs:
           node-version: '22'
       - working-directory: candidate/scripts/mobile-turbo
         run: |
-          npm install --no-audit --no-fund --no-save playwright-core@1.56.1 lighthouse@12.8.2 express@5.1.0 compression@1.8.1 pngjs@7.0.0 pixelmatch@7.1.0
+          version=1.56.1
+          if [[ '${{ matrix.suite }}' == 'webkit' ]]; then version=1.62.1; fi
+          npm install --no-audit --no-fund --no-save "playwright-core@$version" lighthouse@12.8.2 express@5.1.0 compression@1.8.1 pngjs@7.0.0 pixelmatch@7.1.0
           if [[ '${{ matrix.suite }}' == 'webkit' ]]; then
             node_modules/.bin/playwright-core install --with-deps webkit
           fi

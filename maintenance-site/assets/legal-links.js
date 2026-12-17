@@ -710,7 +710,8 @@
     var submit=form.querySelector('button[type="submit"]');
     if(!email||!submit)return;
 
-    ensureFooterNewsletterStyles();
+    if(!form.closest('footer') || document.documentElement.dataset.globalMobile!=='pending')
+      ensureFooterNewsletterStyles();
     form.classList.add('footer-newsletter-live');
     form.setAttribute('aria-label','Zapis do newslettera gracz.pl');
     form.dataset.newsletterOpenedAt=String(Date.now());
@@ -903,14 +904,16 @@
   }else if(document.documentElement.dataset.globalMobile==='pending' &&
            document.querySelector('[data-global-footer]') &&
            Array.from(document.querySelectorAll('form[data-newsletter]')).every(f=>f.closest('footer'))){
-    // No signup forms in the mobile footer. Restore the full form contract
-    // on desktop or fallback, and check readiness on explicit modal opens.
+    // Disable and guard even the invisible legacy form immediately. Only the
+    // stylesheet and readiness request can wait for a visible surface.
+    initFooterNewsletters();
     const phone=matchMedia('(max-width: 680px), (min-width: 560px) and (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)');
     const observer=new MutationObserver(resumeNewsletter);
     function resumeNewsletter(){
       if(phone.matches && document.documentElement.dataset.globalMobile!=='fallback')return;
       observer.disconnect();
       phone.removeEventListener('change',resumeNewsletter);
+      if(document.querySelector('footer form[data-newsletter]'))ensureFooterNewsletterStyles();
       initializeClassicNewsletter();
     }
     observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-global-mobile']});

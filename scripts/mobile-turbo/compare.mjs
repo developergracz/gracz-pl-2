@@ -49,6 +49,26 @@ async function visual(engine, selected) {
       page.setDefaultTimeout(7500);
       return page;
     }));
+    if (panel) {
+      for (const [i,page] of pages.entries()) try {
+        await page.goto(origins[i] + '/nowy-stol/');
+        await page.locator('[data-table-ready]').waitFor();
+        await page.getByRole('button',{name:'Inny gracz'}).tap();
+        assert(await page.locator('main form button[type=submit]').isDisabled());
+        await page.getByRole('button',{name:'Komputer (bot)'}).tap();
+        for (const name of ['Warcaby','Gomoku','Szachy']) {
+          const choice = page.locator('main fieldset').first().getByRole('button',{name});
+          await choice.tap();
+          assert.equal(await choice.getAttribute('aria-pressed'),'true');
+        }
+        await page.locator('main form button[type=submit]').tap();
+        await page.locator('[data-game-board]').first().waitFor();
+        await page.goto(origins[i] + '/szukaj/');
+        await page.locator('main input[type=search]').fill('szachy');
+        await page.locator('main nav[aria-label="Wyniki wyszukiwania"] a').first().waitFor();
+        record({engine,path:'form-board-search',origin:origins[i],pass:true});
+      } catch (e) { fail(engine + ' form-board-search ' + origins[i], e); }
+    }
     for (const path of selected) {
       const errors = [[],[]];
       const handlers = pages.map((p,i) => e => errors[i].push(e.message));
@@ -59,6 +79,7 @@ async function visual(engine, selected) {
           const response = await page.goto(origins[i]+path);
           assert.equal(response.status(),200);
           if (panel && path === '/') await page.waitForURL('**/portal/mobile-home-original-bots.html');
+          if (panel && path==='/szukaj/') await page.locator('main nav[aria-label="Wyniki wyszukiwania"] a').first().waitFor();
           if (panel && path.includes('#')) await page.locator('[data-panel-section="'+path.split('#')[1]+'"]').waitFor();
           if (path.includes('quick=')) await page.locator('[data-game-board]').first().waitFor();
           if (path === '/nowy-stol/') await page.locator('[data-table-ready] form').waitFor();
@@ -75,7 +96,7 @@ async function visual(engine, selected) {
             return page.evaluate(() => {
               const shadow = (document.querySelector('#next-mobile-home') || document.querySelector('[data-global-header]'))?.shadowRoot;
               const header = shadow?.querySelector('header.site') || document.querySelector('header.site');
-              const actions = (shadow || document).querySelectorAll('.intro-row > a');
+              const actions = (shadow?.querySelector('.intro-row') ? shadow : document).querySelectorAll('.intro-row > a');
               const shape = el => {
                 const r = el.getBoundingClientRect(), c = getComputedStyle(el);
                 return [el.textContent.trim().slice(0,30),Math.round(r.x),Math.round(r.width),Math.round(r.height),c.color,c.backgroundColor];
@@ -144,6 +165,9 @@ async function transitions(browser) {
         await page.locator(target).first().waitFor({state:target.includes('corpus')?'attached':'visible'});
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
         const ms=Date.now()-start;
+        if (panel && origin === origins[1] && requests.some(r => r[0]==='document')) {
+          fail(origin+from+' '+selector, Error('Unexpected document navigation'));
+        }
         if (target.includes('corpus')) {
           await page.locator('#home-search input[type="search"]').first().fill('warcaby');
           await page.locator('#home-search [data-search-result]').first().waitFor({state:'attached'});
