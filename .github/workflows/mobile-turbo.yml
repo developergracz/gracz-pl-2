@@ -34,13 +34,13 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   compare:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[compare]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[compare]') || contains(github.event.head_commit.message, '[journeys]'))
     runs-on: ubuntu-latest
     timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
-        suite: [pw-0-3, pw-1-3, pw-2-3, clicks, chromium, webkit, lh-0-3, lh-1-3, lh-2-3]
+        suite: ${{ fromJSON(contains(github.event.head_commit.message, '[journeys]') && '["journey-0-4","journey-1-4","journey-2-4","journey-3-4","cross-0-1","repeat-0-3","repeat-1-3","repeat-2-3"]' || '["pw-0-3","pw-1-3","pw-2-3","clicks","chromium","webkit","lh-0-3","lh-1-3","lh-2-3"]') }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
