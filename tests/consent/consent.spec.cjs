@@ -1083,8 +1083,16 @@ test('Desktop and mobile share the complete R3 corpus, results, counts and filte
     const desktopPanel=desktop.locator('#search-page-app');
     await expect(desktopPanel).not.toHaveAttribute('inert','');
     await expect(desktopPanel).toHaveAttribute('data-search-corpus-state','ready',{timeout:20000});
-    expect([...mobilePaths].sort()).toEqual([...publicPaths].sort());
-    expect([...desktopPaths].sort()).toEqual([...publicPaths].sort());
+    // The full approved corpus must be available without a browser-side crawl.
+    for (const [page,paths] of [[mobile,mobilePaths],[desktop,desktopPaths]]) {
+      expect([...paths]).toEqual([]);
+      const urls=await page.evaluate(async () => {
+        const module=await import('/assets/next-mobile-home/public-snapshot.mjs?v=turbo-1');
+        const corpus=await module.loadCorpus();
+        return corpus.items.filter(item=>!item.url.includes('#')).map(item=>item.url);
+      });
+      expect(urls.sort()).toEqual([...publicPaths].sort());
+    }
     const links=panel=>panel.locator('[data-search-result]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
     for (const phrase of ['szachy','newsletter','utwórz stół','obowiązkowe bicie','@szachy','zzzz-nieistniejacy-wynik-93871']) {
       await mobilePanel.getByRole('searchbox').fill(phrase);
