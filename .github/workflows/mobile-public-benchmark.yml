@@ -1,0 +1,84 @@
+name: Mobile public benchmark — Gracz vs CrazyGames
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/mobile-public-benchmark.yml"
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.21.0"
+      - name: Three paired cold mobile measurements
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mobile-benchmark"
+          for sample in 1 2 3; do
+            sites="gracz crazygames"
+            if [ "$sample" = 2 ]; then sites="crazygames gracz"; fi
+            for site in $sites; do
+              case "$site" in
+                gracz) url="https://gracz.pl/" ;;
+                crazygames) url="https://www.crazygames.com/" ;;
+              esac
+              npx --yes lighthouse@12.8.2 "$url" \
+                --quiet --only-categories=performance --output=json \
+                --output-path="$RUNNER_TEMP/mobile-benchmark/$site-$sample.json" \
+                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+                --max-wait-for-load=30000
+            done
+          done
+      - name: Compare timings and verify actual destinations
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const dir=process.env.RUNNER_TEMP+"/mobile-benchmark";
+          const metrics={"fcp":"first-contentful-paint","lcp":"largest-contentful-paint","speedIndex":"speed-index","ttfb":"server-response-time","cls":"cumulative-layout-shift"};
+          const median=values=>values.slice().sort((a,b)=>a-b)[1];
+          const results={};
+          for(const site of ["gracz","crazygames"]){
+            const samples=[1,2,3].map(i=>{
+              const d=JSON.parse(fs.readFileSync(dir+"/"+site+"-"+i+".json","utf8"));
+              if(d.runtimeError) throw Error(site+" "+JSON.stringify(d.runtimeError));
+              const final=d.finalDisplayedUrl||d.finalUrl;
+              const host=new URL(final).hostname;
+              if(!(site==="gracz"?/^(www\.)?gracz\.pl$/i:/^(www\.)?crazygames\.com$/i).test(host)) throw Error(site+" unexpected destination "+final);
+              const requests=d.audits?.["network-requests"]?.details?.items||[];
+              const docs=requests.filter(r=>r.resourceType==="Document"&&r.url===final);
+              if(!docs.some(r=>r.statusCode===200)) throw Error(site+" final document is not HTTP 200: "+final);
+              const row={};
+              for(const [key,audit] of Object.entries(metrics)){
+                const value=d.audits?.[audit]?.numericValue;
+                if(!Number.isFinite(value)) throw Error(site+" missing "+audit);
+                row[key]=value;
+              }
+              const detail=d.audits?.["largest-contentful-paint-element"]?.details?.items||[];
+              const node=detail[0]?.node||detail[0]?.items?.[0]?.node;
+              row.lcpElement=node?.snippet||node?.selector||null;
+              row.finalUrl=final;
+              row.bytes=requests.reduce((n,r)=>n+(r.transferSize||0),0);
+              row.requests=requests.length;
+              row.warnings=d.runWarnings||[];
+              row.profile={formFactor:d.configSettings?.formFactor,throttling:d.configSettings?.throttling,method:d.configSettings?.throttlingMethod};
+              console.log("PUBLIC_MOBILE_SAMPLE "+JSON.stringify({site,i,...row}));
+              return row;
+            });
+            results[site]={samples,median:Object.fromEntries([...Object.keys(metrics),"bytes","requests"].map(key=>[key,median(samples.map(x=>x[key]))]))};
+          }
+          console.log("PUBLIC_MOBILE_COMPARE "+JSON.stringify(Object.fromEntries(Object.entries(results).map(([k,v])=>[k,v.median]))));
+          JS
+      - name: Preserve reports and screenshots for checking page content
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-public-benchmark
+          path: ${{ runner.temp }}/mobile-benchmark/*.json
+          retention-days: 3
+          if-no-files-found: ignore
