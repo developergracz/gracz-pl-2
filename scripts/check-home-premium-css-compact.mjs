@@ -81,13 +81,13 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   assert.ok(canvas.includes("#next-mobile-home { display: none; }") &&
     canvas.includes("visibility: hidden") && canvas.includes("body > :not(#next-mobile-home, .gcc-overlay, .gcc-inline-settings)"),
     "Early canvas must isolate the two homepage views without the classic override");
-  assert.ok(html.includes('<link rel="preload" href="/assets/home-direct-mobile-shell-r5.css?v=r5" as="style"') &&
-    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=turbo-mobile-r8" as="script">') &&
-    html.includes('<script src="/assets/direct-home.js?v=mobile-r10b-account-r1-search-r3-menu-nav-r6-play-mode-r1-actions-r1-piece-layer-r1-pause-r1" defer></script>'),
+  assert.ok(html.includes('<link rel="preload" href="/assets/home-direct-mobile-shell-r5.css?v=r5-turbo1" as="style"') &&
+    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=turbo-mobile-r8-turbo1" as="script">') &&
+    html.includes('<script src="/assets/direct-home.js?v=mobile-r10b-account-r1-search-r3-menu-nav-r6-play-mode-r1-actions-r1-piece-layer-r1-pause-r1-turbo1" defer></script>'),
     "Mobile shell must be discovered early and mobile initializer must not block parsing");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
-  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=turbo-mobile-r8"></script>'),
+  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=turbo-mobile-r8-turbo1"></script>'),
     "Parser-early single stylesheet selector required");
   const selector=fs.readFileSync("maintenance-site/assets/home-css-viewport.js","utf8");
   assert.ok(selector.includes('matchMedia("(max-width:680px)")') &&
@@ -105,7 +105,7 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   assert.ok(shell.includes(consent),"Direct mobile shell must preserve the complete consent stylesheet");
   assert.ok(Buffer.byteLength(shell)<10*1024 && !/@import\b/i.test(shell),
     "Mobile shell must be smaller than 10 KiB and have no imported styles");
-  assert.ok(selector.includes('/assets/home-direct-mobile-shell-r5.css?v=r5') &&
+  assert.ok(selector.includes('/assets/home-direct-mobile-shell-r5.css?v=r5-turbo1') &&
     selector.includes('location.pathname === "/"') && selector.includes('shadowRootMode'),
     "Direct mobile CSS selection must preserve explicit classic and unsupported-browser fallback");
   const mobileSource=fs.readFileSync("maintenance-site/assets/next-mobile-home/home.css","utf8");

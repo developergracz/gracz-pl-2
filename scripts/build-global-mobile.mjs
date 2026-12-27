@@ -15,7 +15,7 @@ const home = read('index.html');
 const header = slice(home, '<header class="site">', '<main>');
 const footer = slice(home, '<footer class="mobile-site-footer', '<dialog class="quick-sheet"');
 const direct = read('assets/direct-home.js');
-const search = slice(direct, '// Keep the search panel local', 'import("./next-mobile-home/account-dialogs')
+const search = slice(direct, '// Keep the search panel local', '// During module loading')
   .replace('await Promise.all([styled, import(', 'await Promise.all([styled, window.GRACZ_SEARCH_INDEX || import(')
   .replace('await import("/assets/search.js', 'if (!window.GraczSearch) await import("/assets/search.js');
 const controls = slice(read('assets/next-mobile-home/home.mjs'),

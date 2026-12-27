@@ -127,12 +127,8 @@
   function ensurePublicCorpus(){
     if(publicCorpusPromise)return publicCorpusPromise;
     publicCorpusState='loading';
-    // The contact and newsletter documents do not allow same-origin fetch.
-    // The exported portal is also isolated by origin. Use identical public text
-    // generated offline by the original loadCorpus on those documents.
-    var snapshot=portal || /^\/(kontakt|newsletter)(\/|$)/.test(location.pathname);
-    publicCorpusPromise=(snapshot ? import('/assets/next-mobile-home/public-snapshot.mjs?v=r1') :
-      import('/assets/next-mobile-home/public-search.mjs?v=r4-complete'))
+    // Offline projection of the public allowlist. Opening R3 never crawls the site.
+    publicCorpusPromise=import('/assets/next-mobile-home/public-snapshot.mjs?v=turbo-1')
       .then(function(module){return module.loadCorpus();})
       .then(function(data){
         publicCorpus=data.items.map(function(entry){return Object.assign({},entry,{_hay:normalize(entry.title+' '+entry.text)});});
@@ -776,8 +772,7 @@
     return {rows:rows,parsed:parsed,scope:scope,filter:filter,query:q,analysis:analysis};
   }
 
-  function categoryCounts(ctx){
-    var base=compute(ctx,true).rows;
+  function categoryCounts(base){
     var counts={all:base.length,gry:0,academy:0,zasady:0,poradniki:0,informacje:0};
     base.forEach(function(row){
       var c=row.item.category;
@@ -840,8 +835,8 @@
     return '/szukaj/'+(q?'?'+q:'');
   }
 
-  function renderFilters(ctx){
-    var counts=categoryCounts(ctx);
+  function renderFilters(ctx,base){
+    var counts=categoryCounts(base);
     ctx.filters.innerHTML=FILTERS.map(function(f){
       var active=ctx.filter===f.key;
       return '<button type="button" class="gracz-search__filter'+(active?' is-active':'')+'" data-search-filter="'+f.key+'" aria-pressed="'+(active?'true':'false')+'">'+
@@ -977,7 +972,7 @@
     }
     ctx.active=-1;
 
-    renderFilters(ctx);
+    renderFilters(ctx,result.filter==='all' ? rows : compute(ctx,true).rows);
     renderScope(ctx);
     if(ctx.mobileGame)ctx.mobileGame.value=ctx.scope;
     renderRecent(ctx);
