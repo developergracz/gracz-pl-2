@@ -1539,7 +1539,7 @@ test('Green Graj opens two blue mode buttons for each mobile game', async ({brow
       await dialog.locator('#quick-close').tap();
     }
     await root.locator('.card[data-game="gomoku"] .play').tap();
-    await Promise.all([page.waitForURL(u=>u.pathname==='/panel-gracza/'&&u.searchParams.get('gra')==='gomoku'&&u.searchParams.get('widok')==='oczekujace'&&u.hash==='#stoly'),dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true}).tap()]);
+    await Promise.all([page.waitForURL(u=>u.origin==='https://graj.gracz.pl'&&u.pathname==='/panel-gracza/'&&u.searchParams.get('game')==='gomoku'&&u.hash==='#stoly'),dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true}).tap()]);
   }finally{await ctx.close();}
 });
 test('Mobile game mode buttons intensify blue under touch and clear on cancel',async({browser})=>{
@@ -1591,7 +1591,7 @@ test('Four mobile homepage actions follow approved order and colors without over
         previous=rect;
       }
       await expect(links.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje');
-      await expect(links.nth(1)).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly');
+      await expect(links.nth(1)).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#stoly');
       await links.last().tap();
       await expect(page.locator('#next-mobile-home #quick-sheet')).toBeVisible();
     }finally{await ctx.close();}
