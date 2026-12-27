@@ -38,3 +38,31 @@ for (const dialog of [more, picker]) {
     if (event.target === dialog) dialog.close();
   };
 }
+
+const options = root.getElementById("options");
+const menu = root.getElementById("player-menu");
+const mail = root.getElementById("mail");
+function toggleMenu(open) {
+  menu.hidden = !open;
+  options.setAttribute("aria-expanded", String(open));
+}
+options.onclick = () => toggleMenu(menu.hidden);
+function dismissOutside(event) {
+  const path = event.composedPath();
+  if (!menu.hidden && !path.includes(menu) && !path.includes(options)) toggleMenu(false);
+}
+document.addEventListener("click", dismissOutside);
+document.addEventListener("focusin", dismissOutside);
+menu.onclick = () => toggleMenu(false);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !menu.hidden) {
+    toggleMenu(false);
+    options.focus();
+  }
+});
+// Guest mode has no inbox. Only display a badge after an explicit unread count.
+window.addEventListener("gracz:unread-messages", ({ detail }) => {
+  const unread = Number.isSafeInteger(detail) && detail > 0;
+  mail.querySelector("span").hidden = !unread;
+  mail.setAttribute("aria-label", unread ? "Wiadomości – nieprzeczytane" : "Wiadomości");
+});

@@ -1176,7 +1176,19 @@ test('Guest quick start preserves mobile navigation and game-specific destinatio
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/szybki-start/');
   await buttons('header.site a', ['/', panel + '/panel-gracza/#powiadomienia',
-    'https://gracz-contact-api.onrender.com/konto/?widok=login']);
+    'https://gracz-contact-api.onrender.com/konto/?widok=login', panel + '/panel-gracza/#wiadomosci']);
+  await expect(page.locator('#mail span')).toBeHidden();
+  for (const detail of [1, 0]) {
+    await page.evaluate(detail => window.dispatchEvent(new CustomEvent('gracz:unread-messages', {detail})), detail);
+    await expect(page.locator('#mail span')).toBeVisible({ visible: detail > 0 });
+  }
+  await page.locator('#options').click();
+  await buttons('#player-menu a', ['wiadomosci','znajomi','partie','ustawienia'].map(id => panel + '/panel-gracza/#' + id).concat('/kontakt/'));
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#player-menu')).toBeHidden();
+  await page.locator('#options').click();
+  await page.locator('#options').click();
+  await expect(page.locator('#player-menu')).toBeHidden();
   await buttons('.intro-row a', [panel + '/panel-gracza/#turnieje', tables,
     multiplayer + '/nowy-stol/', '#wybor']);
   await buttons('.start-tabs a', ['/', tables, panel + '/panel-gracza/#partie',
