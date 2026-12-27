@@ -136,7 +136,7 @@
               stylesheet.addEventListener("error", () => { stylesheet.remove(); reject(new Error("search styles")); }, {once:true});
             });
             root.append(stylesheet);
-            await Promise.all([styled, import("/assets/search-index.js?v=r4-complete")]);
+            await Promise.all([styled, import("/assets/search-index.js?v=r4-quick-r1")]);
             await import("/assets/search.js?v=r4-complete");
             window.GraczSearch.mountMobile(searchPanel);
             // The common R3 engine starts its public corpus after mount.
@@ -176,7 +176,7 @@
         import("./next-mobile-home/account-dialogs.mjs?v=account-r1").then(({ mountAccountDialogs }) =>
           mountAccountDialogs(root),
         );
-        import("./next-mobile-home/home.mjs?v=mobile-r10b-search-r3-menu-touch-r3-play-mode-r1-piece-layer-r1-pause-r1").then(({ mountMobileHome }) =>
+        import("./next-mobile-home/home.mjs?v=mobile-r10b-search-r3-menu-touch-r3-play-mode-r1-piece-layer-r1-pause-r1-quick-r1").then(({ mountMobileHome }) =>
           mountMobileHome(root),
         );
       }

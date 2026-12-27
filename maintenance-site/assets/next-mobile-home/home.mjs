@@ -417,7 +417,6 @@ export function mountMobileHome(root) {
       );
       show();
     }
-    const quickStart = root.querySelector(".quick-start-link");
     playBot.onclick = () => {
       bots(selectedGame);
       grid.querySelector("button").focus();
@@ -429,41 +428,6 @@ export function mountMobileHome(root) {
           MULTIPLAYER_ORIGIN + "/panel-gracza/?game=" + selectedGame + "#stoly",
       );
     };
-    quickStart.addEventListener("click", (event) => {
-      event.preventDefault();
-      trigger = quickStart;
-      dialog.removeAttribute("data-play-mode");
-      selectedGame = null;
-      playBot.disabled = playPlayer.disabled = true;
-      actions.hidden = false;
-      title.textContent = "Wybierz grę";
-      grid.replaceChildren();
-      for (const [game, { name, board }] of Object.entries(games)) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "quick-choice quick-game";
-        button.setAttribute("aria-pressed", "false");
-        button.onclick = () => {
-          grid
-            .querySelector('[aria-pressed="true"]')
-            ?.setAttribute("aria-pressed", "false");
-          button.setAttribute("aria-pressed", "true");
-          selectedGame = game;
-          playBot.disabled = playPlayer.disabled = false;
-        };
-        const thumbnail = document.createElement("img");
-        // The original console previews share the same board crop.
-        thumbnail.src = "/assets/" + board + "#svgView(viewBox(88,14,184,184))";
-        thumbnail.alt = "";
-        thumbnail.width = 680;
-        thumbnail.height = 426;
-        const label = document.createElement("strong");
-        label.textContent = name;
-        button.append(thumbnail, label);
-        grid.append(button);
-      }
-      show();
-    });
     root.querySelectorAll(".card").forEach((c) => {
       c.querySelectorAll(
         ".mode a:first-child,.original-bot-preview",

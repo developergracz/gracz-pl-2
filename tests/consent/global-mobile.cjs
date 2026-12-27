@@ -6,7 +6,9 @@ const { chromium, webkit } = require('playwright');
 const www = process.env.WWW || 'http://127.0.0.1:4173';
 const portal = process.env.PORTAL;
 const urls = (dir, origin) => fs.readdirSync(dir,{recursive:true})
-  .filter(f=>f.endsWith('.html') && !/^(?:paneladmina?|systemadmin|404|_not-found)(?:\/|\.)/.test(f))
+  // szybki-start is a guest app shell with its own approved top and bottom bars;
+  // its chrome is asserted by the dedicated quick start test in consent.spec.cjs.
+  .filter(f=>f.endsWith('.html') && !/^(?:paneladmina?|systemadmin|szybki-start|404|_not-found)(?:\/|\.)/.test(f))
   .map(f=>origin+'/'+f.replace(/index\.html$/,''));
 const routes = urls('maintenance-site',www);
 if (portal) {
