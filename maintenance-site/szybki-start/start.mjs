@@ -1,6 +1,14 @@
 import { findBot } from "../assets/next-mobile-home/bot-catalog.mjs";
 
-const root = document.querySelector("#start").shadowRoot;
+const host = document.querySelector("#start");
+let root = host.shadowRoot;
+if (!root) {
+  // Browsers without declarative shadow DOM keep the markup in a template.
+  const template = host.querySelector("template");
+  root = host.attachShadow({ mode: "open" });
+  root.append(template.content);
+  template.remove();
+}
 const picker = root.getElementById("wybor");
 const more = root.getElementById("more");
 let last;

@@ -1195,4 +1195,18 @@ test('Guest quick start preserves mobile navigation and game-specific destinatio
   await page.locator('#more button').click();
   await page.locator('.guide summary').click();
   await buttons('.guide a', ['/poradniki/']);
+  // Same widths as the shared mobile chrome check, which skips this app shell.
+  for (const width of [320, 360, 375, 390, 414, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/szybki-start/');
+    await expect(page.locator('header.site a.logo')).toBeVisible();
+    await expect(page.locator('.start-tabs > :is(a,button)')).toHaveCount(5);
+    for (const tab of await page.locator('.start-tabs > :is(a,button)').all()) {
+      await expect(tab).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const games = await page.locator('.games').boundingBox();
+    const tabs = await page.locator('.start-tabs').boundingBox();
+    expect(games.y + games.height).toBeLessThanOrEqual(tabs.y);
+  }
 });
