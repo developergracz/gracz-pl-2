@@ -361,7 +361,7 @@ for (const width of [320, 390, 680, 681]) {
         await checkSearchCoverage(568);
         await page.setViewportSize({width,height:844});
         await checkSearchCoverage(844);
-        for (const [phrase, href] of [['newsletter','/newsletter/'],['szybki start','https://gracz-next-mobile-panel.onrender.com/portal/szybki-start.html'],['utwórz stół','https://gracz-next-mobile-panel.onrender.com/nowy-stol/']]) {
+        for (const [phrase, href] of [['newsletter','/newsletter/'],['szybki start','https://gracz-next-mobile-panel.onrender.com/portal/szybki-start.html'],['utwórz stół','https://graj.gracz.pl/nowy-stol/']]) {
           await query.fill(phrase);
           await expect(panel.locator('[data-search-results] a[href="'+href+'"]').first()).toBeVisible();
         }
