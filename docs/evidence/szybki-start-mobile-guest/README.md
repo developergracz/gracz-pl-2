@@ -73,8 +73,15 @@ Wygląd strony nie został zmieniony.
 ## 5. Testy repozytorium (bezpłatne, lokalne)
 
 - `check-maintenance-seo`, `check-security-headers` (24 pliki), `build-global-mobile --check`: OK.
-- Playwright consent (Chromium, pełny zestaw) i WebKit (podzbiór Sticky mobile header / quick start): wynik w opisie PR.
-- `global-mobile.cjs`: 20 tras, 120 przypadków, 0 błędów.
+- Playwright consent, Chromium, pełny zestaw: 108/109 PASS. Jedyny FAIL to „Sticky mobile header”, przypadek `/szukaj/` przy 360 px (nakładka logowania wyszukiwarki nie zniknęła w 12 s). Strona `/szukaj/` nie jest zmieniana w tym PR. Dwa kolejne uruchomienia `global-mobile.cjs chromium` dały 120/120 PASS, więc jest to niestabilność testu (pkt 6a).
+- Playwright consent, WebKit, podzbiór (Sticky mobile header, quick start, Four mobile homepage actions): 14/15 PASS. Jedyny FAIL to problem środowiskowy (pkt 6a). Po jego obejściu `global-mobile.cjs webkit` daje 120/120 PASS.
+- `global-mobile.cjs`: 20 tras, 120 przypadków, 0 błędów (Chromium ×2, WebKit ×1).
+
+## 6a. Problemy środowiskowe testów (nie są błędami aplikacji)
+
+- Lokalny host WSL nie ma bibliotek systemowych WebKit (np. `libevent-2.1.so.7`). Testy WebKit uruchamiano przez lokalny wrapper bibliotek. Podproces `global-mobile.cjs` uruchamia standardowy WebKit bez wrappera, dlatego w zbiorczym przebiegu kończy się kodem 127. Uruchomiony bezpośrednio z wrapperem przechodzi 120/120.
+- `/szukaj/` przy 360 px w Chromium: jednorazowy timeout nakładki logowania, niepowtarzalny w 2 kolejnych przebiegach.
+- W WebKit komunikat CSP „Refused to apply a stylesheet” pojawia się tylko podczas robienia zrzutu przez Playwright (opis w pkt 6.3).
 
 ## 6. Ograniczenia i blokery (poza zakresem tej gałęzi)
 
@@ -89,4 +96,9 @@ Wygląd strony nie został zmieniony.
 
 01–08 Szybki start: 320×568, 360×800, 390×844 (Chromium i WebKit), 412×915, 430×932, 900×430, 1366×768.
 09–11 okna Wybierz grę, Więcej, Poradnik. 12–13 podgląd reklamy 336×280. 14–15 przeglądarka bez DSD przed i po poprawce.
-16–17 formularz Utwórz stół. 18 produkcyjna poczekalnia bez auto-odświeżania. 19–20 strona główna bez zmian.
+16 formularz Utwórz stół: gra z botem. 17 wariant „Inny gracz online”: poczekalnia Warcaby w trakcie ładowania listy. 18 produkcyjna poczekalnia bez auto-odświeżania. 19–20 strona główna bez zmian.
+
+## 8. Konflikty z otwartymi PR
+
+- **#976** (MOBILE-TURBO-GLOBAL-01, draft): sam względem main łączy się czysto. Z tą gałęzią koliduje wyłącznie w parametrach wersji cache (`?v=…`) w `index.html` i `direct-home.js` oraz w generowanym `assets/global-mobile.js`. Rozwiązanie: połączyć oba znaczniki wersji i uruchomić `node scripts/build-global-mobile.mjs`. Logika obu zmian się nie wyklucza.
+- **#972** (four compact home actions): ma konflikt z obecnym main (`global-mobile.js`, `newsletter/index.html`) niezależnie od tej gałęzi i jest 50 commitów za main. Z tą gałęzią dzieli tylko `global-mobile.js` (generowany) i `tests/consent/global-mobile.cjs`.
