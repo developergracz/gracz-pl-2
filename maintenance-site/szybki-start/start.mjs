@@ -38,6 +38,3 @@ for (const dialog of [more, picker]) {
     if (event.target === dialog) dialog.close();
   };
 }
-if (new URLSearchParams(location.search).get("podglad") === "1") {
-  root.querySelector("aside").hidden = false;
-}
