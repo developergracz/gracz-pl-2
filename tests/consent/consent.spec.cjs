@@ -1189,7 +1189,10 @@ test('Guest quick start preserves mobile navigation and game-specific destinatio
   await page.locator('.quick-start-link').click();
   await buttons('#wybor a', games);
   await expect(page.locator('.games a:not([data-bot]), #wybor a:not([data-bot])')).toHaveCount(0);
-  await page.locator('#wybor button').click();
+  await expect(page.locator('#wybor button.with-player:disabled')).toHaveCount(3);
+  await page.locator('#wybor form button').click();
+  await expect(page.locator('.games button.with-player:disabled')).toHaveText(['Z graczem', 'Z graczem', 'Z graczem']);
+  await expect(page.locator('aside[aria-label="Miejsce reklamowe"] div')).toBeVisible();
   await page.locator('.start-tabs button').click();
   await buttons('#more a', ['/poradniki/', '/newsletter/', '/kontakt/', '/o-gracz-pl/']);
   await page.locator('#more button').click();
@@ -1205,6 +1208,9 @@ test('Guest quick start preserves mobile navigation and game-specific destinatio
       await expect(tab).toBeInViewport({ ratio: 1 });
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const ad = await page.locator('aside[aria-label="Miejsce reklamowe"] div').boundingBox();
+    expect(ad.width).toBeLessThanOrEqual(Math.min(width, 336));
+    if (width >= 375) expect([ad.width, ad.height]).toEqual([336, 280]);
     const games = await page.locator('.games').boundingBox();
     const tabs = await page.locator('.start-tabs').boundingBox();
     expect(games.y + games.height).toBeLessThanOrEqual(tabs.y);

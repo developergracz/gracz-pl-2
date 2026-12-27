@@ -12,7 +12,7 @@ main .intro-row a { min-height:44px; height:auto; padding:2px; font-size:clamp(1
 .games { margin-top:17px; background:#e4f7f4; color:#003834; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; border-radius:15px; padding:8px 9px 11px; }
 .games section { display:grid; gap:6px; }
 .games h2 { margin:0 0 2px; font:800 clamp(16px,4.9vw,23px) Arial,sans-serif; text-align:center; }
-.games a,dialog a,dialog button { display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px; border:1.5px solid #00867e; border-radius:8px; font:bold clamp(12px,3.5vw,16px) Arial,sans-serif; }
+.games a,.games .with-player,dialog a,dialog button { display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px; border:1.5px solid #00867e; border-radius:8px; font:bold clamp(12px,3.5vw,16px) Arial,sans-serif; }
 .games a[data-bot],dialog button { background:#004741; color:white; border-color:#004741; }
 .games svg { width:20px; height:20px; }
 .tip { display:flex; align-items:center; gap:12px; margin:12px 14px 18px; font:bold 14px/1.3 Arial,sans-serif; }
@@ -31,14 +31,15 @@ dialog::backdrop { background:#001b1bcc; }
 dialog a,dialog button { width:100%; margin-top:8px; }
 dialog button,button { cursor:pointer; }
 dialog h2 { margin:0; font-size:20px; }
-dialog section { display:grid; grid-template-columns:1fr; gap:6px; margin-top:12px; }
+dialog section { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; }
+button.with-player:disabled { background:transparent; color:#275a57; border-color:#619b97; padding:0; cursor:not-allowed; opacity:1; -webkit-text-fill-color:currentColor; }
 dialog section h2 { grid-column:1/-1; font-size:16px; }
 :is(button,a,summary):focus-visible { outline:3px solid #e8a322; outline-offset:1px; }
-:is(button,a):active { opacity:.76; }
+:is(button:enabled,a):active { opacity:.76; }
 @media(max-width:359px) {
   .games { padding-inline:5px; gap:4px; }
   .games svg { width:15px; }
-  .games a { gap:2px; }
+  .games a,.games .with-player { gap:2px; }
   .start-tabs :is(a,button) { font-size:12px; }
 }
 @media(max-height:500px) { .start-tabs { position:static; transform:none; } main { padding-bottom:0; } }
