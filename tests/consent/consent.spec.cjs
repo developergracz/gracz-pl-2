@@ -1181,14 +1181,14 @@ test('Guest quick start preserves mobile navigation and game-specific destinatio
     multiplayer + '/nowy-stol/', '#wybor']);
   await buttons('.start-tabs a', ['/', tables, panel + '/panel-gracza/#partie',
     panel + '/panel-gracza/#znajomi']);
-  const games = ['szachy','warcaby','gomoku'].flatMap(game => [
-    panel + '/gry/' + game + (game === 'szachy' ? '/lokalnie/?quick=1&bot=N1&mode=bot' : '/boty/?quick=1&bot=N1'),
-    multiplayer + '/panel-gracza/?game=' + game + '#stoly'
-  ]);
+  const games = ['szachy','warcaby','gomoku'].map(game =>
+    panel + '/gry/' + game + (game === 'szachy' ? '/lokalnie/?quick=1&bot=N1&mode=bot' : '/boty/?quick=1&bot=N1')
+  );
   await buttons('.games a', games);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('.quick-start-link').click();
   await buttons('#wybor a', games);
+  await expect(page.locator('.games a:not([data-bot]), #wybor a:not([data-bot])')).toHaveCount(0);
   await page.locator('#wybor button').click();
   await page.locator('.start-tabs button').click();
   await buttons('#more a', ['/poradniki/', '/newsletter/', '/kontakt/', '/o-gracz-pl/']);

@@ -31,7 +31,7 @@ dialog::backdrop { background:#001b1bcc; }
 dialog a,dialog button { width:100%; margin-top:8px; }
 dialog button,button { cursor:pointer; }
 dialog h2 { margin:0; font-size:20px; }
-dialog section { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; }
+dialog section { display:grid; grid-template-columns:1fr; gap:6px; margin-top:12px; }
 dialog section h2 { grid-column:1/-1; font-size:16px; }
 :is(button,a,summary):focus-visible { outline:3px solid #e8a322; outline-offset:1px; }
 :is(button,a):active { opacity:.76; }

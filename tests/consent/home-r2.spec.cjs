@@ -1596,7 +1596,7 @@ test('Four mobile homepage actions follow approved order and colors without over
       // Szybki start is now a dedicated guest page instead of the homepage sheet.
       await links.last().tap();
       await expect(page).toHaveURL(/\/szybki-start\/$/);
-      await expect(page.locator('#start .games a')).toHaveCount(6);
+      await expect(page.locator('#start .games a[data-bot]')).toHaveCount(3);
       await expect(page.locator('#start .games a').first()).toBeVisible();
     }finally{await ctx.close();}
   }
