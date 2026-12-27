@@ -60,7 +60,8 @@ Pozostałe elementy:
 | 4 | Nieaktualny `global-mobile.js` (stara wersja `search-index.js`) | `build-global-mobile --check` nie przechodzi | Plik wygenerowany ponownie |
 | 5 | Nie zaktualizowany test `home-r2` („Four mobile homepage actions”) | Test oczekiwał starego arkusza | Test sprawdza nową stronę `/szybki-start/` i 6 przycisków gier |
 | 6 | `global-mobile.cjs` wymagał wspólnej stopki na nowej stronie | 6 przypadków nie przechodziło | Strona ma własny układ aplikacji i jest wyłączona z tego testu. Test dedykowany sprawdza 6 szerokości: logo, 5 zakładek w widoku, brak przewijania poziomego, brak zakrycia gier. |
-| 7 | Commit z `[skip ci]` | Błędy 1–6 nie zostały wychwycone | Ten PR uruchamia CI |
+| 7 | Podbita wersja `direct-home.js?v=…-quick-r1` bez aktualizacji bramki `check-home-premium-css-compact` | Job „SEO + deterministic CSS” w CI nie przechodził (wykryte na PR #981) | Bramka wymaga nowego ciągu wersji. Asercja poza tym bez zmian. |
+| 8 | Commit z `[skip ci]` | Błędy 1–7 nie zostały wychwycone | Ten PR uruchamia CI |
 
 Wygląd strony nie został zmieniony.
 
