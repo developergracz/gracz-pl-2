@@ -1592,10 +1592,13 @@ test('Four mobile homepage actions follow approved order and colors without over
       }
       await expect(links.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje');
       await expect(links.nth(1)).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#stoly');
-      await expect(links.last()).toHaveAttribute('href','/szybki-start/');
-      // Szybki start is now a dedicated guest page instead of the homepage sheet.
+      await expect(links.last()).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#stoly');
+      // Szybki start opens the tables screen on the game server.
+      await page.route('https://graj.gracz.pl/panel-gracza/', route => route.fulfill({ contentType: 'text/html', body: '<title>Stoły</title>' }));
       await links.last().tap();
-      await expect(page).toHaveURL(/\/szybki-start\/$/);
+      await expect(page).toHaveURL('https://graj.gracz.pl/panel-gracza/#stoly');
+      // The former guest page stays available at its own address.
+      await page.goto('/szybki-start/');
       await expect(page.locator('#start .games a[data-bot]')).toHaveCount(3);
       await expect(page.locator('#start .games a').first()).toBeVisible();
     }finally{await ctx.close();}
