@@ -361,7 +361,7 @@ for (const width of [320, 390, 680, 681]) {
         await checkSearchCoverage(568);
         await page.setViewportSize({width,height:844});
         await checkSearchCoverage(844);
-        for (const [phrase, href] of [['newsletter','/newsletter/'],['szybki start','https://gracz-next-mobile-panel.onrender.com/portal/szybki-start.html'],['utwórz stół','https://graj.gracz.pl/nowy-stol/']]) {
+        for (const [phrase, href] of [['newsletter','/newsletter/'],['szybki start','/szybki-start/'],['utwórz stół','https://graj.gracz.pl/nowy-stol/']]) {
           await query.fill(phrase);
           await expect(panel.locator('[data-search-results] a[href="'+href+'"]').first()).toBeVisible();
         }
@@ -620,16 +620,13 @@ test.describe('Sticky mobile header', () => {
       expect(await swipe(40)).toBe(false);
       await expect(bar).toBeVisible();
       await expect.poll(async () => (await row.boundingBox()).y).toBe(57);
-      // Ordinary tap still opens the existing quick-start dialog.
-      await row.locator('.quick-start-link').tap();
-      await expect(home.locator('.quick-sheet')).toBeVisible();
-      await home.locator('.quick-sheet .quick-close').tap();
-      await expect(home.locator('.quick-sheet')).toBeHidden();
       expect(await swipe(-40)).toBe(false);
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
       await expect(bar).toBeVisible();
       await expect.poll(async () => (await row.boundingBox()).y).toBeGreaterThan(57);
+      await row.locator('.quick-start-link').tap();
+      await expect(page).toHaveURL(/\/szybki-start\/$/);
     });
   }
 });
@@ -928,7 +925,7 @@ test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) 
   }
 });
 
-test('Direct mobile homepage opens the existing bot game and keeps the root until selection', async ({ browser }) => {
+test('Direct mobile homepage opens the existing bot game via quick start', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const game = 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?quick=1&bot=N1&mode=bot';
   try {
@@ -936,10 +933,8 @@ test('Direct mobile homepage opens the existing bot game and keeps the root unti
     await page.goto('/');
     await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
     await page.getByRole('link', { name: /Szybki start/ }).click();
-    await page.getByRole('button', { name: 'Szachy', exact: true }).click();
-    await page.getByRole('button', { name: 'Zagraj z botem' }).click();
-    await expect(page).toHaveURL('http://127.0.0.1:4173/');
-    await page.getByRole('button', { name: /Mila/ }).click();
+    await expect(page).toHaveURL(/\/szybki-start\/$/);
+    await page.locator('#szachy [data-bot]').click();
     await expect(page).toHaveURL(game);
   } finally {
     await page.close();
@@ -1164,4 +1159,60 @@ test('Mobile board pause icons stop and resume all demos without a separate row'
   await toggles.nth(1).click();
   for(const b of await toggles.all()) await expect(b).toHaveAttribute('aria-pressed','false');
   await expect.poll(snapshot,{timeout:6000}).not.toEqual(stopped);
+});
+
+test('Guest quick start preserves mobile navigation and game-specific destinations', async ({ page }) => {
+  const panel = 'https://gracz-next-mobile-panel.onrender.com';
+  const multiplayer = 'https://graj.gracz.pl';
+  const tables = multiplayer + '/panel-gracza/#stoly';
+  const buttons = async (selector, targets) => {
+    const links = page.locator(selector);
+    await expect(links).toHaveCount(targets.length);
+    for (const [i, href] of targets.entries()) {
+      await expect(links.nth(i)).toBeVisible();
+      await expect(links.nth(i)).toHaveAttribute('href', href);
+    }
+  };
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/szybki-start/');
+  await buttons('header.site a', ['/', panel + '/panel-gracza/#powiadomienia',
+    'https://gracz-contact-api.onrender.com/konto/?widok=login']);
+  await buttons('.intro-row a', [panel + '/panel-gracza/#turnieje', tables,
+    multiplayer + '/nowy-stol/', '#wybor']);
+  await buttons('.start-tabs a', ['/', tables, panel + '/panel-gracza/#partie',
+    panel + '/panel-gracza/#znajomi']);
+  const games = ['szachy','warcaby','gomoku'].map(game =>
+    panel + '/gry/' + game + (game === 'szachy' ? '/lokalnie/?quick=1&bot=N1&mode=bot' : '/boty/?quick=1&bot=N1')
+  );
+  await buttons('.games a', games);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('.quick-start-link').click();
+  await buttons('#wybor a', games);
+  await expect(page.locator('.games a:not([data-bot]), #wybor a:not([data-bot])')).toHaveCount(0);
+  await expect(page.locator('#wybor button.with-player:disabled')).toHaveCount(3);
+  await page.locator('#wybor form button').click();
+  await expect(page.locator('.games button.with-player:disabled')).toHaveText(['Z graczem', 'Z graczem', 'Z graczem']);
+  await expect(page.locator('aside[aria-label="Miejsce reklamowe"] div')).toBeVisible();
+  await page.locator('.start-tabs button').click();
+  await buttons('#more a', ['/poradniki/', '/newsletter/', '/kontakt/', '/o-gracz-pl/']);
+  await page.locator('#more button').click();
+  await page.locator('.guide summary').click();
+  await buttons('.guide a', ['/poradniki/']);
+  // Same widths as the shared mobile chrome check, which skips this app shell.
+  for (const width of [320, 360, 375, 390, 414, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/szybki-start/');
+    await expect(page.locator('header.site a.logo')).toBeVisible();
+    await expect(page.locator('.start-tabs > :is(a,button)')).toHaveCount(5);
+    for (const tab of await page.locator('.start-tabs > :is(a,button)').all()) {
+      await expect(tab).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const ad = await page.locator('aside[aria-label="Miejsce reklamowe"] div').boundingBox();
+    expect(ad.width).toBeLessThanOrEqual(Math.min(width, 336));
+    if (width >= 375) expect([ad.width, ad.height]).toEqual([336, 280]);
+    const games = await page.locator('.games').boundingBox();
+    const tabs = await page.locator('.start-tabs').boundingBox();
+    expect(games.y + games.height).toBeLessThanOrEqual(tabs.y);
+  }
 });

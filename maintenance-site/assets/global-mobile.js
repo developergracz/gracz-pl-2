@@ -151,7 +151,7 @@ function mountAccountDialogs(root) {
               stylesheet.addEventListener("error", () => { stylesheet.remove(); reject(new Error("search styles")); }, {once:true});
             });
             root.append(stylesheet);
-            await Promise.all([styled, window.GRACZ_SEARCH_INDEX || import("/assets/search-index.js?v=r4-complete")]);
+            await Promise.all([styled, window.GRACZ_SEARCH_INDEX || import("/assets/search-index.js?v=r4-quick-r1")]);
             if (!window.GraczSearch) await import("/assets/search.js?v=r4-complete");
             window.GraczSearch.mountMobile(searchPanel);
             // The common R3 engine starts its public corpus after mount.

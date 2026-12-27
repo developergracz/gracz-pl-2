@@ -26,7 +26,8 @@ for (const file of htmlFiles) {
 
   const policy = match[1];
   const standaloneContact = rel === 'maintenance-site/kontakt/index.html';
-  const selfOnlyScripts = standaloneContact || rel === 'maintenance-site/newsletter/index.html';
+  const selfOnlyScripts = standaloneContact || rel === 'maintenance-site/newsletter/index.html' ||
+    rel === 'maintenance-site/szybki-start/index.html';
   for (const required of [
     "default-src 'none'",
     selfOnlyScripts ? "script-src 'self'" : "script-src 'self' https://www.googletagmanager.com",

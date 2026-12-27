@@ -69,7 +69,10 @@ const expectedSearchPaths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/gra
 requireCheck(PUBLIC_PATHS.length === expectedSearchPaths.length && expectedSearchPaths.every(p=>PUBLIC_PATHS.includes(p)), 'R3 public corpus differs from complete public page inventory');
 // The standalone contact form is intentionally noindex and outside the text corpus.
 requireCheck(/<meta\s+name="robots"\s+content="noindex,follow"\s*\/?>/i.test(read('kontakt/index.html')), 'Contact form must retain noindex,follow');
-const excludedSearchPages = new Set(['/szukaj/','/paneladmin/','/paneladmina/','/systemadmin/','/kontakt/odpowiedz/','/kontakt/']);
+// The quick-start launcher is an app shell: reachable from search, never a sitemap page.
+requireCheck(/<meta\s+name="robots"\s+content="noindex,follow"\s*\/?>/i.test(read('szybki-start/index.html')), 'Quick start must retain noindex,follow');
+requireCheck(/<link\s+rel="canonical"\s+href="https:\/\/gracz\.pl\/szybki-start\/"\s*\/?>/i.test(read('szybki-start/index.html')), 'Quick start canonical missing');
+const excludedSearchPages = new Set(['/szukaj/','/paneladmin/','/paneladmina/','/systemadmin/','/kontakt/odpowiedz/','/kontakt/','/szybki-start/']);
 const actualPublicPages = fs.readdirSync(root,{recursive:true}).map(p=>p.split(path.sep).join('/')).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.replace(/index\.html$/,'')).filter(p=>!excludedSearchPages.has(p));
 requireCheck(actualPublicPages.length===expectedSearchPaths.length&&actualPublicPages.every(p=>expectedSearchPaths.includes(p)), 'R3 inventory must explicitly cover every public HTML page');
 const searchWindow = {};
