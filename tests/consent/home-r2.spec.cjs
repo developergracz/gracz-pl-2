@@ -1539,7 +1539,7 @@ test('Green Graj opens two blue mode buttons for each mobile game', async ({brow
       await dialog.locator('#quick-close').tap();
     }
     await root.locator('.card[data-game="gomoku"] .play').tap();
-    await Promise.all([page.waitForURL(u=>u.pathname==='/panel-gracza/'&&u.searchParams.get('gra')==='gomoku'&&u.searchParams.get('widok')==='oczekujace'&&u.hash==='#stoly'),dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true}).tap()]);
+    await Promise.all([page.waitForURL(u=>u.origin==='https://graj.gracz.pl'&&u.pathname==='/panel-gracza/'&&u.searchParams.get('game')==='gomoku'&&u.hash==='#stoly'),dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true}).tap()]);
   }finally{await ctx.close();}
 });
 test('Mobile game mode buttons intensify blue under touch and clear on cancel',async({browser})=>{

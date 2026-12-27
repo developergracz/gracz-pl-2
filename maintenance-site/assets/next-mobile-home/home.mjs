@@ -2,6 +2,8 @@
 import { BOTS } from "./bot-catalog.mjs";
 
 const GAME_ORIGIN = "https://gracz-next-mobile-panel.onrender.com";
+// Player-vs-player tables run on the paid multiplayer server; bots stay on GAME_ORIGIN.
+const MULTIPLAYER_ORIGIN = "https://graj.gracz.pl";
 
 // Preview actions open a real training game, never an untimed fallback.
 export function timedPreviewGameHref(href, game) {
@@ -218,7 +220,7 @@ export function mountMobileHome(root) {
         friendsLink.referrerPolicy = "no-referrer";
       }
       controls[2].onclick = () =>
-        location.assign(invite ?? GAME_ORIGIN + "/panel-gracza/?gra=" + c.name + "#znajomi");
+        location.assign(invite ?? MULTIPLAYER_ORIGIN + "/panel-gracza/?game=" + c.name + "#stoly");
       controls[3].onclick = () => {
         replayTo(c, Math.max(0, c.step - 1));
       };
@@ -424,7 +426,7 @@ export function mountMobileHome(root) {
       if (!Object.hasOwn(games, selectedGame)) return;
       location.assign(
         privateGameUrl(selectedGame) ??
-          GAME_ORIGIN + "/panel-gracza/?gra=" + selectedGame + "&widok=oczekujace#stoly",
+          MULTIPLAYER_ORIGIN + "/panel-gracza/?game=" + selectedGame + "#stoly",
       );
     };
     quickStart.addEventListener("click", (event) => {
