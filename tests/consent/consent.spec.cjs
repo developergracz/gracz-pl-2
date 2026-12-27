@@ -625,8 +625,9 @@ test.describe('Sticky mobile header', () => {
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
       await expect(bar).toBeVisible();
       await expect.poll(async () => (await row.boundingBox()).y).toBeGreaterThan(57);
+      await page.route('https://graj.gracz.pl/panel-gracza/', route => route.fulfill({ contentType: 'text/html', body: '<title>Stoły</title>' }));
       await row.locator('.quick-start-link').tap();
-      await expect(page).toHaveURL(/\/szybki-start\/$/);
+      await expect(page).toHaveURL('https://graj.gracz.pl/panel-gracza/#stoly');
     });
   }
 });
@@ -925,15 +926,17 @@ test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) 
   }
 });
 
-test('Direct mobile homepage opens the existing bot game via quick start', async ({ browser }) => {
+test('Direct mobile homepage quick start opens the tables and the guest page still opens the bot game', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const game = 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?quick=1&bot=N1&mode=bot';
   try {
     await page.route(game, route => route.fulfill({ contentType: 'text/html', body: '<title>Szachy</title>' }));
     await page.goto('/');
     await page.getByRole('button', { name: 'Odrzuć wszystko' }).click();
+    await page.route('https://graj.gracz.pl/panel-gracza/', route => route.fulfill({ contentType: 'text/html', body: '<title>Stoły</title>' }));
     await page.getByRole('link', { name: /Szybki start/ }).click();
-    await expect(page).toHaveURL(/\/szybki-start\/$/);
+    await expect(page).toHaveURL('https://graj.gracz.pl/panel-gracza/#stoly');
+    await page.goto('/szybki-start/');
     await page.locator('#szachy [data-bot]').click();
     await expect(page).toHaveURL(game);
   } finally {
