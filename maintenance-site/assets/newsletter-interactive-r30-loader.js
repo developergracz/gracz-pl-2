@@ -4,6 +4,7 @@
   // not compete with the hero LCP image, fonts and critical homepage CSS.
   if (!document.body.classList.contains("homepage-premium-max")) return;
 
+  const initializeClassicNewsletterStyles = () => {
   let loaded = false;
   const loadNewsletterStyles = () => {
     if (loaded || document.querySelector("link[data-newsletter-fullmax-home]")) return;
@@ -35,4 +36,7 @@
     observer.disconnect();
     loadNewsletterStyles();
   }
+  };
+  if (typeof window.graczWhenClassicHome === "function") window.graczWhenClassicHome(initializeClassicNewsletterStyles);
+  else initializeClassicNewsletterStyles();
 })();

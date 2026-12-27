@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   newsletter-browser-e2e:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -20,10 +20,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --prefix .newsletter-e2e @playwright/test@1.56.1
-      - run: ./.newsletter-e2e/node_modules/.bin/playwright install --with-deps chromium
+      - run: google-chrome --version
       - name: Mock-only newsletter browser tests
         env:
           NODE_PATH: ${{ github.workspace }}/.newsletter-e2e/node_modules
+          CHROMIUM_PATH: /usr/bin/google-chrome
         run: ./.newsletter-e2e/node_modules/.bin/playwright test --config=tests/newsletter/playwright.config.cjs
       - uses: actions/upload-artifact@v4
         if: always()

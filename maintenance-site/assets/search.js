@@ -3,7 +3,12 @@
 
   if(window.GraczSearch)return;
 
+  // The secondary static host has the same R3 text snapshot, but the
+  // public articles and shareable search URLs belong to gracz.pl.
+  var portal = !!document.querySelector('[data-mobile-portal]');
+  function publicHref(url){return portal && /^\/(?!\/)/.test(url) ? 'https://gracz.pl'+url : url;}
   var INDEX=(window.GRACZ_SEARCH_INDEX||[]).slice();
+  var INDEX_BY_URL=new Map(INDEX.map(function(item){return [item.url,item];}));
   var RECENT_KEY='graczSearchRecentR2';
   var ZOOM_KEY='graczSearchZoomR3';
   var ZOOM_LEVELS=[100,115,130,145,160,175];
@@ -23,6 +28,7 @@
   ];
 
   var COMMANDS={
+    '@szachy':{scope:'szachy',label:'Szachy'},
     '@poker':{scope:'poker',label:'Poker'},
     '@tysiac':{scope:'tysiac',label:'Tysiąc'},
     '@1000':{scope:'tysiac',label:'Tysiąc'},
@@ -37,6 +43,8 @@
   };
 
   var SYNONYMS={
+    'szachy':['chess','szachowa'],
+    'chess':['szachy'],
     'poker':['texas','holdem','hold em','karty'],
     'texas':['poker','holdem'],
     'holdem':['poker','texas'],
@@ -69,13 +77,13 @@
   };
 
   var CANONICAL=[
-    'poker','texas','holdem','tysiac','warcaby','gomoku','academy','zasady','poradniki','rodo','regulamin',
+    'szachy','chess','poker','texas','holdem','tysiac','warcaby','gomoku','academy','zasady','poradniki','rodo','regulamin',
     'prywatnosc','cookies','localstorage','meldunki','licytacja','musik','atut','punktacja','bicie','damka',
     'showdown','preflop','flop','turn','river','blindy','pozycje','ranking','uklady','strategia','quiz',
     'konto','rejestracja','logowanie','reklamacje','bezpieczenstwo','kontakt'
   ];
 
-  var SEARCH_VERSION='R3-SMART-2026-10-03';
+  var SEARCH_VERSION='R3-COMPLETE-2026-12-16';
 
   var INTENT_RULES=[
     {key:'rules',label:'Zasady',signals:['zasady','jak grac','jak sie gra','czy mozna','czy musze','kiedy mozna','legalny ruch','reguly','wygrana','remis']},
@@ -86,6 +94,7 @@
   ];
 
   var GAME_SIGNALS={
+    szachy:['szachy','chess','szachowa','szachowy'],
     poker:['poker','texas','holdem','hold em','preflop','flop','turn','river','showdown','blindy','pot odds','button'],
     tysiac:['tysiac','1000','musik','meldunek','meldunki','licytacja','kontrakt','atut'],
     warcaby:['warcaby','checkers','damka','pionki','wielokrotne bicie'],
@@ -109,6 +118,30 @@
     {key:'gomoku-tactics',game:'gomoku',signals:['atak czy obrona','atakowac','bronic','zagrozenie'],targets:['atak','obrona','zagrozenie','strategia']}
   ];
 
+  var mobileCtx=null;
+  var publicCorpus=[];
+  var publicCorpusUnavailable=0;
+  var publicCorpusState='idle';
+  var publicCorpusPromise=null;
+
+  function ensurePublicCorpus(){
+    if(publicCorpusPromise)return publicCorpusPromise;
+    publicCorpusState='loading';
+    // The contact and newsletter documents do not allow same-origin fetch.
+    // The exported portal is also isolated by origin. Use identical public text
+    // generated offline by the original loadCorpus on those documents.
+    var snapshot=portal || /^\/(kontakt|newsletter)(\/|$)/.test(location.pathname);
+    publicCorpusPromise=(snapshot ? import('/assets/next-mobile-home/public-snapshot.mjs?v=r1') :
+      import('/assets/next-mobile-home/public-search.mjs?v=r4-complete'))
+      .then(function(module){return module.loadCorpus();})
+      .then(function(data){
+        publicCorpus=data.items.map(function(entry){return Object.assign({},entry,{_hay:normalize(entry.title+' '+entry.text)});});
+        publicCorpusUnavailable=data.unavailable.length;
+        publicCorpusState=publicCorpusUnavailable?'partial':'ready';
+      }).catch(function(){publicCorpusUnavailable=1;publicCorpusState='partial';})
+      .then(function(){[mobileCtx,modalCtx,pageCtx].forEach(function(ctx){if(ctx)render(ctx);});});
+    return publicCorpusPromise;
+  }
   var modalCtx=null;
   var pageCtx=null;
   var resultsWindowCtx=null;
@@ -146,6 +179,16 @@
     ctx.root.style.setProperty('--search-vw',m.width+'px');
     ctx.root.style.setProperty('--search-vh',m.height+'px');
     ctx.root.style.setProperty('--search-gutter',m.gutter+'px');
+    if(ctx.mode==='mobile'){
+      var popover=ctx.root.closest('.header-popover');
+      if(popover){
+        var vv=window.visualViewport;
+        var fullscreen=ctx.root.classList.contains('is-search-fullscreen');
+        var top=fullscreen?0:Math.max(0,popover.getBoundingClientRect().top-(vv?vv.offsetTop:0));
+        var height=vv?vv.height:window.innerHeight;
+        if(height>0&&popover.getClientRects().length)popover.style.setProperty('--search-visible-space',Math.max(120,Math.floor(height-top- (fullscreen?0:8)))+'px');
+      }
+    }
     if(ctx.resultsGrow)resetResultsPaneSize(ctx);
   }
 
@@ -154,6 +197,7 @@
     adaptiveViewportFrame=window.requestAnimationFrame(function(){
       adaptiveViewportFrame=0;
       applyAdaptiveViewport(modalCtx);
+      applyAdaptiveViewport(mobileCtx);
       applyAdaptiveViewport(pageCtx);
       applyAdaptiveViewport(resultsWindowCtx);
     });
@@ -171,7 +215,7 @@
   }
 
   function resultsResizeAvailable(ctx){
-    if(!ctx||ctx.mode!=='modal'||!ctx.resultsPane||!ctx.resultsResizer||!ctx.panel)return false;
+    if(!ctx||(ctx.mode!=='modal'&&ctx.mode!=='mobile')||!ctx.resultsPane||!ctx.resultsResizer||!ctx.panel)return false;
     var m=viewportMetrics();
     return m.device==='tablet'||m.device==='desktop'||m.device==='wide';
   }
@@ -337,15 +381,15 @@
     try{window.localStorage.removeItem(RECENT_KEY);}catch(_){}
   }
 
-  function readZoom(){
+  function readZoom(mobile){
     try{
-      var value=parseInt(window.localStorage.getItem(ZOOM_KEY)||'100',10);
+      var value=parseInt(window.localStorage.getItem(mobile?ZOOM_KEY+'Mobile':ZOOM_KEY)||'100',10);
       return ZOOM_LEVELS.indexOf(value)!==-1?value:100;
     }catch(_){return 100;}
   }
 
-  function persistZoom(value){
-    try{window.localStorage.setItem(ZOOM_KEY,String(value));}catch(_){}
+  function persistZoom(value,mobile){
+    try{window.localStorage.setItem(mobile?ZOOM_KEY+'Mobile':ZOOM_KEY,String(value));}catch(_){}
   }
 
   function applyZoom(ctx,value,persist){
@@ -373,7 +417,7 @@
       ctx.maximizeButton.setAttribute('aria-pressed',isFullscreen?'true':'false');
       ctx.maximizeButton.innerHTML=isFullscreen?'<span aria-hidden="true">↙</span> Przywróć':'<span aria-hidden="true">⛶</span> Powiększ';
     }
-    if(persist!==false)persistZoom(value);
+    if(persist!==false)persistZoom(value,ctx.mode==='mobile');
   }
 
   function changeZoom(ctx,direction){
@@ -384,7 +428,7 @@
   }
 
   function setSearchFullscreen(ctx,enabled){
-    if(!ctx||ctx.mode!=='modal')return;
+    if(!ctx||(ctx.mode!=='modal'&&ctx.mode!=='mobile'))return;
     ctx.root.classList.toggle('is-search-fullscreen',!!enabled);
     applyAdaptiveViewport(ctx);
     if(ctx.maximizeButton){
@@ -399,15 +443,15 @@
   }
 
 
-  function readResultsZoom(){
+  function readResultsZoom(mobile){
     try{
-      var value=parseInt(window.localStorage.getItem(RESULTS_ZOOM_KEY)||'100',10);
+      var value=parseInt(window.localStorage.getItem(mobile?RESULTS_ZOOM_KEY+'Mobile':RESULTS_ZOOM_KEY)||'100',10);
       return RESULTS_ZOOM_LEVELS.indexOf(value)!==-1?value:100;
     }catch(_){return 100;}
   }
 
-  function persistResultsZoom(value){
-    try{window.localStorage.setItem(RESULTS_ZOOM_KEY,String(value));}catch(_){}
+  function persistResultsZoom(value,mobile){
+    try{window.localStorage.setItem(mobile?RESULTS_ZOOM_KEY+'Mobile':RESULTS_ZOOM_KEY,String(value));}catch(_){}
   }
 
   function applyResultsZoom(ctx,value,persist){
@@ -418,7 +462,7 @@
     if(ctx.zoomOut)ctx.zoomOut.disabled=value===RESULTS_ZOOM_LEVELS[0];
     if(ctx.zoomIn)ctx.zoomIn.disabled=value===RESULTS_ZOOM_LEVELS[RESULTS_ZOOM_LEVELS.length-1];
     if(ctx.zoomGroup)ctx.zoomGroup.setAttribute('aria-label','Powiększenie okna wyników: '+String(value)+'%');
-    if(persist!==false)persistResultsZoom(value);
+    if(persist!==false)persistResultsZoom(value,ctx.root.classList.contains('mobile-search-results'));
   }
 
   function changeResultsZoom(ctx,direction){
@@ -702,10 +746,31 @@
       return true;
     });
 
+    // Identical public full-text matching for desktop, mobile and the results window.
+    // Existing curated R3 ranking stays authoritative; add verified missing matches.
+    if(q){
+      var terms=meaningfulTokens(q);
+      var seen=new Set(rows.map(function(row){return row.item.url;}));
+      publicCorpus.forEach(function(entry){
+        if(!terms.length||seen.has(entry.url))return;
+        if(scope&&!entry.games.includes(scope))return;
+        var curated=INDEX_BY_URL.get(entry.url);
+        var category=curated?curated.category:entry.category;
+        if(!categoryAllowed({category:category},filter))return;
+        var hay=entry._hay;
+        if(!terms.every(function(t){return hay.includes(t);}))return;
+        var term=terms[0],at=hay.indexOf(term),start=Math.max(0,at-50);
+        var description=entry.text.slice(start,start+210);
+        rows.push({item:{url:entry.url,title:curated?curated.title:entry.title,description:description,category:category,
+          type:curated?curated.type:categoryLabel(category),game:curated?curated.game:(entry.games.length===1?entry.games[0]:''),priority:curated?curated.priority:40},score:12});
+        seen.add(entry.url);
+      });
+    }
     rows.sort(function(a,b){
-      if(ctx.sort==='title')return a.item.title.localeCompare(b.item.title,'pl');
+      var stable=a.item.title.localeCompare(b.item.title,'pl')||a.item.url.localeCompare(b.item.url);
+      if(ctx.sort==='title')return stable;
       if(b.score!==a.score)return b.score-a.score;
-      return (b.item.priority||0)-(a.item.priority||0);
+      return (b.item.priority||0)-(a.item.priority||0)||stable;
     });
 
     return {rows:rows,parsed:parsed,scope:scope,filter:filter,query:q,analysis:analysis};
@@ -718,7 +783,6 @@
       var c=row.item.category;
       if(counts[c]!==undefined)counts[c]++;
       if(c==='academy')counts.gry++;
-      else if(c==='gry')counts.gry++;
     });
     return counts;
   }
@@ -794,7 +858,7 @@
       buttons.push('<button type="button" class="gracz-search__scope'+(ctx.scope===contextual.key?' is-active':'')+'" data-search-scope="'+contextual.key+'" aria-pressed="'+(ctx.scope===contextual.key?'true':'false')+'">Tylko '+escapeHtml(contextual.label)+'</button>');
     }
     if(ctx.scope){
-      var labels={poker:'Poker',tysiac:'Tysiąc',warcaby:'Warcaby',gomoku:'Gomoku'};
+      var labels={poker:'Poker',tysiac:'Tysiąc',warcaby:'Warcaby',gomoku:'Gomoku',szachy:'Szachy'};
       if(!contextual||contextual.key!==ctx.scope){
         buttons.push('<button type="button" class="gracz-search__scope is-active" data-search-scope="'+ctx.scope+'" aria-pressed="true">Tylko '+escapeHtml(labels[ctx.scope]||ctx.scope)+'</button>');
       }
@@ -870,7 +934,7 @@
     if(showCard){
       html+='<div class="gracz-search__smart-card">'+
         '<div><span>Najlepsze źródło w gracz.pl</span><strong>'+escapeHtml(top.item.title)+'</strong><p>'+escapeHtml(top.item.description)+'</p></div>'+
-        '<a href="'+escapeHtml(top.item.url)+'" data-search-smart-open>Otwórz źródło <span aria-hidden="true">→</span></a>'+
+        '<a href="'+escapeHtml(publicHref(top.item.url))+'" data-search-smart-open>Otwórz źródło <span aria-hidden="true">→</span></a>'+
       '</div>';
     }
 
@@ -878,12 +942,19 @@
     ctx.smart.hidden=false;
   }
 
-  function resultMarkup(row,index,query,best,idPrefix){
+  function resultMarkup(row,index,query,best,idPrefix,mobile){
     var item=row.item;
     var game=item.game?('<span class="gracz-search__game">'+escapeHtml(item.game==='tysiac'?'Tysiąc':item.game.charAt(0).toUpperCase()+item.game.slice(1))+'</span>'):'';
     idPrefix=idPrefix||'gracz-search-result-';
-    return '<a class="gracz-search__result'+(best?' is-best':'')+'" href="'+escapeHtml(item.url)+'" data-search-result data-index="'+index+'" role="option" id="'+idPrefix+index+'">'+
-      '<span class="gracz-search__result-icon" aria-hidden="true">'+iconFor(item)+'</span>'+
+    var art=['poker','tysiac','warcaby','gomoku','szachy'].indexOf(item.game)!==-1?item.game:item.category==='informacje'?'info':'guide';
+    if(mobile){
+      var topic=normalize(item.title+' '+item.type);
+      if(/\b(zegar\w*|czas\w*|turniej\w*|tempo|ranking\w*)\b/.test(topic))art='clock';
+      else if(item.category==='zasady'||item.category==='poradniki'||item.category==='academy')art=item.game==='szachy'?'chess-guide':'guide';
+    }
+    var icon=mobile?'<svg class="mobile-r3-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=2#'+art+'"/></svg>':iconFor(item);
+    return '<a class="gracz-search__result'+(best?' is-best':'')+'" href="'+escapeHtml(publicHref(item.url))+'" data-search-result data-index="'+index+'" role="option" id="'+idPrefix+index+'">'+
+      '<span class="gracz-search__result-icon" aria-hidden="true">'+icon+'</span>'+
       '<span class="gracz-search__result-main">'+
         '<span class="gracz-search__result-top"><strong>'+highlight(item.title,query)+'</strong><em>'+escapeHtml(item.type||categoryLabel(item.category))+'</em>'+game+(best?'<small>Najlepsze dopasowanie</small>':'')+'</span>'+
         '<span class="gracz-search__result-desc">'+highlight(item.description,query)+'</span>'+
@@ -896,15 +967,26 @@
   function render(ctx){
     var result=compute(ctx,false);
     var rows=result.rows;
-    var limit=ctx.mode==='page'?PAGE_LIMIT:MODAL_LIMIT;
+    var limit=ctx.mode==='mobile'?(ctx.mobileLimit||12):ctx.mode==='page'?PAGE_LIMIT:MODAL_LIMIT;
     var shown=rows.slice(0,limit);
+    if(ctx.mode==='mobile'){
+      var next=ctx.root.querySelector('[data-mobile-more]');
+      next.hidden=rows.length<=limit;
+      var insights=ctx.root.querySelector('.mobile-r3-insights');
+      insights.hidden=!ctx.query;
+    }
     ctx.active=-1;
 
     renderFilters(ctx);
     renderScope(ctx);
+    if(ctx.mobileGame)ctx.mobileGame.value=ctx.scope;
     renderRecent(ctx);
     renderSuggestions(ctx,result);
     renderSmart(ctx,result);
+    if(ctx.mode==='mobile'){
+      var insight=ctx.root.querySelector('.mobile-r3-insights');
+      insight.hidden=ctx.suggestions.hidden&&ctx.smart.hidden;
+    }
 
     if(ctx.resultsWindowButton){
       ctx.resultsWindowButton.hidden=!rows.length;
@@ -913,6 +995,10 @@
 
     if(!ctx.query)ctx.status.textContent=ctx.scope?'Popularne treści w wybranym zakresie':'Popularne miejsca w gracz.pl';
     else ctx.status.textContent=rows.length?('Znaleziono '+rows.length+(rows.length===1?' wynik':' wyników')):'Brak wyników';
+
+    ctx.root.setAttribute('data-search-corpus-state',publicCorpusState);
+    if(ctx.query&&publicCorpusState==='loading')ctx.status.textContent=rows.length?ctx.status.textContent+' · Wczytywanie pełnych tekstów…':'Wczytywanie pełnych tekstów…';
+    if(publicCorpusUnavailable)ctx.status.textContent+=' · Część pełnych tekstów niedostępna';
 
     if(ctx.commandInfo){
       var parsed=result.parsed;
@@ -928,26 +1014,26 @@
     if(!shown.length){
       var correction=suggestionFor(ctx.query);
       ctx.results.innerHTML='<div class="gracz-search__empty">'+
-        '<strong>Nie znaleźliśmy pasującej treści.</strong>'+
+        '<strong>'+(publicCorpusState==='loading'?'Przeszukujemy pełne teksty…':'Nie znaleźliśmy pasującej treści.')+'</strong>'+
         '<span>Spróbuj krótszej frazy, nazwy gry, filtra lub komendy np. <b>@poker</b>.</span>'+
         (correction?'<button type="button" data-search-query="'+escapeHtml(correction)+'">Szukaj: '+escapeHtml(correction)+'</button>':'')+
       '</div>';
     }else{
       ctx.results.innerHTML=shown.map(function(row,index){
-        return resultMarkup(row,index,ctx.query,!!ctx.query&&index===0);
+        return resultMarkup(row,index,ctx.query,!!ctx.query&&index===0,undefined,ctx.mode==='mobile');
       }).join('');
     }
 
     if(ctx.more){
       if(ctx.mode==='modal'&&ctx.query&&rows.length){
         ctx.more.hidden=false;
-        ctx.more.href=searchUrl(ctx);
+        ctx.more.href=publicHref(searchUrl(ctx));
         ctx.more.textContent=rows.length>limit?'Pokaż wszystkie '+rows.length+' wyników':'Otwórz pełną stronę wyników';
       }else ctx.more.hidden=true;
     }
 
     if(ctx.sortWrap){
-      ctx.sortWrap.hidden=ctx.mode!=='page';
+      ctx.sortWrap.hidden=ctx.mode!=='page'&&ctx.mode!=='mobile';
       if(ctx.sortSelect)ctx.sortSelect.value=ctx.sort;
     }
 
@@ -968,6 +1054,7 @@
 
   function setQuery(ctx,value){
     ctx.query=String(value||'').trim();
+    if(ctx.mode==='mobile')ctx.mobileLimit=12;
     ctx.input.value=ctx.query;
     render(ctx);
     ctx.input.focus();
@@ -982,6 +1069,7 @@
 
   function copySearchLink(ctx,button){
     var url=window.location.origin+searchUrl(ctx);
+    if(ctx.mode==='mobile')url=(portal?'https://gracz.pl':window.location.origin)+'/?mobile-search=1&'+searchUrl(ctx).split('?').slice(1).join('?');
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(function(){
         var old=button.textContent;
@@ -1016,7 +1104,8 @@
     var dialog=document.createElement('dialog');
     dialog.className='gracz-search-results-window';
     dialog.innerHTML=resultsWindowMarkup();
-    document.body.appendChild(dialog);
+    (mobileCtx?mobileCtx.root.getRootNode():document.body).appendChild(dialog);
+    if(mobileCtx)dialog.classList.add('mobile-search-results');
 
     var ctx={
       root:dialog,
@@ -1027,7 +1116,7 @@
       zoomOut:dialog.querySelector('[data-results-zoom-out]'),
       zoomIn:dialog.querySelector('[data-results-zoom-in]'),
       zoomValue:dialog.querySelector('[data-results-zoom-value]'),
-      zoom:readResultsZoom(),
+      zoom:readResultsZoom(!!mobileCtx),
       query:''
     };
 
@@ -1056,7 +1145,7 @@
 
     dialog.addEventListener('close',function(){
       document.body.classList.remove('gracz-results-window-open');
-      if(resultsWindowLastTrigger&&document.contains(resultsWindowLastTrigger)){
+      if(resultsWindowLastTrigger&&resultsWindowLastTrigger.isConnected){
         try{resultsWindowLastTrigger.focus();}catch(_){}
       }
       resultsWindowLastTrigger=null;
@@ -1077,9 +1166,9 @@
     ctx.title.textContent=ctx.query?('„'+ctx.query+'”'):(sourceCtx.scope?'Popularne wyniki w wybranym zakresie':'Popularne miejsca w gracz.pl');
     ctx.count.textContent=String(result.rows.length)+(result.rows.length===1?' wynik':' wyników');
     ctx.list.innerHTML=rows.map(function(row,index){
-      return resultMarkup(row,index,sourceCtx.query,!!sourceCtx.query&&index===0,'gracz-search-window-result-');
+      return resultMarkup(row,index,sourceCtx.query,!!sourceCtx.query&&index===0,'gracz-search-window-result-',sourceCtx.mode==='mobile');
     }).join('');
-    applyResultsZoom(ctx,readResultsZoom(),false);
+    applyResultsZoom(ctx,readResultsZoom(sourceCtx.mode==='mobile'),false);
 
     if(typeof ctx.root.showModal==='function')ctx.root.showModal();
     else ctx.root.setAttribute('open','');
@@ -1134,17 +1223,27 @@
     },0);
   }
 
+  function submitMobileSearch(ctx){
+    if(!ctx)return;
+    saveRecent(ctx.query);
+    render(ctx);
+    ctx.input.blur();
+    ctx.status.scrollIntoView({block:'nearest'});
+  }
+
   function bindContext(ctx){
     ctx.input.addEventListener('input',function(){
       ctx.query=ctx.input.value.trim();
+      if(ctx.mode==='mobile')ctx.mobileLimit=12;
       render(ctx);
     });
 
     ctx.input.addEventListener('keydown',function(event){
       if(event.key==='ArrowDown'){event.preventDefault();setActive(ctx,ctx.active+1);}
       else if(event.key==='ArrowUp'){event.preventDefault();setActive(ctx,ctx.active-1);}
-      else if(event.key==='Enter'){
+      else if(event.key==='Enter'&&!event.isComposing){
         var active=ctx.results.querySelector('[data-index="'+ctx.active+'"]');
+        if(ctx.mode==='mobile'&&!active){event.preventDefault();submitMobileSearch(ctx);return;}
         if(active){
           event.preventDefault();
           saveRecent(ctx.query);
@@ -1232,6 +1331,7 @@
       var copy=event.target.closest('[data-search-copy]');
       if(copy){copySearchLink(ctx,copy);return;}
 
+      if(ctx.mode==='mobile'&&event.target.closest('[data-search-close]')){ctx.root.classList.remove('is-search-fullscreen');ctx.root.closest('details').open=false;return;}
       if(ctx.mode==='modal'&&(event.target===ctx.root||event.target.closest('[data-search-close]')))closeModal();
     });
 
@@ -1253,9 +1353,10 @@
   }
 
   function shellMarkup(mode){
+    var mobile=mode==='mobile';
     var page=mode==='page';
     return '<div class="'+(page?'gracz-search-page__panel':'gracz-search__panel')+'">'+
-      (page?'':'<nav class="gracz-search__portal-nav" aria-label="Główna nawigacja gracz.pl">'+
+      (page||mobile?'':'<nav class="gracz-search__portal-nav" aria-label="Główna nawigacja gracz.pl">'+
         '<a class="gracz-search__portal-logo" href="/" aria-label="gracz.pl — strona główna"><span>gracz</span><b>.pl</b></a>'+
         '<a class="is-active" href="/">Start</a>'+
         '<div class="gracz-search__portal-nav-item">'+
@@ -1337,39 +1438,88 @@
       '<div class="gracz-search__recent" data-search-recent hidden></div>'+
       '<div class="gracz-search__suggestions" data-search-suggestions hidden></div>'+
       '<div class="gracz-search__smart" data-search-smart hidden></div>'+
+      (mobile?'<label class="mobile-search-game">Gra <select data-mobile-search-game><option value="">Wszystkie gry</option><option value="szachy">Szachy</option><option value="warcaby">Warcaby</option><option value="gomoku">Gomoku</option><option value="tysiac">Tysiąc</option><option value="poker">Poker</option></select></label>':'')+
       '<div class="gracz-search__scope-wrap" data-search-scope-wrap hidden></div>'+
       '<div class="gracz-search__filters" data-search-filters aria-label="Filtry wyszukiwarki"></div>'+
       '<div class="gracz-search__results-window-bar"><button type="button" data-search-results-window hidden>Pokaż wyniki w nowym oknie</button></div>'+
       '<div class="gracz-search__meta">'+
         '<span data-search-status aria-live="polite"></span>'+
         '<span data-search-command-info hidden></span>'+
-        (page?'<span class="gracz-search__sort" data-search-sort-wrap><label for="gracz-search-sort">Sortuj</label><select id="gracz-search-sort" data-search-sort><option value="relevance">Trafność</option><option value="title">A–Z</option></select></span>':'<span class="gracz-search__hint"><kbd>↑</kbd><kbd>↓</kbd> wybór <kbd>Enter</kbd> otwórz <kbd>Esc</kbd> zamknij</span>')+
+        (page||mobile?'<span class="gracz-search__sort" data-search-sort-wrap><label for="gracz-search-sort">Sortuj</label><select id="gracz-search-sort" data-search-sort><option value="relevance">Trafność</option><option value="title">A–Z</option></select></span>':'<span class="gracz-search__hint"><kbd>↑</kbd><kbd>↓</kbd> wybór <kbd>Enter</kbd> otwórz <kbd>Esc</kbd> zamknij</span>')+
       '</div>'+
       '<div class="gracz-search__results-pane" data-search-results-pane>'+
         (page?'':'<div class="gracz-search__results-resizer" data-search-results-resizer role="separator" aria-orientation="horizontal" aria-label="Zmień wysokość pola wyników. Przeciągnij listewkę w górę, aby powiększyć wyniki." aria-valuemin="0" aria-valuenow="0" tabindex="0"><span aria-hidden="true"></span></div>')+
         '<div class="gracz-search__results" data-search-results role="listbox" aria-label="Wyniki wyszukiwania"></div>'+
         '<div class="gracz-search__actions-row">'+
           '<a class="gracz-search__more" data-search-more href="/szukaj/" hidden></a>'+
-          (page?'<button type="button" class="gracz-search__copy" data-search-copy>Skopiuj link do wyników</button>':'')+
+          (page||mobile?'<button type="button" class="gracz-search__copy" data-search-copy>Skopiuj link do wyników</button>':'')+
         '</div>'+
       '</div>'+
       '<div class="gracz-search__foot"><span>SEARCH R3 działa lokalnie w gracz.pl. Rozumie pytania, intencję i kontekst bez wysyłania frazy do zewnętrznego AI.</span><strong>R3 · Ctrl K</strong></div>'+
     '</div>';
   }
 
+  // Reorder the shared controls into a phone-first view without duplicating
+  // the R3 engine or removing any options. Keep the results before secondary help.
+  function compactMobileLayout(root){
+    var panel=root.querySelector('.gracz-search__panel');
+    var pick=function(selector){return panel.querySelector(selector);};
+    var head=pick('.gracz-search__head');
+    var box=pick('.gracz-search__box');
+    box.querySelector('svg')?.remove();
+    var filters=pick('[data-search-filters]');
+    var meta=pick('.gracz-search__meta');
+    var results=pick('[data-search-results-pane]');
+    var settings=document.createElement('details');
+    settings.className='mobile-r3-settings';
+    settings.innerHTML='<summary>Filtry i ustawienia <span aria-hidden="true">⌄</span></summary><div class="mobile-r3-settings-body"></div>';
+    var body=settings.lastElementChild;
+    var title=document.createElement('div');
+    title.className='mobile-r3-title';
+    title.innerHTML='<div class="mobile-r3-title-copy"><strong>Wyszukiwarka <b>GRACZ.PL</b></strong><span>Znajdź gry, zasady i poradniki.</span></div><svg class="mobile-r3-hero-art" viewBox="0 0 96 72" aria-hidden="true"><use href="/assets/next-mobile-home/search-art.svg?v=2#hero"/></svg>';
+    title.appendChild(pick('[data-search-close]'));
+    var actions=pick('.gracz-search__field-actions');
+    var clear=pick('[data-search-clear]');
+    clear.textContent='×';
+    box.insertBefore(clear,actions);
+    box.querySelector('input').placeholder='Szukaj w gracz.pl…';
+    box.querySelector('input').setAttribute('enterkeyhint','search');
+    var go=document.createElement('button');go.type='button';go.className='mobile-r3-submit';go.textContent='Szukaj';
+    go.addEventListener('click',function(){submitMobileSearch(mobileCtx);});
+    box.insertBefore(go,actions);
+    body.append(pick('.mobile-search-game'),pick('[data-search-scope-wrap]'),pick('[data-search-sort-wrap]'),pick('.gracz-search__quick'),pick('.gracz-search__commands'),pick('[data-search-recent]'),actions,pick('[data-search-fullscreen]'),pick('.gracz-search__results-window-bar'),pick('[data-search-copy]'),head,pick('.gracz-search__foot'));
+    var insights=document.createElement('details');
+    insights.className='mobile-r3-insights';
+    insights.innerHTML='<summary>Podpowiedzi i kontekst <span aria-hidden="true">⌄</span></summary>';
+    insights.append(pick('[data-search-suggestions]'),pick('[data-search-smart]'));
+    var next=document.createElement('button');
+    next.type='button';next.className='mobile-r3-more';next.setAttribute('data-mobile-more','');
+    next.textContent='Pokaż więcej wyników';
+    results.append(next);
+    panel.prepend(title,box,filters,settings,meta,insights,results);
+    root.addEventListener('click',function(event){
+      if(event.target.closest('[data-mobile-more]')&&mobileCtx){mobileCtx.mobileLimit+=12;render(mobileCtx);}
+    });
+    root.addEventListener('keydown',function(event){
+      if(event.key==='Escape'&&settings.open){event.preventDefault();event.stopPropagation();settings.open=false;settings.querySelector('summary').focus();}
+    });
+  }
+
   function contextFromRoot(root,mode){
-    var params=mode==='page'?new URLSearchParams(window.location.search):new URLSearchParams();
+    var params=(mode==='page'||mode==='mobile')?new URLSearchParams(window.location.search):new URLSearchParams();
+    var fromUrl=mode==='page'||(mode==='mobile'&&params.get('mobile-search')==='1');
     var ctx={
       root:root,
       mode:mode,
-      query:mode==='page'?(params.get('q')||''):'',
-      filter:mode==='page'?(params.get('filter')||'all'):'all',
-      scope:mode==='page'?(params.get('scope')||''):'',
-      sort:mode==='page'?(params.get('sort')||'relevance'):'relevance',
-      active:-1
+      query:fromUrl?(params.get('q')||''):'',
+      filter:fromUrl?(params.get('filter')||'all'):'all',
+      scope:fromUrl?(params.get('scope')||''):'',
+      sort:fromUrl?(params.get('sort')||'relevance'):'relevance',
+      active:-1,
+      mobileLimit:12
     };
     if(!FILTERS.some(function(f){return f.key===ctx.filter;}))ctx.filter='all';
-    if(['','poker','tysiac','warcaby','gomoku'].indexOf(ctx.scope)===-1)ctx.scope='';
+    if(['','szachy','poker','tysiac','warcaby','gomoku'].indexOf(ctx.scope)===-1)ctx.scope='';
     if(['relevance','title'].indexOf(ctx.sort)===-1)ctx.sort='relevance';
 
     ctx.input=root.querySelector('[data-search-input]');
@@ -1380,6 +1530,8 @@
     ctx.suggestions=root.querySelector('[data-search-suggestions]');
     ctx.smart=root.querySelector('[data-search-smart]');
     ctx.scopeWrap=root.querySelector('[data-search-scope-wrap]');
+    ctx.mobileGame=root.querySelector('[data-mobile-search-game]');
+    if(ctx.mobileGame)ctx.mobileGame.addEventListener('change',function(){ctx.scope=ctx.mobileGame.value;render(ctx);});
     ctx.commandInfo=root.querySelector('[data-search-command-info]');
     ctx.resultsWindowButton=root.querySelector('[data-search-results-window]');
     ctx.more=root.querySelector('[data-search-more]');
@@ -1397,7 +1549,7 @@
     ctx.resultsPane=root.querySelector('[data-search-results-pane]');
     ctx.resultsResizer=root.querySelector('[data-search-results-resizer]');
     ctx.resultsGrow=0;
-    ctx.zoom=readZoom();
+    ctx.zoom=readZoom(mode==='mobile');
     bindAdaptiveViewport();
     applyAdaptiveViewport(ctx);
     ctx.input.value=ctx.query;
@@ -1423,6 +1575,7 @@
   function openModal(trigger,preset){
     lastTrigger=trigger||document.activeElement;
     var ctx=createModal();
+    ensurePublicCorpus();
     ctx.filter='all';
     ctx.scope='';
     ctx.sort='relevance';
@@ -1454,10 +1607,14 @@
     if(!root)return;
     root.innerHTML=shellMarkup('page');
     pageCtx=contextFromRoot(root,'page');
+    if(!document.body.classList.contains('search-access-pending'))ensurePublicCorpus();
+    else window.addEventListener('gracz:search-access-state',function(event){if(event.detail&&event.detail.state==='in'){ensurePublicCorpus();render(pageCtx);}});
     window.setTimeout(function(){if(!document.body.classList.contains('search-access-pending'))pageCtx.input.focus();},0);
   }
 
-  document.addEventListener('click',function(event){
+  // The mobile caller imports this shared engine lazily. Classic pages retain their existing initialization.
+  var mobileHomeImport=!!document.getElementById('next-mobile-home')?.shadowRoot && window.location.pathname==='/';
+  if(!mobileHomeImport)document.addEventListener('click',function(event){
     var trigger=event.target.closest('[data-modal="search"],[data-gracz-search]');
     if(!trigger)return;
     event.preventDefault();
@@ -1465,8 +1622,9 @@
     openModal(trigger,trigger.getAttribute('data-search-preset')||'');
   },true);
 
-  document.addEventListener('keydown',function(event){
+  if(!mobileHomeImport)document.addEventListener('keydown',function(event){
     if(document.body.classList.contains('search-access-pending'))return;
+    if(document.querySelector('[data-global-header]')?.offsetHeight)return;
     var target=event.target;
     var typing=target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable);
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
@@ -1482,9 +1640,23 @@
     }
   },true);
 
-  initPage();
+  if(!mobileHomeImport)initPage();
 
   window.GraczSearch={
+    mountMobile:function(root){
+      if(mobileCtx)return mobileCtx;
+      root.classList.add('mobile-search-r3');
+      root.innerHTML=shellMarkup('mobile');
+      if(portal)root.querySelectorAll('a[href^="/"]').forEach(function(a){a.href=publicHref(a.getAttribute('href'));});
+      compactMobileLayout(root);
+      mobileCtx=contextFromRoot(root,'mobile');
+      ensurePublicCorpus();
+      render(mobileCtx);
+      root.closest('details')?.addEventListener('toggle',function(){if(!root.closest('details').open){setSearchFullscreen(mobileCtx,false);root.querySelector('.mobile-r3-settings').open=false;}});
+      root.addEventListener('keydown',function(event){if(event.key==='Escape'&&!event.defaultPrevented){root.closest('details').open=false;root.closest('details').querySelector('summary').focus();}});
+      return mobileCtx;
+    },
+    // Both entrypoints use the same one-shot corpus loader.
     open:openModal,
     close:closeModal,
     search:function(query){openModal(null,query||'');},

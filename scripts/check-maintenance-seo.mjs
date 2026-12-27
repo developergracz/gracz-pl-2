@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
+import {PUBLIC_PATHS} from "../maintenance-site/assets/next-mobile-home/public-search.mjs";
 
 const root = "maintenance-site";
 const failures = [];
@@ -62,6 +64,23 @@ const regulation = read("regulamin/index.html");
 const privacy = read("polityka-prywatnosci/index.html");
 const robots = read("robots.txt");
 const sitemap = read("sitemap.xml");
+// The public text corpus must cover every published sitemap URL and public About page.
+const expectedSearchPaths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/gracz\.pl([^<]+)<\/loc>/g)].map(m=>m[1]).concat('/o-gracz-pl/'))];
+requireCheck(PUBLIC_PATHS.length === expectedSearchPaths.length && expectedSearchPaths.every(p=>PUBLIC_PATHS.includes(p)), 'R3 public corpus differs from complete public page inventory');
+// The standalone contact form is intentionally noindex and outside the text corpus.
+requireCheck(/<meta\s+name="robots"\s+content="noindex,follow"\s*\/?>/i.test(read('kontakt/index.html')), 'Contact form must retain noindex,follow');
+const excludedSearchPages = new Set(['/szukaj/','/paneladmin/','/paneladmina/','/systemadmin/','/kontakt/odpowiedz/','/kontakt/']);
+const actualPublicPages = fs.readdirSync(root,{recursive:true}).map(p=>p.split(path.sep).join('/')).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.replace(/index\.html$/,'')).filter(p=>!excludedSearchPages.has(p));
+requireCheck(actualPublicPages.length===expectedSearchPaths.length&&actualPublicPages.every(p=>expectedSearchPaths.includes(p)), 'R3 inventory must explicitly cover every public HTML page');
+const searchWindow = {};
+vm.runInNewContext(read('assets/search-index.js'), {window:searchWindow});
+const searchIndex = searchWindow.GRACZ_SEARCH_INDEX;
+for (const p of expectedSearchPaths) {
+  requireCheck(fs.existsSync(path.resolve(root, '.'+p, 'index.html')), 'R3 source missing: '+p);
+  requireCheck(searchIndex.some(x=>x.url===p), 'R3 index missing public page: '+p);
+}
+for (const game of ['szachy','warcaby','gomoku','tysiac','poker']) requireCheck(searchIndex.some(x=>x.game===game), 'R3 missing game: '+game);
+requireCheck(searchIndex.every(x=>!/^\/(?:paneladmina?|systemadmin|kontakt\/odpowiedz)(?:\/|$)/.test(x.url)), 'R3 private route indexed');
 const about = read("o-gracz-pl/index.html");
 
 const sharedHeaderPages = [
@@ -87,9 +106,8 @@ const sharedHeaderPages = [
 
 for (const page of sharedHeaderPages) {
   const html = read(page);
-  const expectedHeaderVersion = page === "index.html" ? "r6" : "r3";
   requireCheck(
-    (page === "index.html" ? html.includes('href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"') : html.includes(`href="/assets/global-header-r1.css?v=${expectedHeaderVersion}"`)),
+    (page === "index.html" ? html.includes('href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"') : html.includes(`href="/assets/subpage-header-bundle.css?v=r2"`)),
     `${page}: canonical global header stylesheet missing`
   );
   requireCheck(
@@ -334,7 +352,7 @@ for (const file of allHtmlPages) {
   requireCheck(shortcut === 1, `${rel}: expected exactly one shortcut favicon link, got ${shortcut}`);
   requireCheck(apple === 1, `${rel}: expected exactly one apple-touch-icon link, got ${apple}`);
   if (/data-modal="terms"/i.test(html) || /data-modal="contact"/i.test(html)) {
-    requireCheck((/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/.test(html)), `${rel}: approved legal/contact script version missing`);
+    requireCheck((/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/.test(html) || (rel === 'index.html' && html.includes('/assets/legal-links.js?v=mobile-r10c-search-r4-newsletter-light-r1"'))), `${rel}: approved legal/contact script version missing`);
   }
   if (/data-modal="contact"/i.test(html)) {
     requireCheck(!html.includes('href="/assets/contact-modal.css?v=r8"'),
@@ -425,13 +443,16 @@ requireCheck(searchCss.includes('overflow:visible!important'), "search nav: desk
 // the dedicated /szukaj/ page; no legacy modal triggers in the top bar.
 for (const page of sharedHeaderPages) {
   const html = read(page);
-  const headerMarkup = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] ?? "";
+  const homepage = page === "index.html";
+  const headerMarkup = html.match(homepage
+    ? /<header class="site-header">[\s\S]*?<\/header>/i
+    : /<header\b[\s\S]*?<\/header>/i)?.[0] ?? "";
   const links = [...headerMarkup.matchAll(
     /<a\b(?=[^>]*\bclass="[^"]*(?:head-search|search-btn)[^"]*")(?=[^>]*\bhref="\/szukaj\/")[^>]*>[\s\S]*?<\/a>/gi
   )];
   // The search destination itself must not show a redundant magnifier;
   // every other page keeps its existing desktop/mobile search entry.
-  const expectedTopBarSearchLinks = page === "szukaj/index.html" ? 0 : (page === "index.html" ? 1 : 2);
+  const expectedTopBarSearchLinks = page === "szukaj/index.html" ? 0 : (homepage ? 1 : 2);
   requireCheck(
     links.length === expectedTopBarSearchLinks,
     page + ": top-bar search links must match the expected page-specific count"
@@ -440,6 +461,16 @@ for (const page of sharedHeaderPages) {
     !/<button\b[^>]*\bdata-modal="search"/i.test(headerMarkup),
     page + ": legacy search-modal trigger remains in top bar"
   );
+  if (homepage) {
+    const mobileHeader = html.match(/<header class="site">[\s\S]*?<\/header>/i)?.[0] ?? "";
+    const searchDisclosure = mobileHeader.match(/<details id="home-search">[\s\S]*?<\/details>/i)?.[0] ?? "";
+    requireCheck(searchDisclosure.includes('aria-label="Wyszukiwarka"') &&
+      searchDisclosure.includes('id="home-public-search"') &&
+      !/<a\b[^>]*href="\/szukaj\//i.test(searchDisclosure),
+      "homepage: the mobile magnifier must open the inline public search without a legacy redirect");
+    requireCheck(/<a\b[^>]*href="\/\?mobile-search=1"[^>]*\bdata-menu-search[^>]*>Wyszukiwarka<\/a>/i.test(mobileHeader),
+      "homepage: secondary mobile menu search must open the inline public R3 search");
+  }
 }
 
 if (failures.length) {

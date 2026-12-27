@@ -1,15 +1,16 @@
 const { defineConfig } = require('@playwright/test');
+const webkit = process.env.HEADER_WEBKIT === '1';
 
 module.exports = defineConfig({
   testDir: __dirname,
-  testMatch: ['consent.spec.cjs', 'home-r2.spec.cjs', 'search-auth-bridge.spec.cjs'],
+  testMatch: ['consent.spec.cjs', 'home-r2.spec.cjs', 'search-auth-bridge.spec.cjs', 'contact-form.spec.cjs'],
   timeout: 30000,
   retries: 0,
   workers: 1,
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    browserName: 'chromium',
-    channel: 'chrome',
+    browserName: webkit ? 'webkit' : 'chromium',
+    channel: webkit ? undefined : 'chrome',
     headless: true
   },
   webServer: {

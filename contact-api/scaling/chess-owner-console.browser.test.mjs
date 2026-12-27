@@ -60,23 +60,56 @@ test('envelope badge shows the real unread total (0, 1, 9, 99, 99+), keeps it on
   const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile});
   const page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);
   page.on('pageerror',error=>errors.push(error.message));
+  // Observe completion of this mocked read, not merely its arrival at the route.
+  // A new task runs after the caller's promise continuation (including its finally).
+  await page.addInitScript(()=>{
+   const originalFetch=window.fetch.bind(window);
+   const reads=window.__testInboxReads={started:0,completed:0};
+   window.fetch=async(...args)=>{
+    const target=args[0];
+    const url=new URL(target instanceof Request?target.url:String(target),location.href);
+    if(url.pathname!=='/auth/message-center')return originalFetch(...args);
+    reads.started++;
+    const complete=()=>setTimeout(()=>{reads.completed++;},0);
+    try{
+     const response=await originalFetch(...args);
+     if(!response.ok)complete();
+     else{
+      const json=response.json.bind(response);
+      response.json=async(...jsonArgs)=>{
+       try{return await json(...jsonArgs);}
+       finally{complete();}
+      };
+     }
+     return response;
+    }catch(error){complete();throw error;}
+   };
+  });
   let reply=inbox(),fail=false,hits=0;
-  await page.route('**/auth/message-center',route=>{
+  await page.route('**/auth/message-center',async route=>{
    hits++;
-   return fail?route.abort('failed'):route.fulfill({status:reply.status,contentType:'application/json',body:JSON.stringify(reply.body)});
+   const current=reply,shouldFail=fail;
+   // Reproduce a response slower than the old 150 ms assertion window.
+   if(current.body.conversations?.[0]?.unread===4)await sleep(300);
+   return shouldFail?route.abort('failed'):route.fulfill({status:current.status,contentType:'application/json',body:JSON.stringify(current.body)});
   });
   await page.goto(base+'/konto/szachy/');await page.locator('.chess-piece').first().waitFor();
   const mail=page.locator('.side-dock .cc-top .cc-mail'),badge=mail.locator('.cc-mail-badge');
   await page.waitForFunction(()=>document.querySelector('.cc-mail')?.dataset.unread==='0');
+  await page.waitForFunction(()=>window.__testInboxReads.completed>0&&window.__testInboxReads.completed===window.__testInboxReads.started);
   assert.equal(await mail.isVisible(),true,'the envelope is always visible');
   assert.equal(await badge.isVisible(),false,'0 unread: no red counter');
   assert.equal(await mail.getAttribute('aria-label'),'Wiadomości — brak nieprzeczytanych');
   // Returning to the tab from the inbox (back/forward cache) re-reads the real count.
   const refresh=async()=>{
    const before=hits;
+   const completed=await page.evaluate(()=>window.__testInboxReads.completed);
    await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
    await until(()=>hits>before,'the inbox must be requested');
-   await sleep(150);
+   await page.waitForFunction(previous=>{
+    const reads=window.__testInboxReads;
+    return reads.completed>previous&&reads.completed===reads.started;
+   },completed,{timeout:8000});
   };
   for(const [values,text] of [[[1],'1'],[[4,5],'9'],[[90,9],'99'],[[99,1],'99+'],[[250],'99+']]){
    reply=inbox(...values);await refresh();

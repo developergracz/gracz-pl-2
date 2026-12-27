@@ -154,10 +154,15 @@ test('mouse drag & drop uses the existing move path next to click-to-move',{time
  assert.deepEqual(errors,[]);
 });
 
-// Approved compact layout removes the disclosure. The underlying configurator
-// is still tested through its existing event handler without a visible toolbar.
-async function openMinimalSettings(page){
+// Enter the real configurator through the approved visible settings controls.
+async function openInputSettingsStudio(page){
  assert.equal(await page.locator('body.chess-console .chess-minimal-more').isVisible(),false);
+ await page.locator('.cc-tool[data-tool="settings"]').click();
+ const sheet=page.locator('#cc-sheet-settings');
+ await sheet.waitFor({state:'visible'});
+ await sheet.getByRole('button',{name:'Układ konsoli i sterowanie figurami',exact:true}).click();
+ await page.locator('#console-config-modal').waitFor({state:'visible'});
+ await sheet.waitFor({state:'hidden'});
 }
 
 test('touch drag, input modes, keyboard, focus, fullscreen and zoom',{timeout:120000},async t=>{
@@ -199,10 +204,15 @@ test('touch drag, input modes, keyboard, focus, fullscreen and zoom',{timeout:12
   const {page,errors}=await open(browser,base);
   await page.evaluate(()=>localStorage.setItem('gracz-chess-input-mode-v1','nonsense'));
   await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#board .chess-square').length===64);
-  await openMinimalSettings(page);await page.locator('#console-config-open').evaluate(el=>el.click());
+  await openInputSettingsStudio(page);
   assert.equal(await page.locator('#chess-input-mode-both').isChecked(),true,'invalid stored value falls back to both');
-  await page.locator('#chess-input-mode-both').focus();
+  const both=page.locator('#chess-input-mode-both');
+  await both.waitFor({state:'visible'});
+  await page.bringToFront();
+  await both.focus();
+  await page.waitForFunction(()=>document.activeElement?.id==='chess-input-mode-both');
   await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(()=>document.querySelector('#chess-input-mode-click')?.checked===true);
   assert.equal(await page.locator('#chess-input-mode-click').isChecked(),true,'radio group works with the keyboard');
   await page.locator('#console-config-done').click();
   await mouseDrag(page,'e2','e4');await noGhost(page);
@@ -210,7 +220,7 @@ test('touch drag, input modes, keyboard, focus, fullscreen and zoom',{timeout:12
   await clickMove(page,'e2','e4');
   await page.waitForFunction(()=>document.querySelector('#move-count').textContent==='Ruchy: 2',null,{timeout:12000});
 
-  await openMinimalSettings(page);await page.locator('#console-config-open').evaluate(el=>el.click());
+  await openInputSettingsStudio(page);
   await page.locator('label[for],label.chess-input-mode').filter({hasText:'Przeciąganie (kliknięcie wybiera)'}).click();
   await page.locator('#console-config-done').click();
   await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#board .chess-square').length===64);
@@ -231,7 +241,10 @@ test('touch drag, input modes, keyboard, focus, fullscreen and zoom',{timeout:12
   await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#board .chess-square').length===64);
   await page.locator('#restart').evaluate(el=>el.click());
   assert.equal(await moves(page),0);
-  await openMinimalSettings(page);await page.locator('#focus-game').evaluate(el=>el.click());
+  // Focus mode is independent of the settings studio; no modal may intercept the drag.
+  assert.equal(await page.locator('body.chess-console .chess-minimal-more').isVisible(),false);
+  await page.locator('#console-config-modal').waitFor({state:'hidden'});
+  await page.locator('#focus-game').evaluate(el=>el.click());
   assert.equal(await page.locator('#game').evaluate(e=>e.classList.contains('game-focus')),true);
   await mouseDrag(page,'e2','e4');await noGhost(page);
   await page.waitForFunction(()=>document.querySelector('#move-count').textContent==='Ruchy: 2',null,{timeout:12000});

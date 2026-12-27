@@ -55,9 +55,18 @@ test('maintenance does not block an existing unsubscribe token', async ({page}) 
   expect(calls).toEqual([{token:'synthetic-bearer'}]);
 });
 
-test('paused contact form does not offer newsletter opt-in', async ({page}) => {
-  await page.goto('/');
+async function openPortalContact(page){
+  // The approved homepage links to /kontakt/. Exercise the existing
+  // conditional opt-in modal where the desktop portal still provides it.
+  await expect(page.locator('.site-footer a[href="/kontakt/"]')).toHaveCount(1);
+  await page.goto('/gry/');
+  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
+}
+
+test('paused contact form does not offer newsletter opt-in', async ({page}) => {
+  await page.goto('/index.html');
+  await openPortalContact(page);
   await expect(page.locator('.contact-form__newsletter')).toBeHidden();
   await expect(page.locator('[data-contact-form] [name="newsletter"]')).toBeDisabled();
 });
@@ -72,11 +81,11 @@ test('confirmed backend readiness enables newsletter signup, but not by stale /h
   await expect(page.locator('#nl-consent')).toBeEnabled();
   await expect(page.locator('#nl-request-button')).toBeEnabled();
   await expect(page.locator('#nl-maintenance-notice')).toBeHidden();
-  await page.goto('/');
+  await page.goto('/index.html');
   const form=page.locator('form[data-newsletter]').first();
   await expect(form.locator('button[type="submit"]')).toBeEnabled();
   await expect(form.locator('input[type="email"]')).toBeEnabled();
-  await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
+  await openPortalContact(page);
   await expect(page.locator('.contact-form__newsletter')).toBeVisible();
   await expect(page.locator('[data-contact-form] [name="newsletter"]')).toBeEnabled();
 });
@@ -100,11 +109,11 @@ test('new-only readiness permits footer DOI but never contact-form legacy opt-in
     route.fulfill({status:200,contentType:'application/json',
       headers:{'access-control-allow-origin':'*'},
       body:JSON.stringify({ready:true,configured:true,intakePaused:false,schemaReady:true,newOnly:true})}));
-  await page.goto('/');
+  await page.goto('/index.html');
   const footer=page.locator('form[data-newsletter]').first();
   await expect(footer.locator('button[type="submit"]')).toBeEnabled();
   await expect(footer.locator('input[name="consent"]')).toBeEnabled();
-  await page.evaluate(() => document.querySelector('[data-modal="contact"]').click());
+  await openPortalContact(page);
   await expect(page.locator('.contact-form__newsletter')).toBeHidden();
   await expect(page.locator('[data-contact-form] [name="newsletter"]')).toBeDisabled();
 });
@@ -121,7 +130,7 @@ test('HTTP 200 without schema confirmation still blocks newsletter signup', asyn
 
 
 test('account links navigate directly; Newsletter opens in-place with safe disabled defaults',async({page})=>{
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const login=page.locator('.site-header a.btn--outline.btn--head');
   const register=page.locator('.site-header a.btn--gold.btn--head');
@@ -134,7 +143,7 @@ test('account links navigate directly; Newsletter opens in-place with safe disab
   await expect(popup).toBeVisible();
   await expect(popup.locator('input[name="email"]')).toBeDisabled();
   await expect(popup.locator('input[name="consent"]')).toBeDisabled();
-  expect(new URL(page.url()).pathname).toBe('/');
+  expect(new URL(page.url()).pathname).toBe('/index.html');
   await page.keyboard.press('Escape');
   await expect(popup).toBeHidden();
 });
@@ -151,7 +160,7 @@ test('header Newsletter signup uses actual flow with consent and DOI, no navigat
       headers:{'access-control-allow-origin':'*'},
       body:JSON.stringify({ok:true,state:'request_received'})});
   });
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const entry=page.locator('.site-header [data-newsletter-open]');
   if(!(await entry.isVisible()))await page.locator('.site-header .burger').click();
@@ -168,11 +177,11 @@ test('header Newsletter signup uses actual flow with consent and DOI, no navigat
   await expect(page.locator('#newsletter-success-modal')).toBeVisible();
   expect(posts).toHaveLength(1);
   expect(posts[0]).toMatchObject({email:'signup-from-register@example.pl',consent:true});
-  expect(new URL(page.url()).pathname).toBe('/');
+  expect(new URL(page.url()).pathname).toBe('/index.html');
 });
 
 test('top Newsletter button opens accessible signup and stays safely disabled until API ready', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const nav=page.locator('.site-header [data-newsletter-open]');
   await expect(nav).toHaveText('Newsletter');
@@ -182,6 +191,10 @@ test('top Newsletter button opens accessible signup and stays safely disabled un
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('input[name="email"]')).toBeDisabled();
   await expect(dialog.locator('input[name="consent"]')).toBeDisabled();
+  await expect(dialog.locator('#newsletter-signup-title')).toHaveText('Nasz Newsletter');
+  await expect(dialog.locator('#newsletter-signup-intro')).toHaveText('Bądź zawsze na bieżąco z gracz.pl');
+  await expect(dialog.locator('.newsletter-r3-logo b')).toHaveText('.pl');
+  await expect(dialog.locator('.newsletter-r3-benefits li')).toHaveCount(4);
   const premiumButton=dialog.locator('button[type="submit"]');
   await expect(premiumButton).toBeDisabled();
   await expect(premiumButton).toHaveCSS('border-top-left-radius','14px');
@@ -208,7 +221,7 @@ test('top Newsletter uses existing verified subscribe and Premium result flow', 
     return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},
       body:JSON.stringify({ok:true,state:'request_received'})});
   });
-  await page.goto('/');
+  await page.goto('/index.html');
   await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
   const nav=page.locator('.site-header [data-newsletter-open]');
   if(!(await nav.isVisible()))await page.locator('.site-header .burger').click();
@@ -270,7 +283,12 @@ test('expired status proof explains how to request a fresh link without changing
 
 test('every shared script reference invalidates the pre-maintenance cache', async () => {
   for(const file of pages){
-    expect(readFileSync(path.join(root,file),'utf8'),file).toMatch(/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/);
+    const source=readFileSync(path.join(root,file),'utf8');
+    if(file.replaceAll('\\\\','/')==='index.html'){
+      expect(source,file).toContain('src="/assets/legal-links.js?v=mobile-r10c-search-r4-newsletter-light-r1"');
+    }else{
+    expect(source,file).toMatch(/\/assets\/legal-links\.js\?v=r(?:40-new-only-r1|41-active-modal-r1|42-verified-status-r1|43-verified-copy-r1|44-live-duplicate-r1|48-header-newsletter-dialog-20261021|49-premium-email-input-20261022)/);
+    }
   }
 });
 
@@ -285,6 +303,21 @@ for(const width of [390,768,1440]) test(`all footer surfaces fit maintenance tex
     if(await reject.isVisible())await reject.click();
     for(const form of await page.locator('form[data-newsletter]').all()){
       await expect(form.locator('button[type="submit"]'),file).toBeDisabled();
+      if(width<=680 && await page.locator('[data-global-footer]').count()){
+        await expect(form,file).toBeHidden();
+        await form.evaluate(f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+        const mobile=page.locator('[data-global-footer] footer.mobile-home-footer');
+        await expect(mobile,file).toBeVisible();
+        const newsletter=mobile.getByRole('link',{name:'Newsletter',exact:true});
+        await expect(newsletter,file).toHaveAttribute('href','/newsletter/');
+        await newsletter.focus();
+        await expect(newsletter,file).toBeFocused();
+        const box=await newsletter.boundingBox();
+        expect(box.x,file).toBeGreaterThanOrEqual(0);
+        expect(box.x+box.width,file).toBeLessThanOrEqual(width);
+        await expect(mobile.locator('form'),file).toHaveCount(0);
+        continue;
+      }
       const link=form.locator('[data-footer-newsletter-status] a');
       await expect(link,file).toBeVisible();
       await form.evaluate(f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
@@ -341,3 +374,34 @@ for(const prefix of ['n1','ns1']) for(const mode of ['confirm','unsubscribe','st
     expect(outgoing).toHaveLength(0);
   });
 }
+
+
+test('direct mobile newsletter link opens its dedicated page, with no hidden readiness probe', async ({page},testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile','Direct mobile entry contract');
+  await page.setViewportSize({width:390,height:844});
+  let readiness=0;
+  const posts=[];
+  page.on('request',request=>{if(request.method()==='POST')posts.push(request.url());});
+  await page.route('https://gracz-contact-api.onrender.com/newsletter/ready',route=>{
+    readiness++;
+    return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ready:true,configured:true,intakePaused:false,schemaReady:true,newOnly:true})});
+  });
+  await page.goto('/');
+  const mobile=page.locator('#next-mobile-home');
+  await expect(mobile.locator('header.site')).toBeVisible();
+  await expect(page.locator('.site-footer form[data-newsletter] button[type="submit"]')).toBeDisabled();
+  expect(readiness).toBe(0);
+  await page.getByRole('button',{name:'Odrzuć wszystko'}).click();
+  await mobile.locator('#home-menu summary').click();
+  await mobile.getByRole('navigation',{name:'Menu dodatkowe'}).getByRole('link',{name:'Newsletter',exact:true}).click();
+  await expect(page).toHaveURL(/\/newsletter\/$/);
+  // Navigation can expose the initial HTML before deferred scripts execute.
+  // Require the mock readiness request and the post-readiness UI, not that transient state.
+  await expect.poll(()=>readiness).toBeGreaterThan(0);
+  await expect(page.locator('#nl-maintenance-notice')).toBeHidden();
+  await expect(page.locator('#nl-title')).toHaveText('Nasz Newsletter');
+  await expect(page.locator('#newsletter-page-intro')).toHaveText('Bądź zawsze na bieżąco z gracz.pl');
+  await expect(page.locator('#nl-submit')).toBeEnabled();
+  await expect(page.locator('#nl-consent')).toBeEnabled();
+  expect(posts).toEqual([]);
+});

@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  // The settings-only entry is dynamically imported by pages without analytics.
+  const settingsOnly = !document.currentScript && !!document.querySelector('[data-global-footer]');
   const MEASUREMENT_ID = 'G-1TJMKDNQR8';
   const STORAGE_KEY = 'gracz_cookie_consent_v1';
   const COOKIE_NAME = 'gracz_cookie_consent';
@@ -165,7 +167,7 @@
   }
 
   function startGA() {
-    if (gaStarted || currentChoice !== 'analytics') return;
+    if (settingsOnly || gaStarted || currentChoice !== 'analytics') return;
 
     window['ga-disable-' + MEASUREMENT_ID] = false;
     gaStarted = true;
@@ -470,7 +472,7 @@
       currentChoice = saved.value;
       currentExpiresAt = saved.expiresAt;
       applyChoice(saved.value);
-    } else if (!isPrivacyPage()) {
+    } else if (!settingsOnly && !isPrivacyPage()) {
       showDialog(false);
     }
   }

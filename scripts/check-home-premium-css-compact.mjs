@@ -61,13 +61,33 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
   assert.equal(bundle,compact(assembled),"LCP CSS bundle must exactly preserve the approved cascade");
   // One fallback bundle plus the approved new hero's render-blocking override.
   // Both links remain available to no-JS visitors.
-  const stylesheetTags=[...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)];
-  assert.equal(stylesheetTags.length,2,"Only the original fallback and new hero stylesheet are permitted");
-  assert.ok(stylesheetTags.some(tag=>tag[1].startsWith("/assets/home-owner-next-approved-20261122.css?")),
-    "Approved hero CSS must load as a local render-blocking stylesheet");
+  const stylesheetTags=[...html.split("</head>",1)[0].matchAll(/<link rel="stylesheet" href="([^"]+)"/g)];
+  // The R4 canvas sheet is the sole additional render-blocking asset.
+  assert.equal(stylesheetTags.length,3,"Only the early canvas, original fallback and approved hero stylesheet are permitted");
+  assert.equal(stylesheetTags[0][1],"/assets/home-first-canvas-r4.css?v=r8",
+    "The early mobile canvas must precede the legacy stylesheets");
+  const canvas=fs.readFileSync("maintenance-site/assets/home-first-canvas-r4.css","utf8");
+  assert.ok(Buffer.byteLength(canvas)<=1024 && !/@import\b|url\s*\(/i.test(canvas),
+    "Early canvas CSS must stay under 1 KiB and have no external dependencies");
+  assert.ok(canvas.includes("background: #f1f4f2 !important") &&
+    canvas.includes("html:not([data-classic-home]) body.homepage-premium-max") &&
+    canvas.includes("color-scheme: light"),
+    "Early canvas must override legacy dark mobile background");
+  assert.ok(html.indexOf('content="light"') < html.indexOf('src="/assets/direct-home.js?') &&
+    html.includes('<meta name="color-scheme" content="light">'),
+    "Light canvas hint must precede blocking homepage scripts");
+  assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-owner-next-approved-20261122.css?v=direct-mobile-r3"></noscript>'),
+    "No-JS visitors must retain the approved hero stylesheet");
+  assert.ok(canvas.includes("#next-mobile-home { display: none; }") &&
+    canvas.includes("visibility: hidden") && canvas.includes("body > :not(#next-mobile-home, .gcc-overlay, .gcc-inline-settings)"),
+    "Early canvas must isolate the two homepage views without the classic override");
+  assert.ok(html.includes('<link rel="preload" href="/assets/home-direct-mobile-shell-r5.css?v=r5" as="style"') &&
+    html.includes('<link rel="preload" href="/assets/home-css-viewport.js?v=turbo-mobile-r8" as="script">') &&
+    html.includes('<script src="/assets/direct-home.js?v=mobile-r10b-account-r1-search-r3-menu-nav-r6-play-mode-r1-actions-r1-piece-layer-r1-pause-r1" defer></script>'),
+    "Mobile shell must be discovered early and mobile initializer must not block parsing");
   assert.ok(html.includes('<noscript><link rel="stylesheet" href="/assets/home-lcp-bundle-r1.css?v=css-lcp-20261106-unused-css-prune-r1"></noscript>'),
     "No-JS users must receive approved full stylesheet");
-  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=20261109-large-news-r1"></script>'),
+  assert.ok(html.includes('<script src="/assets/home-css-viewport.js?v=turbo-mobile-r8"></script>'),
     "Parser-early single stylesheet selector required");
   const selector=fs.readFileSync("maintenance-site/assets/home-css-viewport.js","utf8");
   assert.ok(selector.includes('matchMedia("(max-width:680px)")') &&
@@ -76,6 +96,32 @@ if(process.argv[1]?.endsWith("check-home-premium-css-compact.mjs")){
     "Selector must request only one of the two approved files");
   assert.ok(selector.includes("document.write(") && selector.includes("data-home-css-viewport"),
     "Parser-early stylesheet must be render blocking, avoiding first-paint CLS");
+  assert.ok(selector.includes("selected === fastHref") && selector.includes("ownerMarkup") && selector.includes("Promise.all([bundleReady, ensureOwnerStyles()])"),
+    "Classic stylesheet is required for classic rendering and fallback, not direct mobile");
+  assert.ok(selector.includes("if (!supportsDirect) document.documentElement.dataset.classicHome") && selector.includes("window.graczWhenClassicHome"),
+    "Classic marker must be parser-early and hidden classic scripts must have a resume guard");
+  const shell=fs.readFileSync("maintenance-site/assets/home-direct-mobile-shell-r5.css","utf8");
+  const consent=fs.readFileSync("maintenance-site/assets/cookie-consent.css","utf8");
+  assert.ok(shell.includes(consent),"Direct mobile shell must preserve the complete consent stylesheet");
+  assert.ok(Buffer.byteLength(shell)<10*1024 && !/@import\b/i.test(shell),
+    "Mobile shell must be smaller than 10 KiB and have no imported styles");
+  assert.ok(selector.includes('/assets/home-direct-mobile-shell-r5.css?v=r5') &&
+    selector.includes('location.pathname === "/"') && selector.includes('shadowRootMode'),
+    "Direct mobile CSS selection must preserve explicit classic and unsupported-browser fallback");
+  const mobileSource=fs.readFileSync("maintenance-site/assets/next-mobile-home/home.css","utf8");
+  const mobileCompact=fs.readFileSync("maintenance-site/assets/next-mobile-home/home.min.css","utf8");
+  assert.equal(mobileCompact,compact(mobileSource),"Scoped mobile CSS must preserve the approved source and cascade");
+  assert.ok(mobileCompact.length<mobileSource.length*.9,"Scoped mobile CSS must save at least 10% uncompressed");
+  assert.equal(html.split("/assets/next-mobile-home/home.min.css?v=critical-r9-menu-touch-r11-play-mode-r1-tournaments-r1-heading-r1-compact-r1-header-r2-actions-r1-piece-layer-r1-footer-r3-pause-r1").length-1,2,
+    "Preload and declarative shadow stylesheet must use the exact same compact resource");
+  for (const font of ["opensans-latin.woff2","opensans-latin-ext.woff2"]) {
+    assert.ok(!html.includes('rel="preload" href="/assets/fonts/'+font+'"'),
+      "R10: Open Sans must load on demand, not compete with first-paint styles");
+    assert.ok(shell.includes('/assets/fonts/'+font),
+      "R10: preserve the existing Open Sans font face and source");
+  }
+  assert.ok(html.indexOf('href="/assets/next-mobile-home/home.min.css?')<html.indexOf('<title>'),
+    "Discover mobile critical resources before SEO metadata");
   const mobile=fs.readFileSync("maintenance-site/assets/home-lcp-bundle-r1-mobile.css","utf8");
   assert.equal(mobile,mobileCss(bundle).css,"Mobile stylesheet must preserve approved rule order");
   assert.ok(mobile.length<bundle.length*.80,"Mobile CSS must save at least 20%");

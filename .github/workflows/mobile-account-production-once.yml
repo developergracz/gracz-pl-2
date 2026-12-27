@@ -1,0 +1,74 @@
+name: Production mobile account dialog validation
+on:
+  push:
+    branches: [fix/mobile-account-dialogs-production-20261215]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify isolated inactive mobile dialogs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check maintenance-site/assets/next-mobile-home/account-dialogs.mjs
+          node --check maintenance-site/assets/direct-home.js
+          python3 -m http.server 3100 --bind 127.0.0.1 --directory maintenance-site >"$RUNNER_TEMP/server.log" 2>&1 &
+          trap 'kill $!' EXIT
+          cd "$RUNNER_TEMP"
+          npm install --no-save --package-lock=false playwright-core
+          cat > account.cjs <<'JS'
+          const assert = require('node:assert/strict');
+          const {chromium} = require('playwright-core');
+          (async () => {
+            const browser = await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+            const origin = 'http://127.0.0.1:3100';
+            for (const width of [320,360,390,430,680]) {
+              const context = await browser.newContext({viewport:{width,height:900},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+              const writes=[];
+              await context.route('**/*', route => {
+                const req=route.request();
+                if (!['GET','HEAD'].includes(req.method())) {writes.push(req.url());return route.abort();}
+                return new URL(req.url()).origin===origin ? route.continue() : route.abort();
+              });
+              const page=await context.newPage();
+              await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+              const host=page.locator('#next-mobile-home');
+              const dialog=host.locator('dialog.account-dialog');
+              await dialog.waitFor({state:'attached'});
+              assert.equal(await host.locator('[data-account-open]').count(),4);
+              assert.equal(await host.locator('a[href="https://gracz-contact-api.onrender.com/konto/"],a[href="https://gracz-contact-api.onrender.com/konto/?widok=login"]').count(),0);
+              const cookie=page.getByRole('button',{name:'Odrzuć wszystko'});
+              if(await cookie.isVisible()) await cookie.click();
+              for (const view of ['login','register']) {
+                for(const trigger of await host.locator('[data-account-open="'+view+'"]').all()){
+                  const url=page.url();
+                  await trigger.click();
+                  assert.ok(await dialog.isVisible());
+                  assert.equal(page.url(),url);
+                  assert.equal(await dialog.locator('[data-account-fallback]').count(),0);
+                  assert.match(await dialog.locator('#account-status').textContent(),view==='login'?/Logowanie jest jeszcze nieaktywne/:/Rejestracja jest jeszcze nieaktywna/);
+                  const form=dialog.locator('[data-action="'+view+'"]');
+                  assert.ok(await form.isVisible());
+                  assert.ok(await form.locator('button[type=submit]').isDisabled());
+                  assert.equal(await form.locator('input[name]').count(),0);
+                  assert.equal(await form.getAttribute('method'),'dialog');
+                  const bounds=await dialog.boundingBox();
+                  assert.ok(bounds.x>=0 && bounds.x+bounds.width<=width+1);
+                  await dialog.locator('.dialog-close').click();
+                  assert.ok(!await dialog.isVisible());
+                }
+              }
+              assert.deepEqual(writes,[]);
+              console.log('PASS',width);
+              await context.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          CHROME_BIN="$(command -v google-chrome)" node account.cjs

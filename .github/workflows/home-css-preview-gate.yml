@@ -18,7 +18,13 @@ on:
       - "maintenance-site/assets/r4-game-thousand.webp"
       - "maintenance-site/assets/r4-game-poker.webp"
       - "maintenance-site/assets/home.js"
+      - "maintenance-site/assets/home-css-viewport.js"
+      - "maintenance-site/assets/direct-home.js"
+      - "maintenance-site/assets/home-direct-mobile-shell-r5.css"
+      - "maintenance-site/assets/next-mobile-home/home.css"
+      - "maintenance-site/assets/next-mobile-home/home.min.css"
       - "maintenance-site/assets/global-header-r1.css"
+      - "maintenance-site/assets/subpage-header-bundle.css"
       - "maintenance-site/assets/legal-links.js"
       - "maintenance-site/assets/home-premium-max.min.css"
       - "maintenance-site/assets/home-premium-max.css"
@@ -33,7 +39,7 @@ jobs:
   css-review:
     name: SEO + deterministic CSS + main-to-PR mobile regression check
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -109,6 +115,55 @@ jobs:
                 --max-wait-for-load=20000
             done
           done
+          # Three paired cold mobile root audits. Alternate order to limit runner drift.
+          for sample in 1 2 3; do
+            versions="original compact"
+            [ "$sample" = "2" ] && versions="compact original"
+            for version in $versions; do
+              port=4173
+              [ "$version" = "compact" ] && port=4174
+              npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
+                --quiet --only-categories=performance --output=json \
+                --output-path="$RUNNER_TEMP/css-reports/root-$version-$sample.json" \
+                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+                --max-wait-for-load=20000
+            done
+          done
+          # Independent diagnostic using actual DevTools network/CPU throttling.
+          # The existing simulated regression guard below remains unchanged.
+          for sample in 1 2 3; do
+            versions="original compact"
+            [ "$sample" = "2" ] && versions="compact original"
+            for version in $versions; do
+              port=4173
+              [ "$version" = "compact" ] && port=4174
+              npx --yes lighthouse@12.8.2 "http://127.0.0.1:$port/" \
+                --quiet --only-categories=performance --output=json \
+                --output-path="$RUNNER_TEMP/css-reports/devtools-root-$version-$sample.json" \
+                --throttling-method=devtools --throttling.requestLatencyMs=150 --throttling.downloadThroughputKbps=1638.4 --throttling.uploadThroughputKbps=750 --throttling.cpuSlowdownMultiplier=4 \
+                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+                --max-wait-for-load=20000
+            done
+          done
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const dir=process.env.RUNNER_TEMP+"/css-reports";
+          const median=values=>values.slice().sort((a,b)=>a-b)[1];
+          const results={};
+          for(const version of ["original","compact"]){
+            const samples=[1,2,3].map(i=>{
+              const d=JSON.parse(fs.readFileSync(dir+"/devtools-root-"+version+"-"+i+".json","utf8"));
+              if(d.runtimeError||d.configSettings.throttlingMethod!=="devtools")throw Error("Invalid DevTools diagnostic");
+              const requests=d.audits["network-requests"].details.items;
+              const a=d.audits;
+              const result={fcp:a["first-contentful-paint"].numericValue,lcp:a["largest-contentful-paint"].numericValue,cls:a["cumulative-layout-shift"].numericValue,requests:requests.length,bytes:requests.reduce((n,r)=>n+(r.transferSize||0),0)};
+              if(!["fcp","lcp","cls"].every(k=>Number.isFinite(result[k])))throw Error("Missing measured metrics");
+              return result;
+            });
+            results[version]={samples,...Object.fromEntries(["fcp","lcp","cls","requests","bytes"].map(k=>[k,median(samples.map(s=>s[k]))]))};
+          }
+          console.log("R10_DEVTOOLS_COMPARE "+JSON.stringify(results));
+          JS
           node --input-type=module <<'JS'
           import fs from "node:fs";
           import path from "node:path";
@@ -137,6 +192,32 @@ jobs:
             const median=(key)=>records.map(r=>r[key]).sort((a,b)=>a-b)[1];
             return {records,lcp:median("lcp"),cls:median("cls")};
           };
+          const rootSample=(kind,i)=>{
+            const d=JSON.parse(fs.readFileSync(path.join(dir,"root-"+kind+"-"+i+".json"),"utf8"));
+            const requests=d.audits?.["network-requests"]?.details?.items||[];
+            const fast=requests.some(r=>r.statusCode===200&&r.url?.includes("/assets/home-direct-mobile-shell-r5.css?"));
+            const legacy=requests.some(r=>/\/assets\/home-lcp-bundle-r1(?:-mobile)?\.css\?/.test(r.url||""));
+            const owner=requests.some(r=>r.url?.includes("/assets/home-owner-next-approved-20261122.css?"));
+            if(kind==="compact"&&(!fast||legacy||owner)) throw Error("Direct mobile root must use only the lightweight shell, without classic hero CSS");
+            const fcp=d.audits?.["first-contentful-paint"]?.numericValue;
+            const lcp=d.audits?.["largest-contentful-paint"]?.numericValue;
+            const cls=d.audits?.["cumulative-layout-shift"]?.numericValue;
+            if(![fcp,lcp,cls].every(Number.isFinite)) throw Error("Root metrics unavailable");
+            const fonts=requests.filter(r=>/opensans|montserrat/.test(r.url||"")).map(r=>({name:r.url.split("/").at(-1),start:r.startTime,end:r.endTime,bytes:r.transferSize,priority:r.priority}));
+            const result={fcp,lcp,cls,fast,legacy,owner,cssBytes:requests.filter(r=>r.resourceType==="Stylesheet").reduce((n,r)=>n+(r.transferSize||0),0),fonts};
+            console.log("R10_FONT_SAMPLE "+JSON.stringify({kind,i,...result}));
+            return result;
+          };
+          const rootCheck=(kind)=>{
+            const records=[1,2,3].map(i=>rootSample(kind,i));
+            const median=key=>records.map(r=>r[key]).sort((a,b)=>a-b)[1];
+            return {records,fcp:median("fcp"),lcp:median("lcp"),cls:median("cls"),cssBytes:median("cssBytes")};
+          };
+          const rootBase=rootCheck("original"),rootPR=rootCheck("compact");
+          console.log("HOME_ROOT_MAIN_VS_PR "+JSON.stringify({base:rootBase,pr:rootPR}));
+          if(rootPR.cls>rootBase.cls+0.03) throw Error("Direct mobile root CLS regression");
+          if(rootPR.fcp>rootBase.fcp*1.10+100 || rootPR.lcp>rootBase.lcp*1.10+100)
+            throw Error("Direct mobile root paint regression exceeds 10% + 100ms noise allowance");
           const original=check("original"),compact=check("compact");
           console.log("HOME_MAIN_VS_PR "+JSON.stringify({base:original,pr:compact,
             lcpDeltaMs:compact.lcp-original.lcp,clsDelta:compact.cls-original.cls}));

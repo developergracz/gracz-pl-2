@@ -11,7 +11,7 @@ test('homepage Full Max newsletter fits phone/tablet and shows the dedicated pho
 
   for (const width of [320, 390, 768]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/#newsletter-home');
+    await page.goto('/index.html#newsletter-home');
     // A first-visit cookie dialog can cover the screenshot on narrow phones.
     // Dismiss it locally; this does not change newsletter consent or send data.
     const rejectCookies = page.getByRole('button', { name: 'Odrzuć wszystko' });

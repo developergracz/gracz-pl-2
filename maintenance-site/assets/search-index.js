@@ -35,6 +35,31 @@
   add({title:'Regulamin serwisu',url:'/regulamin/',category:'informacje',type:'Dokument',description:'Zasady korzystania z gracz.pl, kont, gier, społeczności i fair play.',keywords:'regulamin zasady serwis prawo konto fair play reklamacje moderacja',priority:90});
   add({title:'Polityka prywatności',url:'/polityka-prywatnosci/',category:'informacje',type:'Prywatność',description:'RODO, dane osobowe, cookies, localStorage, Render, Resend i bezpieczeństwo.',keywords:'polityka prywatności prywatnosc rodo dane osobowe cookies localstorage render resend bezpieczeństwo bezpieczenstwo',priority:92});
 
+  // Chess uses the same public game destination as the mobile homepage.
+  add({title:'Szachy — gra z botem',url:'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot',category:'gry',type:'Gra',game:'szachy',description:'Otwórz grę w szachy z komputerowym przeciwnikiem.',keywords:'szachy szach chess szachowa gra w szachy z botem komputer',priority:100});
+  add({title:'Szachy — gra ze znajomymi',url:'https://gracz-next-mobile-panel.onrender.com/panel-gracza/?gra=szachy#znajomi',category:'gry',type:'Panel gracza',game:'szachy',description:'Przejdź do sekcji gry ze znajomymi w panelu gracza.',keywords:'szachy chess znajomi zaproszenie panel gracza',priority:85});
+
+  // Public navigation labels only: never load account contents or administrative routes.
+  add({"title":"Newsletter","url":"/newsletter/","category":"informacje","type":"Informacje","game":"","description":"Informacje o nowościach i zasadach newslettera.","keywords":"newsletter aktualności nowości subskrypcja","priority":90});
+  add({"title":"Warcaby — gra z botem","url":"https://gracz-next-mobile-panel.onrender.com/gry/warcaby/boty/","category":"gry","type":"Gra","game":"warcaby","description":"Otwórz grę w warcaby z botem.","keywords":"warcaby bot gra komputer przeciwnik","priority":96});
+  add({"title":"Gomoku — gra z botem","url":"https://gracz-next-mobile-panel.onrender.com/gry/gomoku/boty/","category":"gry","type":"Gra","game":"gomoku","description":"Otwórz grę w Gomoku z botem.","keywords":"gomoku bot gra komputer przeciwnik","priority":96});
+  add({"title":"Warcaby — gra ze znajomymi","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/?gra=warcaby#znajomi","category":"gry","type":"Panel gracza","game":"warcaby","description":"Przejdź do sekcji gry ze znajomymi.","keywords":"warcaby znajomi zaproszenie","priority":85});
+  add({"title":"Gomoku — gra ze znajomymi","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/?gra=gomoku#znajomi","category":"gry","type":"Panel gracza","game":"gomoku","description":"Przejdź do sekcji gry ze znajomymi.","keywords":"gomoku znajomi zaproszenie","priority":85});
+  add({"title":"Szybki start","url":"https://gracz-next-mobile-panel.onrender.com/portal/szybki-start.html","category":"gry","type":"Gry","game":"","description":"Wybierz grę i przejdź do rozgrywki.","keywords":"szybki start wybierz gra zagraj","priority":97});
+  add({"title":"Utwórz stół","url":"https://gracz-next-mobile-panel.onrender.com/nowy-stol/","category":"gry","type":"Panel gracza","game":"","description":"Otwórz formularz tworzenia stołu.","keywords":"utworz stol nowy pokój multiplayer","priority":96});
+  add({"title":"Stoły i pokoje","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly","category":"gry","type":"Panel gracza","game":"","description":"Przejdź do sekcji stołów w panelu gracza.","keywords":"stoly pokoje lobby multiplayer","priority":94});
+  add({"title":"Mój panel","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start","category":"informacje","type":"Panel gracza","game":"","description":"Przejdź do panelu gracza. Dostęp zależy od uprawnień.","keywords":"moj panel konto gracz","priority":93});
+  add({"title":"Znajomi","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#znajomi","category":"informacje","type":"Panel gracza","game":"","description":"Otwórz sekcję znajomych. Dostęp zależy od uprawnień.","keywords":"znajomi zaproszenia","priority":85});
+  add({"title":"Moje partie","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#partie","category":"informacje","type":"Panel gracza","game":"","description":"Otwórz sekcję partii. Dostęp zależy od uprawnień.","keywords":"partie historia wyniki rozgrywki","priority":85});
+  add({"title":"Ustawienia konta","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#ustawienia","category":"informacje","type":"Panel gracza","game":"","description":"Otwórz ustawienia. Dostęp zależy od uprawnień.","keywords":"ustawienia konto profil","priority":85});
+  add({"title":"Turnieje","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje","category":"gry","type":"Panel gracza","game":"","description":"Otwórz sekcję turniejów. Dostęp zależy od uprawnień.","keywords":"turnieje turniej zawody","priority":85});
+  add({"title":"Wiadomości","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#wiadomosci","category":"informacje","type":"Panel gracza","game":"","description":"Otwórz sekcję wiadomości. Dostęp zależy od uprawnień.","keywords":"wiadomosci chat czat","priority":85});
+  add({"title":"Powiadomienia","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#powiadomienia","category":"informacje","type":"Panel gracza","game":"","description":"Otwórz sekcję powiadomień. Dostęp zależy od uprawnień.","keywords":"powiadomienia alerty","priority":85});
+  add({"title":"Portfel gracza","url":"https://gracz-next-mobile-panel.onrender.com/panel-gracza/#portfel","category":"informacje","type":"Panel gracza","game":"","description":"Otwórz sekcję portfela. Dostęp zależy od uprawnień.","keywords":"portfel tokeny","priority":85});
+  add({"title":"Logowanie","url":"https://gracz-contact-api.onrender.com/konto/?widok=login","category":"informacje","type":"Konto","game":"","description":"Przejdź do logowania.","keywords":"login logowanie konto zaloguj haslo","priority":92});
+  add({"title":"Rejestracja i konto","url":"https://gracz-contact-api.onrender.com/konto/","category":"informacje","type":"Konto","game":"","description":"Przejdź do strony konta.","keywords":"rejestracja zaloz konto profil","priority":91});
+  add({"title":"Lobby graczy","url":"https://gracz-contact-api.onrender.com/konto/lobby/","category":"gry","type":"Konto","game":"","description":"Przejdź do lobby. Dostęp zależy od uprawnień.","keywords":"lobby pokoje stoly","priority":84});
+
   add({title:'Poker Academy',url:'/gry/poker-treningowy/',category:'academy',type:'Academy',game:'poker',description:'Texas Hold’em: zasady, pozycje, układy, pot odds, quizy i trening decyzji.',keywords:'poker academy texas holdem hold em karty pozycja blindy pot odds quiz strategia',priority:100});
   add({title:'Zasady Texas Hold’em',url:'/gry/poker-treningowy/zasady/',category:'zasady',type:'Zasady',game:'poker',description:'Blindy, preflop, flop, turn, river, showdown, all-in i pule boczne.',keywords:'poker texas holdem zasady preflop flop turn river showdown all in blindy',priority:99});
   [
@@ -215,5 +240,5 @@
   ].forEach(function(x){section('/polityka-prywatnosci/',x[0],x[1],'informacje','Prywatność','',('rodo prywatność dane '+x[1]),null,73);});
 
   window.GRACZ_SEARCH_INDEX=items;
-  window.GRACZ_SEARCH_INDEX_VERSION='R3-SMART-2026-10-03';
+  window.GRACZ_SEARCH_INDEX_VERSION='R3-COMPLETE-2026-12-16';
 })();

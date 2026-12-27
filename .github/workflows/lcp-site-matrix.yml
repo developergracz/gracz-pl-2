@@ -75,6 +75,47 @@ jobs:
           console.log('LCP_MATRIX '+JSON.stringify(rows));
           fs.writeFileSync('lcp-site-reports/matrix.json',JSON.stringify(rows,null,2));
           JS
+      - name: Check out the corresponding public site before this change
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/global-mobile-shell-r1'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: maintenance-site
+          persist-credentials: false
+          path: comparison-base
+      - name: Compare both revisions on this runner
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/global-mobile-shell-r1'
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4175 -d comparison-base/maintenance-site --bind 127.0.0.1 > /tmp/gracz-base.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4175/ >/dev/null
+          for path in root gry poradniki o-gracz-pl; do
+            route="/$path/"
+            [ "$path" = "root" ] && route="/"
+            for device in mobile desktop; do
+              preset=""
+              [ "$device" = "desktop" ] && preset="--preset=desktop"
+              npx --yes lighthouse@12.8.2 "http://127.0.0.1:4175$route" \
+                --quiet --only-categories=performance --output=json \
+                --output-path="lcp-site-reports/base-$path-$device.json" \
+                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+                --max-wait-for-load=20000 $preset
+              node - "$path-$device" <<'JS'
+          const id=process.argv[2];
+          const metrics = prefix => {
+            const report = require('./lcp-site-reports/'+prefix+id+'.json');
+            const score = report.categories.performance.score;
+            const lcp = report.audits['largest-contentful-paint'].numericValue;
+            if (![score,lcp].every(Number.isFinite)) throw Error('Missing metrics for '+id);
+            return [Math.round(score*100),Math.round(lcp)];
+          };
+          console.log('LIGHTHOUSE_PAIR', id, 'base', ...metrics('base-'), 'candidate', ...metrics(''));
+          JS
+            done
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

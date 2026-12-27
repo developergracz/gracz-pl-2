@@ -1420,3 +1420,185 @@ test('PR920 Kaja portrait opens an existing Warcaby T1 bot deep link',async({bro
   await expect(hero.locator('.owner-ad-copy a')).toHaveAttribute('href','https://gracz-contact-api.onrender.com/konto/warcaby/?bot=T1');
  }finally{await ctx.close()}
 });
+// Regression: clocks stay on the board, the expanded console has none, and Remis starts a timed game.
+for (const [game, route] of [
+  ['szachy', '/gry/szachy/lokalnie/'],
+  ['warcaby', '/gry/warcaby/boty/'],
+  ['gomoku', '/gry/gomoku/boty/'],
+]) {
+  test('Mobile magnifier without clocks and timed Remis entry: ' + game, async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'no-preference',
+    });
+    try {
+      const page = await context.newPage();
+      const gameOrigin = 'https://gracz-next-mobile-panel.onrender.com';
+      await page.route(gameOrigin + '/**', request => request.fulfill({
+        status: 200, contentType: 'text/html', body: '<html><body>Timed game entry</body></html>',
+      }));
+      await page.goto('/');
+      const dismiss = page.getByRole('button', { name: 'Odrzuć wszystko' });
+      if (await dismiss.isVisible()) await dismiss.click();
+      const root = page.locator('#next-mobile-home');
+      const card = root.locator('.card[data-game="' + game + '"]');
+      const trigger = card.locator('.bot-chat-magnifier');
+      await expect(trigger).toBeVisible();
+      await trigger.click();
+      const modal = root.locator('.chat-dialog');
+      await expect(modal).toBeVisible();
+      await expect(modal.locator('.clocks')).toHaveCount(0);
+      const clocks = card.locator('.clocks b');
+      await expect(clocks).toHaveCount(2);
+      await expect(card.locator('.clocks > .active')).toHaveCount(1);
+      const before = await clocks.allTextContents();
+      await expect.poll(async () => (await clocks.allTextContents()).join('|'), {
+        timeout: 5000,
+      }).not.toBe(before.join('|'));
+      await modal.locator('.chat-close').click();
+      await expect(modal).toBeHidden();
+      await expect(card.locator('.clocks b')).toHaveCount(2);
+      await trigger.click();
+      await Promise.all([
+        page.waitForURL(url => url.origin === gameOrigin && url.pathname === route),
+        modal.locator('.controls button').filter({ hasText: 'Remis' }).click(),
+      ]);
+      const url = new URL(page.url());
+      expect(url.searchParams.get('quick')).toBe('1');
+      expect(url.searchParams.get('bot')).toBe('N1');
+      expect(url.searchParams.get('minutes')).toBe('7');
+      if (game === 'szachy') expect(url.searchParams.get('mode')).toBe('bot');
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+
+// The expanded mobile console must never relocate the board clocks.
+test('Mobile chat magnifiers keep both clocks on every game board', async ({browser}) => {
+  const context = await browser.newContext({viewport:{width:390,height:844}, reducedMotion:'no-preference'});
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    const home = page.locator('#next-mobile-home');
+    await expect(home.locator('.bot-chat-magnifier')).toHaveCount(3);
+    const reject = page.getByRole('button', {name:'Odrzuć wszystko'}).first();
+    if (await reject.isVisible()) await reject.click();
+    const dialog = home.locator('.chat-dialog');
+    for (const [game, label] of [['szachy','Szachy'],['warcaby','Warcaby'],['gomoku','Gomoku']]) {
+      const card = home.locator('.card[data-game="'+game+'"]');
+      for (const trigger of ['.bot-chat-magnifier','.panel-chat-magnifier']) {
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        await card.locator(trigger).click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.locator('h2')).toHaveText('Konsola i czat — '+label);
+        await expect(dialog.locator('.clocks')).toHaveCount(0);
+        await expect(dialog.locator('.chat-console-slot > .panel')).toBeVisible();
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        const before = await card.locator('.clocks b').allTextContents();
+        await expect.poll(() => card.locator('.clocks b').allTextContents(), {timeout:6000}).not.toEqual(before);
+        await dialog.locator('.chat-close').click();
+        await expect(dialog).not.toBeVisible();
+        await expect(card.locator('.panel')).toBeVisible();
+        await expect(card.locator('.clocks b')).toHaveCount(2);
+        await expect(card.locator(trigger)).toBeFocused();
+      }
+    }
+  } finally { await context.close(); }
+});
+
+test('Green Graj opens two blue mode buttons for each mobile game', async ({browser}) => {
+  const ctx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true});
+  try {
+    const page=await ctx.newPage();
+    await page.route('https://gracz-next-mobile-panel.onrender.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html><body>Game destination</body></html>'}));
+    await page.goto('/');
+    const reject=page.getByRole('button',{name:'Odrzuć wszystko'}).first();
+    if(await reject.isVisible())await reject.click();
+    const root=page.locator('#next-mobile-home'), dialog=root.locator('#quick-sheet');
+    for(const [game,name] of [['szachy','Szachy'],['warcaby','Warcaby'],['gomoku','Gomoku']]){
+      await root.locator('.card[data-game="'+game+'"] .play').tap();
+      await expect(dialog).toHaveAttribute('data-play-mode','');
+      await expect(dialog.locator('h2')).toHaveText(name+' — wybierz tryb gry');
+      const bot=dialog.getByRole('button',{name:'Zagraj z botem',exact:true});
+      const player=dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true});
+      await expect(bot).toBeEnabled();await expect(player).toBeEnabled();
+      await expect(bot).toHaveCSS('background-color','rgb(169, 221, 255)');
+      await expect(player).toHaveCSS('background-color','rgb(169, 221, 255)');
+      expect((await bot.boundingBox()).height).toBeGreaterThanOrEqual(48);
+      const botBox=await bot.boundingBox(),playerBox=await player.boundingBox();
+      expect(Math.abs(playerBox.y-botBox.y)).toBeLessThanOrEqual(1);
+      expect(playerBox.x).toBeGreaterThanOrEqual(botBox.x+botBox.width);
+      expect(playerBox.x+playerBox.width).toBeLessThanOrEqual(321);
+      await bot.tap();
+      await expect(dialog.locator('h2')).toHaveText(name+' — wybierz bota');
+      await expect(dialog.locator('.quick-choice').first()).toBeVisible();
+      await dialog.locator('#quick-close').tap();
+    }
+    await root.locator('.card[data-game="gomoku"] .play').tap();
+    await Promise.all([page.waitForURL(u=>u.pathname==='/panel-gracza/'&&u.searchParams.get('gra')==='gomoku'&&u.searchParams.get('widok')==='oczekujace'&&u.hash==='#stoly'),dialog.getByRole('button',{name:'Zagraj z innym graczem',exact:true}).tap()]);
+  }finally{await ctx.close();}
+});
+test('Mobile game mode buttons intensify blue under touch and clear on cancel',async({browser})=>{
+  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+    const page=await ctx.newPage();await page.goto('/');
+    const reject=page.getByRole('button',{name:'Odrzuć wszystko'}).first();
+    if(await reject.isVisible())await reject.click();
+    const root=page.locator('#next-mobile-home'), dialog=root.locator('#quick-sheet');
+    await root.locator('.card[data-game="szachy"] .play').tap();
+    const bot=dialog.locator('#quick-play-bot'),player=dialog.locator('#quick-play-player');
+    const a=await bot.boundingBox(),b=await player.boundingBox();
+    await bot.evaluate((el,{a,b})=>{
+      const root=el.getRootNode(), other=root.getElementById('quick-play-player');
+      const touch=(target,rect)=>new Touch({identifier:1,target,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2});
+      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[touch(el,a)]}));
+    },{a,b});
+    await expect(bot).toHaveAttribute('data-mode-touch','');
+    await expect(bot).toHaveCSS('background-color','rgb(100, 185, 241)');
+    await bot.evaluate((el,b)=>{el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[new Touch({identifier:1,target:el,clientX:b.x+b.width/2,clientY:b.y+b.height/2})]}));},b);
+    await expect(player).toHaveAttribute('data-mode-touch','');
+    await expect(player).toHaveCSS('background-color','rgb(100, 185, 241)');
+    await bot.evaluate(el=>el.dispatchEvent(new TouchEvent('touchcancel',{bubbles:true})));
+    await expect(player).not.toHaveAttribute('data-mode-touch','');
+    await expect(dialog).toBeVisible();
+  }finally{await ctx.close();}
+});
+
+test('Four mobile homepage actions follow approved order and colors without overflow',async({browser})=>{
+  for(const width of [320,360,390,430,680]){
+    const ctx=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
+    try{
+      const page=await ctx.newPage();await page.goto('/');
+      const reject=page.getByRole('button',{name:'Odrzuć wszystko'}).first();
+      if(await reject.isVisible())await reject.click();
+      const links=page.locator('#next-mobile-home .intro-row a');
+      expect((await links.allTextContents()).map(s=>s.trim())).toEqual(['Turnieje','Stoły','Utwórz stół','Szybki start']);
+      const colors=['rgb(255, 255, 255)','rgb(209, 216, 223)','rgb(232, 188, 89)','rgb(169, 221, 255)'];
+      let previous=null;
+      for(let i=0;i<4;i++){
+        const link=links.nth(i);await expect(link).toHaveCSS('background-color',colors[i]);
+        const rect=await link.boundingBox();
+        const play=await page.locator('#next-mobile-home .card .play').first().boundingBox();
+        expect(Math.abs(rect.height-play.height)).toBeLessThanOrEqual(1);
+        expect(rect.x).toBeGreaterThanOrEqual(0);
+        expect(rect.x+rect.width).toBeLessThanOrEqual(width+1);
+        expect(await link.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+        if(previous){expect(Math.abs(rect.y-previous.y)).toBeLessThanOrEqual(1);expect(rect.x).toBeGreaterThanOrEqual(previous.x+previous.width-1);}
+        previous=rect;
+      }
+      await expect(links.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje');
+      await expect(links.nth(1)).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly');
+      await links.last().tap();
+      await expect(page.locator('#next-mobile-home #quick-sheet')).toBeVisible();
+    }finally{await ctx.close();}
+  }
+});
+
+test('Mobile homepage headline has the approved stronger weight',async({browser})=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true});
+  try{const page=await ctx.newPage();await page.goto('/');const heading=page.locator('#next-mobile-home .mobile-home-heading');await expect(heading).toHaveText('Zostań najlepszym graczem');await expect(heading).toHaveCSS('font-weight','800');await expect(heading).toHaveCSS('-webkit-text-stroke-width','0px');expect(await heading.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);}finally{await ctx.close();}
+});

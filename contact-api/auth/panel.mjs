@@ -704,7 +704,7 @@ const html=enhanceProfileHtml(String.raw`<!doctype html>
 <button class="primary" id="export-profile" type="button">Pobierz dane profilu (JSON)</button>
 <div class="detail"><span>Usunięcie konta i pełny dostęp do danych</span><strong>Kontakt z administracją</strong></div>
 <p>Samodzielne usunięcie konta wymaga osobnego, bezpiecznego procesu. Nie jest jeszcze dostępne w panelu.</p>
-<a class="secondary link-button" href="mailto:kontakt@gracz.pl">Kontakt z administracją</a>
+<a class="secondary link-button" href="https://gracz.pl/kontakt/">Kontakt z administracją</a>
 </div></section>
 <footer class="footer">© gracz.pl · Polskie Centrum Gracza · Full Max Premium</footer></main></div>
 

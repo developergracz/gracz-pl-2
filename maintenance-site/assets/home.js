@@ -4,6 +4,15 @@
  */
 (function () {
   'use strict';
+  if (typeof window.graczWhenClassicHome === 'function') window.graczWhenClassicHome(initializeClassic);
+  else initializeClassic();
+  function initializeClassic() {
+  // Inert templates prevent the parser and preload scanner from fetching hidden
+  // classic images. Restore the original markup before classic UI initialization.
+  document.querySelectorAll('template[data-classic-image]').forEach(function(template){
+    template.replaceWith(template.content.cloneNode(true));
+  });
+
 
   // Non-blocking Premium styling for the existing Quick Play menu.
   if (document.querySelector('.quick-play-menu')) {
@@ -410,4 +419,5 @@
     if (keys.indexOf(event.key) !== -1) renderHomeAcademyProgress();
   });
 
+  }
 })();
