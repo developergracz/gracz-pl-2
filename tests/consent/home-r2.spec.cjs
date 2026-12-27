@@ -1591,7 +1591,7 @@ test('Four mobile homepage actions follow approved order and colors without over
         previous=rect;
       }
       await expect(links.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje');
-      await expect(links.nth(1)).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#stoly');
+      await expect(links.nth(1)).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#stoly');
       await links.last().tap();
       await expect(page.locator('#next-mobile-home #quick-sheet')).toBeVisible();
     }finally{await ctx.close();}
