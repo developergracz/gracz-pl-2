@@ -43,3 +43,19 @@ dialog section h2 { grid-column:1/-1; font-size:16px; }
   .start-tabs :is(a,button) { font-size:12px; }
 }
 @media(max-height:500px) { .start-tabs { position:static; transform:none; } main { padding-bottom:0; } }
+
+header.site { padding-inline:8px; align-items:center; gap:0; }
+header.site #options { display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:none;color:white;background:transparent;border-radius:10px; }
+header.site #options[aria-expanded=true] { background:#007e78; }
+header.site #mail { position:relative; }
+#mail span:not([hidden]) { position:absolute;right:0;top:2px;background:#d42534;color:white;border:2px solid #003b40;border-radius:50%;width:18px;text-align:center;font:bold 15px/18px Arial; }
+#player-menu[hidden],#mail span[hidden] { display:none; }
+:host(#start) { position:relative; }
+#player-menu:not([hidden]) { display:block;position:absolute;z-index:1000;top:calc(54px + env(safe-area-inset-top));right:8px;background:white;border-radius:12px;box-shadow:0 6px 24px #001c1a66;width:min(230px,85%);max-height:calc(100dvh - 65px - env(safe-area-inset-top));overflow:auto; }
+#player-menu a { display:flex;align-items:center;min-height:48px;padding:0 16px;font:bold 16px Arial;color:#003834;border-bottom:1px solid #dee5e4;text-decoration:none; }
+#player-menu a:is(:hover,:focus-visible) { background:#e4f7f4;outline-offset:-3px; }
+@media(max-width:359px) {
+  header.site { padding-inline:4px; }
+  header.site a.logo { font-size:24px; }
+  header.site a[aria-label^="Gość"] { font-size:13px;gap:2px; }
+}
