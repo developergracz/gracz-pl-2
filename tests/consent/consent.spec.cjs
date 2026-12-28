@@ -293,7 +293,7 @@ for (const width of [320, 390, 680, 681]) {
         await touch('touchcancel',firstButton);
         await expect(menuNav.locator('[data-menu-touch]')).toHaveCount(0);
         await expect(page).toHaveURL(root);
-        await expect(menuItems.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start');
+        await expect(menuItems.first()).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#start');
         await expect(menuItems.first()).toBeInViewport();
         await expect(menuNav).toHaveCSS('background-color','rgb(255, 255, 255)');
         const checkMenuBottom=async height=>{
@@ -334,7 +334,7 @@ for (const width of [320, 390, 680, 681]) {
         const search = mobile.locator('#home-search');
         await expect(search.locator('a[href="/szukaj/"]')).toHaveCount(0);
         await menu.locator(':scope > summary').click();
-        await expect(menuItems.filter({hasText:'Profil'})).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#profil');
+        await expect(menuItems.filter({hasText:'Profil'})).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#ustawienia');
         const searchMenuLink=menuNav.locator('[data-menu-search]');
         await expect(searchMenuLink).toHaveAttribute('href','/?mobile-search=1');
         await searchMenuLink.click();
@@ -1178,12 +1178,12 @@ test('Guest quick start preserves mobile navigation and game-specific destinatio
   };
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/szybki-start/');
-  await buttons('header.site a', ['/', panel + '/panel-gracza/#powiadomienia',
+  await buttons('header.site a', ['/', multiplayer + '/panel-gracza/#powiadomienia',
     'https://gracz-contact-api.onrender.com/konto/?widok=login']);
-  await buttons('.intro-row a', [panel + '/panel-gracza/#turnieje', tables,
+  await buttons('.intro-row a', [multiplayer + '/panel-gracza/#turnieje', tables,
     multiplayer + '/nowy-stol/', '#wybor']);
-  await buttons('.start-tabs a', ['/', tables, panel + '/panel-gracza/#partie',
-    panel + '/panel-gracza/#znajomi']);
+  await buttons('.start-tabs a', ['/', tables, multiplayer + '/panel-gracza/#partie',
+    multiplayer + '/panel-gracza/#znajomi']);
   const games = ['szachy','warcaby','gomoku'].map(game =>
     panel + '/gry/' + game + (game === 'szachy' ? '/lokalnie/?quick=1&bot=N1&mode=bot' : '/boty/?quick=1&bot=N1')
   );

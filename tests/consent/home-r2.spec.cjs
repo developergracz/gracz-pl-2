@@ -1590,7 +1590,7 @@ test('Four mobile homepage actions follow approved order and colors without over
         if(previous){expect(Math.abs(rect.y-previous.y)).toBeLessThanOrEqual(1);expect(rect.x).toBeGreaterThanOrEqual(previous.x+previous.width-1);}
         previous=rect;
       }
-      await expect(links.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#turnieje');
+      await expect(links.first()).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#turnieje');
       await expect(links.nth(1)).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#stoly');
       await expect(links.last()).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#stoly');
       // Szybki start opens the tables screen on the game server.
