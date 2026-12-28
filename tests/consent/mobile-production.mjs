@@ -3,15 +3,14 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 const website = 'https://gracz.pl';
-const panel = 'https://gracz-next-mobile-panel.onrender.com';
+const panel = 'https://graj.gracz.pl';
 const read = file => readFileSync('maintenance-site/' + file, 'utf8');
 const pages = readdirSync('maintenance-site', { recursive: true })
   .filter(file => file.endsWith('.html') && !/^(?:paneladmina?|systemadmin)\//.test(file))
   .map(file => website + '/' + file.replace(/index\.html$/, ''));
 const panelPaths = [
   '/', '/gry/', '/gry-karciane/', '/newsletter/', '/nowy-stol/', '/o-gracz-pl/',
-  '/panel-gracza/', '/poradniki/', '/portal/mobile-home-original-bots.html',
-  '/portal/szybki-start.html', '/szukaj/', '/gry/gomoku/', '/gry/szachy/',
+  '/panel-gracza/', '/poradniki/', '/boty-app/portal/wybierz-bota.html', '/szukaj/', '/gry/gomoku/', '/gry/szachy/',
   '/gry/warcaby/', '/gry/gomoku/boty/', '/gry/warcaby/boty/', '/gry/szachy/lokalnie/',
   ...['gomoku', 'warcaby', 'poker-treningowy', 'tysiac'].map(game => '/gry/' + game + '/zasady/'),
 ];

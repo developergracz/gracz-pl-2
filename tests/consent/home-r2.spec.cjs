@@ -1435,7 +1435,7 @@ for (const [game, route] of [
     });
     try {
       const page = await context.newPage();
-      const gameOrigin = 'https://gracz-next-mobile-panel.onrender.com';
+      const gameOrigin = 'https://graj.gracz.pl';
       await page.route(gameOrigin + '/**', request => request.fulfill({
         status: 200, contentType: 'text/html', body: '<html><body>Timed game entry</body></html>',
       }));
@@ -1514,7 +1514,7 @@ test('Green Graj opens two blue mode buttons for each mobile game', async ({brow
   const ctx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true});
   try {
     const page=await ctx.newPage();
-    await page.route('https://gracz-next-mobile-panel.onrender.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html><body>Game destination</body></html>'}));
+    await page.route('https://graj.gracz.pl/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html><body>Game destination</body></html>'}));
     await page.goto('/');
     const reject=page.getByRole('button',{name:'Odrzuć wszystko'}).first();
     if(await reject.isVisible())await reject.click();
