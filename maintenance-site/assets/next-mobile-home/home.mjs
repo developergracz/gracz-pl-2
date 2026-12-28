@@ -1,8 +1,8 @@
 /* GRACZ NEXT mobile homepage, developergracz/gracz-next@b007f4272dcf41e2e06ff8ac9ffaed934acc1538. */
 import { BOTS } from "./bot-catalog.mjs";
 
-const GAME_ORIGIN = "https://gracz-next-mobile-panel.onrender.com";
-// Player-vs-player tables run on the paid multiplayer server; bots stay on GAME_ORIGIN.
+const GAME_ORIGIN = "https://graj.gracz.pl";
+// Bot games and player-vs-player tables both run on the paid server.
 const MULTIPLAYER_ORIGIN = "https://graj.gracz.pl";
 
 // Preview actions open a real training game, never an untimed fallback.

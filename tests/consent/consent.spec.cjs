@@ -293,7 +293,7 @@ for (const width of [320, 390, 680, 681]) {
         await touch('touchcancel',firstButton);
         await expect(menuNav.locator('[data-menu-touch]')).toHaveCount(0);
         await expect(page).toHaveURL(root);
-        await expect(menuItems.first()).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#start');
+        await expect(menuItems.first()).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#start');
         await expect(menuItems.first()).toBeInViewport();
         await expect(menuNav).toHaveCSS('background-color','rgb(255, 255, 255)');
         const checkMenuBottom=async height=>{
@@ -334,7 +334,7 @@ for (const width of [320, 390, 680, 681]) {
         const search = mobile.locator('#home-search');
         await expect(search.locator('a[href="/szukaj/"]')).toHaveCount(0);
         await menu.locator(':scope > summary').click();
-        await expect(menuItems.filter({hasText:'Profil'})).toHaveAttribute('href','https://gracz-next-mobile-panel.onrender.com/panel-gracza/#profil');
+        await expect(menuItems.filter({hasText:'Profil'})).toHaveAttribute('href','https://graj.gracz.pl/panel-gracza/#ustawienia');
         const searchMenuLink=menuNav.locator('[data-menu-search]');
         await expect(searchMenuLink).toHaveAttribute('href','/?mobile-search=1');
         await searchMenuLink.click();
@@ -375,9 +375,9 @@ for (const width of [320, 390, 680, 681]) {
         await expect(query).toHaveAttribute('enterkeyhint','search');
         // Each game advertised on the homepage must have an indexed result.
         for (const [phrase, href] of [
-          ['szachy', 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot'],
-          ['chess', 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot'],
-          ['@szachy', 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot'],
+          ['szachy', 'https://graj.gracz.pl/gry/szachy/lokalnie/?mode=bot'],
+          ['chess', 'https://graj.gracz.pl/gry/szachy/lokalnie/?mode=bot'],
+          ['@szachy', 'https://graj.gracz.pl/gry/szachy/lokalnie/?mode=bot'],
           ['gomoku', '/gry/gomoku/'],
           ['tysiąc', '/gry/tysiac/'],
           ['poker', '/gry/poker-treningowy/'],
@@ -388,7 +388,7 @@ for (const width of [320, 390, 680, 681]) {
         await query.fill('szachy');
         await expect(panel.locator('[data-search-status]')).toContainText(/Znaleziono [1-9]/);
         await panel.locator('[data-search-filter="gry"]').click();
-        await expect(panel.locator('[data-search-results] a[href="https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot"]').first()).toBeVisible();
+        await expect(panel.locator('[data-search-results] a[href="https://graj.gracz.pl/gry/szachy/lokalnie/?mode=bot"]').first()).toBeVisible();
         await panel.locator('[data-search-filter="all"]').click();
         await query.fill('warcaby');
         await query.press('Enter');
@@ -928,7 +928,7 @@ test('Mobile homepage is visible with JavaScript disabled', async ({ browser }) 
 
 test('Direct mobile homepage quick start opens the tables and the guest page still opens the bot game', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  const game = 'https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?quick=1&bot=N1&mode=bot';
+  const game = 'https://graj.gracz.pl/gry/szachy/lokalnie/?quick=1&bot=N1&mode=bot';
   try {
     await page.route(game, route => route.fulfill({ contentType: 'text/html', body: '<title>Szachy</title>' }));
     await page.goto('/');
@@ -1090,7 +1090,7 @@ test('Desktop and mobile share the complete R3 corpus, results, counts and filte
       const m=await links(mobilePanel),d=await links(desktopPanel);
       expect(m).toEqual(d.slice(0,m.length));
       expect(await mobilePanel.locator('[data-search-status]').textContent()).toBe(await desktopPanel.locator('[data-search-status]').textContent());
-      if(phrase==='szachy')expect(m).toContain('https://gracz-next-mobile-panel.onrender.com/gry/szachy/lokalnie/?mode=bot');
+      if(phrase==='szachy')expect(m).toContain('https://graj.gracz.pl/gry/szachy/lokalnie/?mode=bot');
       if(phrase==='newsletter')expect(m).toContain('/newsletter/');
       if(phrase.startsWith('zzzz'))expect(m).toHaveLength(0);
     }
@@ -1165,7 +1165,6 @@ test('Mobile board pause icons stop and resume all demos without a separate row'
 });
 
 test('Guest quick start preserves mobile navigation and game-specific destinations', async ({ page }) => {
-  const panel = 'https://gracz-next-mobile-panel.onrender.com';
   const multiplayer = 'https://graj.gracz.pl';
   const tables = multiplayer + '/panel-gracza/#stoly';
   const buttons = async (selector, targets) => {
@@ -1178,14 +1177,14 @@ test('Guest quick start preserves mobile navigation and game-specific destinatio
   };
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/szybki-start/');
-  await buttons('header.site a', ['/', panel + '/panel-gracza/#powiadomienia',
+  await buttons('header.site a', ['/', multiplayer + '/panel-gracza/#powiadomienia',
     'https://gracz-contact-api.onrender.com/konto/?widok=login']);
-  await buttons('.intro-row a', [panel + '/panel-gracza/#turnieje', tables,
+  await buttons('.intro-row a', [multiplayer + '/panel-gracza/#turnieje', tables,
     multiplayer + '/nowy-stol/', '#wybor']);
-  await buttons('.start-tabs a', ['/', tables, panel + '/panel-gracza/#partie',
-    panel + '/panel-gracza/#znajomi']);
+  await buttons('.start-tabs a', ['/', tables, multiplayer + '/panel-gracza/#partie',
+    multiplayer + '/panel-gracza/#znajomi']);
   const games = ['szachy','warcaby','gomoku'].map(game =>
-    panel + '/gry/' + game + (game === 'szachy' ? '/lokalnie/?quick=1&bot=N1&mode=bot' : '/boty/?quick=1&bot=N1')
+    multiplayer + '/gry/' + game + (game === 'szachy' ? '/lokalnie/?quick=1&bot=N1&mode=bot' : '/boty/?quick=1&bot=N1')
   );
   await buttons('.games a', games);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
